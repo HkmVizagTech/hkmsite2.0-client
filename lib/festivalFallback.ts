@@ -9,9 +9,10 @@
  * on the (upcoming-only) events helper. Admin records win whenever they exist.
  */
 
-import { vaishnavaCalendar2026 } from "./vaishnavaCalendarData";
+import { vaishnavaCalendar } from "./vaishnavaCalendarData";
 import {
   startOfToday,
+  isCelebration,
   pickImageByKeyword,
   pickFestivalHref,
   GENERIC_IMAGES,
@@ -31,8 +32,19 @@ export type FestivalCardItem = FestivalShowcase & { href?: string };
 export function getFallbackFestivals(limit = 0): FestivalCardItem[] {
   const today = startOfToday();
 
-  const festivals = vaishnavaCalendar2026
-    .filter((d) => d.type === "Festival")
+  // The calendar runs several years; the index shows the last two months
+  // (recently celebrated) and the year ahead.
+  const from = new Date(today);
+  from.setDate(from.getDate() - 60);
+  const to = new Date(today);
+  to.setFullYear(to.getFullYear() + 1);
+
+  const festivals = vaishnavaCalendar
+    .filter(isCelebration)
+    .filter((d) => {
+      const at = new Date(`${d.date}T00:00:00`);
+      return at >= from && at <= to;
+    })
     .slice()
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .map(

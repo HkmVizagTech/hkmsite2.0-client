@@ -45,48 +45,7 @@ export const home: Record<string, string> = {
   "Next photo": "తదుపరి ఫోటో",
   "Full gallery": "పూర్తి గ్యాలరీ",
 
-  // Upcoming entries of lib/vaishnavaCalendarData.ts shown in the countdown
-  // card (festival title + description, Ekadashi title), Oct–Dec 2026.
-  "Indira Ekadashi": "ఇందిరా ఏకాదశి",
-  "Papankusha Ekadashi": "పాపాంకుశ ఏకాదశి",
-  "Rama Ekadashi": "రమా ఏకాదశి",
-  "Utthan Ekadashi": "ఉత్థాన ఏకాదశి",
-  "Utpanna Ekadashi": "ఉత్పన్న ఏకాదశి",
-  "Moksada Ekadashi": "మోక్షద ఏకాదశి",
-  "Vijay Utsav / Appearance of Sri Madhva Acharya": "విజయోత్సవం / శ్రీ మధ్వాచార్యుల ఆవిర్భావం",
-  "Vijay Utsav of Sri Ramachandra. Appearance of Sri Madhva Acharya.":
-    "శ్రీ రామచంద్రుని విజయోత్సవం. శ్రీ మధ్వాచార్యుల ఆవిర్భావ దినం.",
-  "Sharadiya Rasa Yatra": "శారదీయ రాసయాత్ర",
-  "Sharadiya Rasa Yatra of Sri Krishna. Disappearance of Srila Murari Gupta. Beginning of Urja Vrata / Kartik Vrata.":
-    "శ్రీకృష్ణుని శారదీయ రాసయాత్ర. శ్రీల మురారి గుప్తుల తిరోభావం. ఊర్జ వ్రతం / కార్తీక వ్రతం ప్రారంభం.",
-  "Bahulashtami / Radha Kunda": "బహులాష్టమి / రాధా కుండం",
-  "Bahulashtami. Manifestation day of Sri Radha Kunda.": "బహులాష్టమి. శ్రీ రాధా కుండం ఆవిర్భవించిన దినం.",
-  "Appearance of Srila Sridhar Dev-Goswami Maharaj": "శ్రీల శ్రీధర దేవ గోస్వామి మహారాజ్ ఆవిర్భావం",
-  "The grand 132nd appearance day celebration of Srila Bhakti Raksak Sridhar Dev-Goswami Maharaj. Appearance of Srila Virachandra Prabhu.":
-    "శ్రీల భక్తి రక్షక శ్రీధర దేవ గోస్వామి మహారాజ్ 132వ ఆవిర్భావ మహోత్సవం. శ్రీల వీరచంద్ర ప్రభు ఆవిర్భావం.",
-  "Dhanteras": "ధన త్రయోదశి",
-  "Offering and placing of lamps on Vishnu Mandirs.": "విష్ణు ఆలయాలపై దీపాలు సమర్పించి వెలిగించడం.",
-  "Diwali / Dipavali": "దీపావళి",
-  "Dipavali. Offering and placing of lamps on Vishnu Mandirs. Go Puja (cow-worship) and Go Krida.":
-    "దీపావళి. విష్ణు ఆలయాలపై దీపాలు సమర్పించి వెలిగించడం. గో పూజ (గోవుల ఆరాధన), గో క్రీడ.",
-  "Govardhan Puja / Annakut Mahotsav": "గోవర్ధన పూజ / అన్నకూట మహోత్సవం",
-  "Sri Govardhan Puja. Grand Annakut Mahotsav ('Rice Mountain Festival').":
-    "శ్రీ గోవర్ధన పూజ. వైభవమైన అన్నకూట మహోత్సవం ('అన్నపు కొండ ఉత్సవం').",
-  "Bhratri Dvitiya (Govardhan Puja)": "భ్రాతృ ద్వితీయ (గోవర్ధన పూజ)",
-  "Disappearance of Srila Vasudev Ghosh Thakur. Bhratri Dvitiya (festival where brothers and sisters honour each other).":
-    "శ్రీల వాసుదేవ ఘోష ఠాకూర్ తిరోభావం. భ్రాతృ ద్వితీయ (అన్నదమ్ములు, అక్కచెల్లెళ్లు ఒకరినొకరు గౌరవించుకునే పండుగ).",
-  "Sri Gopashtami / Go Puja": "శ్రీ గోపాష్టమి / గో పూజ",
-  "Sri Gopashtami, Sri Goshthastami, Go Puja, and Go Gras-dan. Disappearance of Sri Gadadhar Das Goswami.":
-    "శ్రీ గోపాష్టమి, శ్రీ గోష్ఠాష్టమి, గో పూజ, గో గ్రాస దానం. శ్రీ గదాధర దాస గోస్వామి తిరోభావం.",
-  "Rasa Yatra / Appearance of Srila Nimbarka Acharya": "రాసయాత్ర / శ్రీల నింబార్కాచార్యుల ఆవిర్భావం",
-  "Rasa Yatra of Sri Krishna. End of Chaturmasya. Appearance of Srila Nimbarka Acharya.":
-    "శ్రీకృష్ణుని రాసయాత్ర. చాతుర్మాస్యం ముగింపు. శ్రీల నింబార్కాచార్యుల ఆవిర్భావం.",
-  "Oran Shashthi": "ఓరన్ షష్ఠి",
-  "Grand festival for honouring the appearance of Sri Sri Nitai-Chaitanya Jiu at Sri Puri Dham.":
-    "శ్రీ పూరీ ధామంలో శ్రీ శ్రీ నితాయ్-చైతన్య జీయు ఆవిర్భావాన్ని స్మరించే మహోత్సవం.",
-  "Appearance of Srila Bhakti Sundar Govinda Maharaj": "శ్రీల భక్తి సుందర గోవింద మహారాజ్ ఆవిర్భావం",
-  "The grand 98th appearance day celebration of Srila Bhakti Sundar Govinda Dev-Goswami Maharaj.":
-    "శ్రీల భక్తి సుందర గోవింద దేవ గోస్వామి మహారాజ్ 98వ ఆవిర్భావ మహోత్సవం.",
+  // Calendar entries (titles, descriptions) are in ./calendar.ts.
 
   // ── Welcome (WelcomeSection) ──
   "Welcome to Hare Krishna Vaikuntham": "హరే కృష్ణ వైకుంఠానికి స్వాగతం",

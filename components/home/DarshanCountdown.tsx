@@ -5,20 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Moon, Sparkles, X } from "lucide-react";
 import { getDarshanPhotos } from "@/lib/darshanApi";
-import { vaishnavaCalendar2026, type VaishnavaDate } from "@/lib/vaishnavaCalendarData";
+import { vaishnavaCalendar, istToday, type VaishnavaDate } from "@/lib/vaishnavaCalendarData";
+import { isCelebration } from "@/lib/eventsFallback";
 import Reveal from "@/components/site/Reveal";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 const FALLBACK_DARSHAN = "/assets/donor-priv-daily-darshan.webp";
 
-// Today's date in IST as YYYY-MM-DD — calendar entries are IST dates.
-function istToday(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+function nextOf(match: (d: VaishnavaDate) => boolean, today: string): VaishnavaDate | null {
+  return vaishnavaCalendar.find((d) => d.date >= today && match(d)) ?? null;
 }
 
-function nextOf(types: VaishnavaDate["type"][], today: string): VaishnavaDate | null {
-  return vaishnavaCalendar2026.find((d) => d.date >= today && types.includes(d.type)) ?? null;
-}
+// Festivals, and the appearance days the calendar keeps a fast for (Srila
+// Prabhupada, Advaita Acharya, Bhaktivinoda Thakura…) - not every minor one.
+const isCountdownFestival = (d: VaishnavaDate) => isCelebration(d) || (d.type === "Appearance" && !!d.fast);
 
 function useCountdown(targetIso: string | null) {
   const [now, setNow] = useState<number | null>(null);
@@ -68,8 +68,8 @@ export default function DarshanCountdown() {
     });
   }, []);
 
-  const festival = useMemo(() => (today ? nextOf(["Festival", "Appearance"], today) : null), [today]);
-  const ekadashi = useMemo(() => (today ? nextOf(["Ekadashi"], today) : null), [today]);
+  const festival = useMemo(() => (today ? nextOf(isCountdownFestival, today) : null), [today]);
+  const ekadashi = useMemo(() => (today ? nextOf((d) => d.type === "Ekadashi", today) : null), [today]);
   const cd = useCountdown(festival?.date ?? null);
 
   const shown = photos.length ? photos : [FALLBACK_DARSHAN];

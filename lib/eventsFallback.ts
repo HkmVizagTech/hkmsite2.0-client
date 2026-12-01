@@ -15,7 +15,7 @@
  */
 
 import {
-  vaishnavaCalendar2026,
+  vaishnavaCalendar,
   type VaishnavaDate,
 } from "./vaishnavaCalendarData";
 
@@ -59,7 +59,9 @@ const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   ["diwali", "/assets/gallery-aarti.jpg"],
   ["dipavali", "/assets/gallery-aarti.jpg"],
   ["rath yatra", "/assets/home-banner-jagannatha-rath-yatra.webp"],
+  ["ratha yatra", "/assets/home-banner-jagannatha-rath-yatra.webp"],
   ["rasa yatra", "/assets/home-gallery-radha-krishna.webp"],
+  ["rasayatra", "/assets/home-gallery-radha-krishna.webp"],
   ["gaura purnima", "/assets/gallery-festival-1.jpg"],
   ["ekadashi", "/assets/gallery-darshan-1.jpg"],
 ];
@@ -109,9 +111,21 @@ export function startOfToday(): Date {
 
 function upcoming(): VaishnavaDate[] {
   const today = startOfToday();
-  return vaishnavaCalendar2026
+  return vaishnavaCalendar
     .filter((d) => new Date(d.date) >= today)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+/**
+ * Calendar "Festival" rows that are vows or markers rather than something to
+ * come to the temple for (a Chaturmasya month ending, Katyayani Vrata…).
+ * They stay on the Vaishnava calendar, but aren't shown as festival/event cards.
+ */
+export function isCelebration(d: VaishnavaDate): boolean {
+  return (
+    d.type === "Festival" &&
+    !/month of chaturmasya|katyayani vrata|tulasi jala dana|bhishma panchaka ends|jhulana yatra ends/i.test(d.title)
+  );
 }
 
 /**
@@ -123,7 +137,7 @@ function upcoming(): VaishnavaDate[] {
  */
 export function getFallbackEvents(limit = 12): FallbackEvent[] {
   const events = upcoming()
-    .filter((d) => d.type === "Festival")
+    .filter(isCelebration)
     .slice(0, limit + 1)
     .map((d, i) => ({
       _id: `calendar-${d.date}`,
@@ -186,8 +200,8 @@ export function getFallbackImportantDates(monthsAhead = 3): FallbackImportantDat
       label: d.type,
       fastNote: d.completeFast
         ? "Complete fast"
-        : d.fastUntilNoon
-          ? "Fast till noon"
-          : undefined,
+        : d.type === "Ekadashi"
+          ? undefined
+          : d.fast,
     }));
 }

@@ -22,10 +22,12 @@ import SectionHeading from "@/components/site/SectionHeading";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
-  vaishnavaCalendar2026,
+  CALENDAR_YEARS,
   getDatesForMonth,
   getNextUpcomingEvent,
   getEventsForDate,
+  getUpcomingEvents,
+  istToday,
   type VaishnavaDate,
   type VaishnavaDateType,
 } from "@/lib/vaishnavaCalendarData";
@@ -101,9 +103,12 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 const WEEKDAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const YEAR = 2026;
 const TODAY = new Date();
 const CURRENT_MONTH = TODAY.getMonth();
+const FIRST_YEAR = CALENDAR_YEARS[0];
+const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
+/** The year the page opens on: this year, if the calendar has it. */
+const START_YEAR = Math.min(Math.max(TODAY.getFullYear(), FIRST_YEAR), LAST_YEAR);
 
 const discoverCards = [
   { title: "Daily Schedule", subtitle: "Aarti timings & programs", href: "/daily-schedule", cta: "View Schedule" },
@@ -118,7 +123,7 @@ const discoverCards = [
    Helpers
 ──────────────────────────────────────────────────────────── */
 const pad = (n: number) => String(n).padStart(2, "0");
-const dateStrOf = (month: number, day: number) => `${YEAR}-${pad(month + 1)}-${pad(day)}`;
+const dateStrOf = (year: number, month: number, day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;
 
 /** Below lg the detail panel is hidden, so taps open a bottom sheet instead. */
 function useIsCompactView() {
@@ -192,12 +197,11 @@ function EventTooltip({ event }: { event: VaishnavaDate }) {
           <Icon className="h-3 w-3" />
         </span>
         <span className={`text-[10px] font-bold uppercase tracking-wider ${config.text}`}>{event.type}</span>
-        {event.completeFast && (
+        {event.completeFast ? (
           <span className="ml-auto text-[9px] font-semibold text-red-500">Full fast</span>
-        )}
-        {!event.completeFast && event.fastUntilNoon && (
-          <span className="ml-auto text-[9px] font-semibold text-orange-500">Fast till noon</span>
-        )}
+        ) : event.fast && event.type !== "Ekadashi" ? (
+          <span className="ml-auto text-[9px] font-semibold text-orange-500">{event.fast}</span>
+        ) : null}
       </div>
       <p className="text-xs font-semibold leading-snug text-foreground">{event.title}</p>
       {event.description && (
@@ -230,20 +234,36 @@ function EventCard({ event, index = 0 }: { event: VaishnavaDate; index?: number 
             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${config.badge}`}>
               {event.type}
             </span>
-            {event.fastUntilNoon && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                <Clock className="h-2.5 w-2.5" />Fast until noon
-              </span>
-            )}
-            {event.completeFast && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                <Clock className="h-2.5 w-2.5" />Complete fast
-              </span>
-            )}
+            <FastBadge event={event} />
           </div>
+          <BreakFast event={event} />
         </div>
       </div>
     </motion.div>
+  );
+}
+
+/** Fasting for the day ("Fast until noon", "Complete fast, even from water"…). */
+function FastBadge({ event }: { event: VaishnavaDate }) {
+  if (!event.fast) return null;
+  const tone = event.completeFast
+    ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+    : "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300";
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${tone}`}>
+      <Clock className="h-2.5 w-2.5" />
+      {event.fast}
+    </span>
+  );
+}
+
+/** Ekadashi break-fast (paranam) time, at Visakhapatnam's sunrise. */
+function BreakFast({ event }: { event: VaishnavaDate }) {
+  if (!event.breakFast) return null;
+  return (
+    <p className="mt-1.5 text-[11px] font-medium text-vk-700">
+      {event.breakFast} <span className="font-normal text-muted-foreground">(Visakhapatnam)</span>
+    </p>
   );
 }
 
@@ -312,7 +332,7 @@ function NoEventsFallback({
         </div>
       ) : (
         <p className="mt-2 border-t border-border/50 pt-3 text-center text-[11px] text-muted-foreground/70">
-          No upcoming events in 2026 — Hare Krishna! 🙏
+          No more dates in this calendar — Hare Krishna! 🙏
         </p>
       )}
     </div>
@@ -403,7 +423,8 @@ function DayCell({
    Page
 ──────────────────────────────────────────────────────────── */
 export default function VaishnavCalendarPage() {
-  const [selectedMonth, setSelectedMonth] = useState(CURRENT_MONTH);
+  const [selectedYear, setSelectedYear] = useState(START_YEAR);
+  const [selectedMonth, setSelectedMonth] = useState(START_YEAR === TODAY.getFullYear() ? CURRENT_MONTH : 0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [sheetDate, setSheetDate] = useState<string | null>(null);
   const [view, setView] = useState<"calendar" | "list">("calendar");
@@ -413,7 +434,25 @@ export default function VaishnavCalendarPage() {
   const now = useNow(60000);
   const nextEvent = useMemo(() => getNextUpcomingEvent(), [now]);
 
-  const monthEvents = useMemo(() => getDatesForMonth(selectedMonth), [selectedMonth]);
+  const monthEvents = useMemo(() => getDatesForMonth(selectedYear, selectedMonth), [selectedYear, selectedMonth]);
+
+  /** Step a month back or forward, across years, within the calendar. */
+  const stepMonth = (delta: number) => {
+    const at = selectedYear * 12 + selectedMonth + delta;
+    const year = Math.floor(at / 12);
+    if (year < FIRST_YEAR || year > LAST_YEAR) return;
+    setSelectedYear(year);
+    setSelectedMonth(at - year * 12);
+    setSelectedDate(null);
+  };
+  const canStepBack = selectedYear > FIRST_YEAR || selectedMonth > 0;
+  const canStepForward = selectedYear < LAST_YEAR || selectedMonth < 11;
+  const changeYear = (year: number) => {
+    if (year < FIRST_YEAR || year > LAST_YEAR) return;
+    setSelectedYear(year);
+    setSelectedMonth(year === TODAY.getFullYear() ? CURRENT_MONTH : 0);
+    setSelectedDate(null);
+  };
 
   const filteredMonthEvents = useMemo(
     () => (typeFilter === "All" ? monthEvents : monthEvents.filter((e) => e.type === typeFilter)),
@@ -431,36 +470,30 @@ export default function VaishnavCalendarPage() {
   );
 
   /** Fallback for the day panel: next upcoming events from today. */
-  const panelUpcomingEvents = useMemo(() => {
-    const todayStr = `${YEAR}-${pad(TODAY.getMonth() + 1)}-${pad(TODAY.getDate())}`;
-    return vaishnavaCalendar2026
-      .filter((e) => e.date >= todayStr)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 4);
-  }, []);
+  const panelUpcomingEvents = useMemo(() => getUpcomingEvents().slice(0, 4), []);
 
   /** Select a date from the fallback list (jumps the grid to its month). */
   const jumpToDate = (dateStr: string) => {
+    setSelectedYear(parseInt(dateStr.slice(0, 4), 10));
     setSelectedMonth(parseInt(dateStr.slice(5, 7), 10) - 1);
     setSelectedDate(dateStr);
   };
 
   const calendarDays = useMemo(() => {
-    const firstDay = new Date(YEAR, selectedMonth, 1).getDay();
-    const daysInMonth = new Date(YEAR, selectedMonth + 1, 0).getDate();
+    const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
+    const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
     const days: (number | null)[] = [];
     for (let i = 0; i < firstDay; i++) days.push(null);
     for (let d = 1; d <= daysInMonth; d++) days.push(d);
     return days;
-  }, [selectedMonth]);
+  }, [selectedYear, selectedMonth]);
 
   const isToday = (day: number) =>
-    day === TODAY.getDate() && selectedMonth === TODAY.getMonth() && YEAR === TODAY.getFullYear();
+    day === TODAY.getDate() && selectedMonth === TODAY.getMonth() && selectedYear === TODAY.getFullYear();
 
   const formatSelectedDate = () => {
     if (!selectedDate) {
-      const todayStr = `${YEAR}-${pad(CURRENT_MONTH + 1)}-${pad(TODAY.getDate())}`;
-      return new Date(todayStr + "T00:00:00").toLocaleDateString("en-IN", {
+      return new Date(istToday() + "T00:00:00").toLocaleDateString("en-IN", {
         weekday: "short", day: "numeric", month: "short", year: "numeric",
       });
     }
@@ -472,8 +505,8 @@ export default function VaishnavCalendarPage() {
   const currentDateEvents = selectedDate
     ? selectedDateEvents
     : (() => {
-        if (selectedMonth !== CURRENT_MONTH || YEAR !== TODAY.getFullYear()) return [];
-        return getEventsForDate(`${YEAR}-${pad(CURRENT_MONTH + 1)}-${pad(TODAY.getDate())}`);
+        if (selectedMonth !== CURRENT_MONTH || selectedYear !== TODAY.getFullYear()) return [];
+        return getEventsForDate(istToday());
       })();
 
   /** Desktop: toggle right-panel selection. Compact: open bottom sheet. */
@@ -487,11 +520,13 @@ export default function VaishnavCalendarPage() {
 
   /* Upcoming list view */
   const upcomingEvents = useMemo(() => {
-    const todayStr = `${YEAR}-${pad(TODAY.getMonth() + 1)}-${pad(TODAY.getDate())}`;
-    return vaishnavaCalendar2026
-      .filter((e) => e.date >= todayStr)
-      .filter((e) => typeFilter === "All" || e.type === typeFilter)
-      .sort((a, b) => a.date.localeCompare(b.date));
+    // The coming twelve months.
+    const until = new Date(TODAY);
+    until.setFullYear(until.getFullYear() + 1);
+    const untilStr = `${until.getFullYear()}-${pad(until.getMonth() + 1)}-${pad(until.getDate())}`;
+    return getUpcomingEvents()
+      .filter((e) => e.date < untilStr)
+      .filter((e) => typeFilter === "All" || e.type === typeFilter);
   }, [typeFilter]);
 
 
@@ -500,8 +535,8 @@ export default function VaishnavCalendarPage() {
       <div className="pt-[var(--header-h)]">
         <PageHero
           eyebrow="Gaudiya Vaishnava Almanac"
-          title="Vaishnava Calendar 2026"
-          subtitle="Ekadashis, festivals & sacred observances — computed for Mayapur (IST)"
+          title={`Vaishnava Calendar ${selectedYear}`}
+          subtitle="Ekadashis, festivals & appearance days — as observed by ISKCON Bangalore (Hare Krishna Movement)"
           breadcrumb="Vaishnava Calendar"
         />
 
@@ -528,8 +563,7 @@ export default function VaishnavCalendarPage() {
                       {new Date(`${nextEvent.date}T00:00:00`).toLocaleDateString("en-IN", {
                         weekday: "long", day: "numeric", month: "long",
                       })}
-                      {nextEvent.fastUntilNoon && !nextEvent.completeFast && " · Fast until noon"}
-                      {nextEvent.completeFast && " · Complete fast"}
+                      {nextEvent.fast && ` · ${nextEvent.fast}`}
                     </p>
                   </div>
                   <Countdown targetDate={nextEvent.date} />
@@ -605,12 +639,32 @@ export default function VaishnavCalendarPage() {
                   <div className="flex flex-col lg:flex-row">
                     {/* Left: Month sidebar */}
                     <div className="hidden min-w-[210px] max-w-[210px] flex-col bg-gradient-to-b from-vk-700 to-vk-800 p-4 text-white lg:flex">
-                      <h3 className="mb-3 text-xs font-bold uppercase tracking-widest opacity-70">2026</h3>
+                      <div className="mb-3 flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => changeYear(selectedYear - 1)}
+                          disabled={selectedYear <= FIRST_YEAR}
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 hover:bg-white/10 disabled:opacity-30"
+                          aria-label="Previous year"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <h3 className="text-sm font-bold tracking-widest">{selectedYear}</h3>
+                        <button
+                          type="button"
+                          onClick={() => changeYear(selectedYear + 1)}
+                          disabled={selectedYear >= LAST_YEAR}
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 hover:bg-white/10 disabled:opacity-30"
+                          aria-label="Next year"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
                       <div className="flex flex-col gap-0.5">
                         {MONTHS.map((month, i) => {
-                          const count = getDatesForMonth(i).length;
+                          const count = getDatesForMonth(selectedYear, i).length;
                           const isSelected = i === selectedMonth;
-                          const isCurrent = i === CURRENT_MONTH;
+                          const isCurrent = i === CURRENT_MONTH && selectedYear === TODAY.getFullYear();
                           return (
                             <button
                               key={month}
@@ -642,9 +696,23 @@ export default function VaishnavCalendarPage() {
                     <div className="bg-gradient-to-r from-vk-700 to-vk-800 p-3 lg:hidden">
                       <div className="overflow-x-auto scrollbar-hide">
                         <div className="flex min-w-max gap-1.5">
+                          {CALENDAR_YEARS.map((year) => (
+                            <button
+                              key={year}
+                              type="button"
+                              onClick={() => changeYear(year)}
+                              aria-pressed={year === selectedYear}
+                              className={`min-h-[36px] whitespace-nowrap rounded-full border px-3 py-2 text-[13px] font-bold transition-all ${
+                                year === selectedYear ? "border-white bg-white text-vk-800" : "border-white/30 text-white/70 hover:bg-white/10"
+                              }`}
+                            >
+                              {year}
+                            </button>
+                          ))}
+                          <span aria-hidden className="mx-1 w-px self-stretch bg-white/20" />
                           {MONTHS.map((month, i) => {
                             const isSelected = i === selectedMonth;
-                            const isCurrent = i === CURRENT_MONTH;
+                            const isCurrent = i === CURRENT_MONTH && selectedYear === TODAY.getFullYear();
                             return (
                               <button
                                 key={month}
@@ -671,27 +739,29 @@ export default function VaishnavCalendarPage() {
                       {/* Month nav */}
                       <div className="mb-4 flex items-center justify-between">
                         <button
-                          onClick={() => { setSelectedMonth((p) => (p - 1 + 12) % 12); setSelectedDate(null); }}
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-vk-200 bg-white text-vk-700 transition-colors hover:border-vk-700 hover:bg-vk-50"
+                          onClick={() => stepMonth(-1)}
+                          disabled={!canStepBack}
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-vk-200 bg-white text-vk-700 transition-colors hover:border-vk-700 hover:bg-vk-50 disabled:pointer-events-none disabled:opacity-30"
                           aria-label="Previous month"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
                         <AnimatePresence mode="wait">
                           <motion.h2
-                            key={selectedMonth}
+                            key={`${selectedYear}-${selectedMonth}`}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.18 }}
                             className="font-heading text-lg font-bold text-foreground md:text-xl"
                           >
-                            {MONTHS[selectedMonth]} 2026
+                            {MONTHS[selectedMonth]} {selectedYear}
                           </motion.h2>
                         </AnimatePresence>
                         <button
-                          onClick={() => { setSelectedMonth((p) => (p + 1) % 12); setSelectedDate(null); }}
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-vk-200 bg-white text-vk-700 transition-colors hover:border-vk-700 hover:bg-vk-50"
+                          onClick={() => stepMonth(1)}
+                          disabled={!canStepForward}
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-vk-200 bg-white text-vk-700 transition-colors hover:border-vk-700 hover:bg-vk-50 disabled:pointer-events-none disabled:opacity-30"
                           aria-label="Next month"
                         >
                           <ChevronRight className="h-4 w-4" />
@@ -713,7 +783,7 @@ export default function VaishnavCalendarPage() {
                           {calendarDays.map((day, idx) => {
                             if (day === null) return <div key={`empty-${idx}`} className="aspect-square" />;
 
-                            const dateStr = dateStrOf(selectedMonth, day);
+                            const dateStr = dateStrOf(selectedYear, selectedMonth, day);
                             const visibleEvents = filteredMonthEvents.filter((e) => e.date === dateStr);
                             const allEvents = getEventsForDate(dateStr);
                             const dimmed = typeFilter !== "All" && visibleEvents.length === 0 && allEvents.length > 0;
@@ -819,7 +889,7 @@ export default function VaishnavCalendarPage() {
                   <div className="py-12 text-center">
                     <CalendarCheck className="mx-auto h-10 w-10 text-muted-foreground/40" />
                     <p className="mt-3 text-sm text-muted-foreground">
-                      The 2026 calendar is complete — all observances have passed.
+                      No more dates in this calendar.
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground/70">Hare Krishna! 🙏</p>
                   </div>
@@ -870,7 +940,7 @@ export default function VaishnavCalendarPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">{dayName}, 2026</p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">{dayName}, {d.getFullYear()}</p>
                             {event.description && (
                               <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                                 {event.description}
@@ -880,17 +950,9 @@ export default function VaishnavCalendarPage() {
                               <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${config.badge}`}>
                                 <Icon className="h-2.5 w-2.5" />{event.type}
                               </span>
-                              {event.completeFast && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                                  <Clock className="h-2.5 w-2.5" />Complete fast
-                                </span>
-                              )}
-                              {event.fastUntilNoon && !event.completeFast && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                                  <Clock className="h-2.5 w-2.5" />Fast until noon
-                                </span>
-                              )}
+                              <FastBadge event={event} />
                             </div>
+                            <BreakFast event={event} />
                           </div>
                         </motion.div>
                       );

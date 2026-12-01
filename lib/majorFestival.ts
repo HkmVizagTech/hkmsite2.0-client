@@ -2,14 +2,14 @@
  * "Major festival" shown in the navbar.
  *
  * One major festival is highlighted in the top navigation at a time. By
- * default it is picked automatically from the Vaishnava calendar 2026 — the
+ * default it is picked automatically from the Vaishnava calendar — the
  * major celebration whose date is closest to today (within a small window) —
  * but every festival in this registry must also have a real page on the site,
  * which is what "if it has a page" means here. Admins can override the pick
  * (or hide it) through Admin → Content → Navigation, stored on the server.
  */
 
-import { vaishnavaCalendar2026 } from "@/lib/vaishnavaCalendarData";
+import { vaishnavaCalendar } from "@/lib/vaishnavaCalendarData";
 
 export type MajorFestivalKey =
   | "janmashtami"
@@ -70,7 +70,7 @@ export function resolveCurrentFestival(now: Date = new Date()): MajorFestival | 
   const nowTs = now.getTime();
 
   let best: { festival: MajorFestival; dist: number } | null = null;
-  for (const entry of vaishnavaCalendar2026) {
+  for (const entry of vaishnavaCalendar) {
     const key = keyForCalendarTitle(entry.title);
     if (!key) continue;
     const festival = findByKey(key);
