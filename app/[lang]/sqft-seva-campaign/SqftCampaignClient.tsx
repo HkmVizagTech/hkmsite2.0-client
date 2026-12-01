@@ -5,7 +5,7 @@ import { useAttribution } from "@/lib/useAttribution";
 import { useRouter } from "next/navigation";
 import SearchParamsWatcher from "@/components/SearchParamsWatcher";
 import PageLayout from "@/components/PageLayout";
-import WhatsAppFloatButton from "@/components/WhatsAppFloatButton";
+import { SEVA_WHATSAPP_NUMBER } from "@/components/WhatsAppFloatButton";
 import { useRazorpayPreload } from "@/lib/useRazorpayPreload";
 import { useScrollToDonate } from "@/lib/useScrollToDonate";
 import { newEventId, getMetaBrowserData, trackPurchase } from "@/lib/metaPixel";
@@ -24,8 +24,10 @@ import FounderSection from "@/components/sqft-campaign/FounderSection";
 import FaqSection from "@/components/sqft-campaign/FaqSection";
 import DonorWallSection from "@/components/sqft-campaign/DonorWallSection";
 import FundraisingCtaSection from "@/components/sqft-campaign/FundraisingCtaSection";
-import FinalCtaSection from "@/components/sqft-campaign/FinalCtaSection";
 import StickyMobileBar from "@/components/sqft-campaign/StickyMobileBar";
+import { BrickWallBuilder, BrickJourney } from "@/components/sqft-campaign/BrickSpecial";
+import { BrickIntro, BrickBenefits, BrickWallOfNames, BrickFinalCta } from "@/components/sqft-campaign/BrickPage";
+import { SqftIntro, SqftFloorBuilder, SqftJourney, SqftFinalCta } from "@/components/sqft-campaign/SqftSpecial";
 import CampaignerCard from "@/components/sqft-campaign/CampaignerCard";
 import { getCampaignConfig, type CampaignConfig, type CampaignerData, type DonorEntry } from "@/lib/campaignConfig";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
@@ -134,6 +136,12 @@ export default function SqftCampaignClient({
     pincode: "",
     sevakName: "",
     dob: "",
+    // Why the seva is being offered (birthday, wedding anniversary, death
+    // anniversary, other) and, for "other", what the donor typed. `dob` holds the
+    // date for whichever occasion is picked.
+    dedicationOccasion: "",
+    dedicationNote: "",
+    gotram: "",
   });
   const [want80G, setWant80G] = useState(false);
   const [monthly, setMonthly] = useState(false);
@@ -215,6 +223,16 @@ export default function SqftCampaignClient({
 
   const scrollToDonate = () => {
     document.getElementById("donate")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // "Build your wall" (Brick Seva): hand the chosen quantity to the form.
+  const sponsorBricks = (n: number, engraveName: string) => {
+    if (engraveName) setForm((f) => ({ ...f, sevakName: engraveName }));
+    setTier("standard");
+    setUseCustom(false);
+    setCustomAmount("");
+    setSqftCount(n);
+    scrollToDonate();
   };
 
   const scrollToDonateWith5Lakh = () => {
@@ -308,7 +326,14 @@ export default function SqftCampaignClient({
         mobile: form.mobile.trim(),
         amount: finalAmount,
         sevakName: form.sevakName.trim() || undefined,
-        dob: form.dob || undefined,
+        // `dob` stays a real date of birth only (DRM reads it as the donor's birthday);
+        // the date for any other occasion travels as dedicationDate.
+        dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+        dedicationOccasion: form.dedicationOccasion || undefined,
+        dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+        dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
+        // Optional, and only collected above ₹1,000 (the field is hidden below that).
+        gotram: finalAmount > 1000 ? form.gotram.trim() || undefined : undefined,
         certificate: want80G,
         panNumber: want80G ? form.panNumber.trim() : undefined,
         campaignerSlug: campaigner?.slug || undefined,
@@ -447,16 +472,26 @@ export default function SqftCampaignClient({
   };
 
   return (
-    <PageLayout>
+    <PageLayout whatsappNumber={SEVA_WHATSAPP_NUMBER}>
       {upiFallbackDialog}
       <SearchParamsWatcher onChange={setSearchParams} />
-      <WhatsAppFloatButton />
       <main className="bg-white pt-[var(--header-h)]">
         {/* Hero section — full‑width banner */}
         <HeroSection
           scrollToDonate={scrollToDonate}
           config={config}
+          hideTitle
+          rounded
         />
+        {campaignType === "BRICK" ? <BrickIntro config={config} stats={stats} /> : <SqftIntro config={config} stats={stats} />}
+
+        {/* Brick Seva only: "Every brick, laid with your name" - first thing after the banner.
+            It picks a quantity and a name and hands them to the donation form just below. */}
+        {campaignType === "BRICK" ? (
+          <BrickWallBuilder price={config.pricePerUnit} stats={stats} onSponsor={sponsorBricks} />
+        ) : (
+          <SqftFloorBuilder price={config.pricePerUnit} stats={stats} onSponsor={sponsorBricks} />
+        )}
 
         {/* Campaigner card (P2P pages only) */}
         {campaigner && (
@@ -510,6 +545,10 @@ export default function SqftCampaignClient({
         />
         </div>
 
+        {/* The construction video and site photos come first, right under the form, so a donor
+            sees the temple actually rising (on Brick Seva, before the Golden Brick offer). */}
+        <ConstructionStatusSection scrollToDonate={scrollToDonate} />
+
         {/* Golden Brick Seva — the limited golden-brick tier, directly under the
             form so it is seen without a long scroll, while still leaving the
             standard offering as the first call to action. */}
@@ -519,11 +558,18 @@ export default function SqftCampaignClient({
         <TempleFeaturesSection />
 
         {/* Donor privileges */}
-        <DonorPrivilegesSection scrollToDonate={scrollToDonate} config={config} />
+        {/* Brick Seva only: what happens to the brick, straight into what the donor receives. */}
+        {campaignType === "BRICK" ? <BrickJourney /> : <SqftJourney />}
 
-        {/* Temple construction status — right below the donor privileges so
-            contributors see the live building progress early */}
-        <ConstructionStatusSection scrollToDonate={scrollToDonate} />
+        {campaignType === "BRICK" ? (
+          <BrickBenefits config={config} />
+        ) : (
+          // Square Foot Seva keeps its richer privileges list and photo carousel (sankalp and
+          // aarti, books, Narasimha Kavach Sutra...); the id lets the intro's button scroll here.
+          <div id="brick-benefits" className="scroll-mt-20">
+            <DonorPrivilegesSection scrollToDonate={scrollToDonate} config={config} />
+          </div>
+        )}
 
         {/* ₹5 Lakh Seva — Square Foot campaign only (beneath the donor privileges) */}
         {campaignType === "SQFT" && (
@@ -534,13 +580,17 @@ export default function SqftCampaignClient({
         <TestimonialsSection config={config} />
 
         {/* Donor wall */}
-        <DonorWallSection
+        {campaignType === "BRICK" ? (
+          <BrickWallOfNames stats={stats} price={price} onDonate={scrollToDonate} />
+        ) : (
+          <DonorWallSection
           stats={stats}
           wallTab={wallTab}
           setWallTab={setWallTab}
           price={price}
           config={config}
         />
+        )}
 
         {/* About / inspiration */}
         <AboutSection
@@ -556,7 +606,7 @@ export default function SqftCampaignClient({
         <GallerySection />
 
         {/* Final CTA — below Temple & Seva Glimpses */}
-        <FinalCtaSection scrollToDonate={scrollToDonate} config={config} />
+        {campaignType === "BRICK" ? <BrickFinalCta config={config} /> : <SqftFinalCta config={config} />}
 
         {/* Founder's words */}
         <FounderSection />

@@ -13,6 +13,7 @@ import {
   IndianRupee,
   ChevronRight,
   PenSquare, // <-- NEW
+  Music2,
   MessageSquare,
   GalleryHorizontal,
   Megaphone,
@@ -21,10 +22,11 @@ import {
   Trash2,
   HandHeart,
   BookOpen,
+  UserCheck,
   ShoppingBag,
   Package,
   Settings2,
-  type LucideIcon,
+  type LucideIcon, GraduationCap
 } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
@@ -63,6 +65,7 @@ const contentItems: NavItem[] = [
   { title: "Festivals", url: "/admin/festivals", icon: PartyPopper },
   { title: "Blogs", url: "/admin/blogs", icon: PenSquare }, // <-- NEW
   { title: "Pending Deletions", url: "/admin/blogs/deletion-requests", icon: Trash2 },
+  { title: "Bhajans", url: "/admin/bhajans", icon: Music2 },
   { title: "Content", url: "/admin/content", icon: FileText },
 ];
 
@@ -80,6 +83,10 @@ const systemItems: NavItem[] = [
   { title: "Devotees", url: "/admin/devotees", icon: Users },
   { title: "Preacher Dashboard", url: "/admin/preacher", icon: BookOpen },
   { title: "Volunteers", url: "/admin/volunteers", icon: HandHeart },
+  { title: "Volunteer Sign-ups", url: "/admin/volunteer-signups", icon: UserCheck },
+  { title: "Gita Course", url: "/admin/gita-course", icon: BookOpen },
+  { title: "Programs", url: "/admin/programs", icon: GraduationCap },
+  { title: "Preachers", url: "/admin/preachers", icon: UserCheck },
   { title: "Settings", url: "/admin/settings", icon: Settings },
 ];
 
@@ -150,6 +157,8 @@ const AdminSidebar = () => {
         )}
         {user?.role === "blogs_admin" ? (
           renderGroup("Blogs", [{ title: "Blogs", url: "/admin/blogs", icon: PenSquare }])
+        ) : user?.role === "devotee" ? (
+          renderGroup("Programs", [{ title: "Programs", url: "/admin/programs", icon: GraduationCap }])
         ) : user?.role === "shop_admin" ? (
           // Same reasoning as blogs_admin above: the layout bounces this role
           // out of every other /admin route, so showing the full menu would be

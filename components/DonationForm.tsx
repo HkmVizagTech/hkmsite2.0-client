@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanMobile } from "@/lib/phone";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Heart, Loader2, ShieldCheck, User, Phone, Mail } from "lucide-react";
@@ -14,6 +15,8 @@ import DonorExtrasFields from "@/components/DonorExtrasFields";
 import { useDonorPrefill } from "@/lib/donorPrefill";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
 import { prefillEmail } from "@/lib/razorpayPrefill";
+import { usePreacherLink } from "@/lib/usePreacherLink";
+import PreacherNoPrasadamNote from "@/components/PreacherNoPrasadamNote";
 
 type RazorpayConstructor = new (options: Record<string, unknown>) => { open: () => void };
 
@@ -116,10 +119,11 @@ export default function DonationForm({
   // Only meaningful when collapseAmount is set: the donor asked to change
   // the amount they had already chosen, so show the full picker again.
   const [amountOpen, setAmountOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", mobile: "", panNumber: "", sevakName: "", dob: "" });
+  const [form, setForm] = useState({ name: "", email: "", mobile: "", panNumber: "", sevakName: "", dob: "", dedicationOccasion: "", dedicationNote: "" });
   const [want80G, setWant80G] = useState(false);
   const [monthly, setMonthly] = useState(false);
   const [wantsMahaPrasadam, setWantsMahaPrasadam] = useState(false);
+  const hasPreacherLink = usePreacherLink();
   const [address, setAddress] = useState<PrasadamAddress>({ street: "", city: "", state: "", pincode: "", country: "India" });
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -216,7 +220,11 @@ export default function DonationForm({
         mobile: form.mobile.trim(),
         amount: finalAmount,
         sevakName: form.sevakName.trim() || undefined,
-        dob: form.dob || undefined,
+        // `dob` stays a real date of birth only; the date for any other occasion travels as dedicationDate.
+        dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+        dedicationOccasion: form.dedicationOccasion || undefined,
+        dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+        dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
         certificate: want80G,
         panNumber: want80G ? form.panNumber.trim() : undefined,
       };
@@ -426,7 +434,7 @@ export default function DonationForm({
                     inputMode="numeric"
                     placeholder="10-digit mobile"
                     value={form.mobile}
-                    onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/[^\d]/g, "").slice(0, 10) })}
+                    onChange={(e) => setForm({ ...form, mobile: cleanMobile(e.target.value) })}
                     className={inputClass}
                   />
                 </div>
@@ -453,13 +461,18 @@ export default function DonationForm({
             <DonorExtrasFields
               sevakName={form.sevakName}
               dob={form.dob}
-              onSevakNameChange={(v) => setForm({ ...form, sevakName: v })}
-              onDobChange={(v) => setForm({ ...form, dob: v })}
+              onSevakNameChange={(v) => setForm((f) => ({ ...f, sevakName: v }))}
+              onDobChange={(v) => setForm((f) => ({ ...f, dob: v }))}
+              occasion={form.dedicationOccasion}
+              occasionNote={form.dedicationNote}
+              onOccasionChange={(v) => setForm((f) => ({ ...f, dedicationOccasion: v }))}
+              onOccasionNoteChange={(v) => setForm((f) => ({ ...f, dedicationNote: v }))}
               collapsible
             />
 
             {/* Maha Prasadam (one-time donations only) */}
-            {finalAmount > 999 && !monthly && (
+            {finalAmount > 999 && !monthly && hasPreacherLink && <PreacherNoPrasadamNote />}
+            {finalAmount > 999 && !monthly && !hasPreacherLink && (
               <div className={addonBoxClass}>
                 <label className={checkLabelClass}>
                   <input
@@ -749,7 +762,7 @@ export default function DonationForm({
               maxLength={10}
               inputMode="numeric"
               value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/[^\d]/g, "").slice(0, 10) })}
+              onChange={(e) => setForm({ ...form, mobile: cleanMobile(e.target.value) })}
               className="vk-input"
               placeholder="10-digit mobile number"
             />
@@ -760,8 +773,12 @@ export default function DonationForm({
           <DonorExtrasFields
             sevakName={form.sevakName}
             dob={form.dob}
-            onSevakNameChange={(v) => setForm({ ...form, sevakName: v })}
-            onDobChange={(v) => setForm({ ...form, dob: v })}
+            onSevakNameChange={(v) => setForm((f) => ({ ...f, sevakName: v }))}
+            onDobChange={(v) => setForm((f) => ({ ...f, dob: v }))}
+            occasion={form.dedicationOccasion}
+            occasionNote={form.dedicationNote}
+            onOccasionChange={(v) => setForm((f) => ({ ...f, dedicationOccasion: v }))}
+            onOccasionNoteChange={(v) => setForm((f) => ({ ...f, dedicationNote: v }))}
             collapsible
           />
 
@@ -796,7 +813,8 @@ export default function DonationForm({
             </div>
           )}
 
-          {finalAmount > 999 && !monthly && (
+          {finalAmount > 999 && !monthly && hasPreacherLink && <PreacherNoPrasadamNote />}
+          {finalAmount > 999 && !monthly && !hasPreacherLink && (
             <div className={addonBoxClass}>
               <label className={checkLabelClass}>
                 <input

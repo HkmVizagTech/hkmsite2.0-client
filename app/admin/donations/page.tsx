@@ -60,6 +60,7 @@ interface Stats {
   totalDonors: number;
   needsAttentionCount: number;
   thisMonth: { value: number; changePct: number | null; label: string };
+  today?: { value: number; count: number };
   monthly: { month: string; amount: number; count: number }[];
   sevaWise: { name: string; value: number; count: number }[];
 }
@@ -247,9 +248,10 @@ export default function AdminDonations() {
         </div>
       ) : stats ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             {[
               { label: "Total Collected", value: `₹${stats.totalCollected.toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.totalCompletedCount} completed`, color: "text-green-600" },
+              { label: "Today", value: `₹${(stats.today?.value || 0).toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.today?.count || 0} completed today`, color: "text-green-600" },
               { label: "This Month", value: `₹${stats.thisMonth.value.toLocaleString("en-IN")}`, icon: TrendingUp, sub: stats.thisMonth.changePct !== null ? `${stats.thisMonth.changePct >= 0 ? "+" : ""}${stats.thisMonth.changePct}% vs last month` : stats.thisMonth.label, color: "text-primary" },
               { label: "Total Donors", value: stats.totalDonors.toLocaleString("en-IN"), icon: Users, sub: "Unique donors", color: "text-blue-500" },
               { label: "Transactions", value: stats.totalTransactions.toLocaleString("en-IN"), icon: Calendar, sub: "All records", color: "text-purple-500" },
@@ -455,7 +457,7 @@ export default function AdminDonations() {
                   const rowKey = d._id || d.id || d.transactionId || d.razorpayOrderId || `don-${i}`;
                   return (
                     <tr key={rowKey} className="border-b hover:bg-muted/30">
-                      <td className="px-4 py-3 text-muted-foreground">{total - ((page - 1) * limit + i)}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{d.serialNo ?? "—"}</td>
                       <td className="px-4 py-3 font-mono text-xs">{paymentRef(d) || d.razorpayOrderId || d._id}</td>
                       <td className="px-4 py-3">
                         <div className="font-medium">{d.donorName || "Anonymous"}</div>
@@ -476,11 +478,18 @@ export default function AdminDonations() {
                         </Badge>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-xs">
-                        {new Date(d.createdAt || d.date).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                        {/* the payment date (what the From/To filter uses); manual entries also say when they were entered */}
+                        {new Date(d.date || d.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
                         <br />
-                        <span className="text-muted-foreground">
-                          {new Date(d.createdAt || d.date).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-                        </span>
+                        {d.manualEntry ? (
+                          <span className="text-amber-700" title="Manual entry: payment date as entered">
+                            entered {new Date(d.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {new Date(d.date || d.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 flex gap-2">
                         <Button className="p-2 h-auto bg-transparent border border-border text-foreground hover:bg-muted" onClick={() => setSelectedDonation(d)}>
@@ -574,7 +583,10 @@ export default function AdminDonations() {
               <div className="flex justify-between"><span className="text-muted-foreground">Seva</span><span>{selectedDonation.sevaName || selectedDonation.type || "-"}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Phone</span><span>{selectedDonation.donorMobile || "-"}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Amount</span><span className="font-semibold">₹{(selectedDonation.amount || 0).toLocaleString("en-IN")}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Donated On</span><span>{selectedDonation.createdAt || selectedDonation.date ? new Date(selectedDonation.createdAt || selectedDonation.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "-"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">{selectedDonation.manualEntry ? "Payment date" : "Donated On"}</span><span>{selectedDonation.date || selectedDonation.createdAt ? new Date(selectedDonation.date || selectedDonation.createdAt).toLocaleString("en-IN", selectedDonation.manualEntry ? { dateStyle: "medium", timeZone: "Asia/Kolkata" } : { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "-"}</span></div>
+              {selectedDonation.manualEntry && selectedDonation.createdAt && (
+                <div className="flex justify-between"><span className="text-muted-foreground">Entered in admin</span><span>{new Date(selectedDonation.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</span></div>
+              )}
               <div className="flex justify-between"><span className="text-muted-foreground">Source Page</span><span className="text-right max-w-[60%] break-words">{selectedDonation.sourcePage || "-"}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">UTM Source</span><span>{selectedDonation.utm?.source || "-"}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">UTM Medium</span><span>{selectedDonation.utm?.medium || "-"}</span></div>

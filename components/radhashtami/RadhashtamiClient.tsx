@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import Image from "next/image";
@@ -62,6 +63,8 @@ type CheckoutForm = {
   pincode: string;
   sevakName: string;
   dob: string;
+  dedicationOccasion: string;
+  dedicationNote: string;
 };
 
 type SelectedOffering = {
@@ -231,6 +234,8 @@ const initialForm: CheckoutForm = {
   pincode: "",
   sevakName: "",
   dob: "",
+  dedicationOccasion: "",
+  dedicationNote: "",
 };
 
 const apiBase = () =>
@@ -402,7 +407,11 @@ export default function RadhashtamiClient() {
           mobile: form.donorMobile,
           amount: finalAmount,
           sevakName: form.sevakName.trim() || undefined,
-          dob: form.dob || undefined,
+          // `dob` stays a real date of birth only; the date for any other occasion travels as dedicationDate.
+          dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+          dedicationOccasion: form.dedicationOccasion || undefined,
+          dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+          dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
           certificate: form.want80G,
           panNumber: form.want80G ? form.panNumber : undefined,
           mahaprasadam: form.wantPrasadam,
@@ -989,7 +998,7 @@ export default function RadhashtamiClient() {
                       maxLength={10}
                       onChange={(e) =>
                         updateForm({
-                          donorMobile: e.target.value.replace(/\D/g, ""),
+                          donorMobile: cleanMobile(e.target.value),
                         })
                       }
                       placeholder="Your Mobile Number"
@@ -1019,6 +1028,10 @@ export default function RadhashtamiClient() {
                   dob={form.dob}
                   onSevakNameChange={(v) => updateForm({ sevakName: v })}
                   onDobChange={(v) => updateForm({ dob: v })}
+                  occasion={form.dedicationOccasion}
+                  occasionNote={form.dedicationNote}
+                  onOccasionChange={(v) => updateForm({ dedicationOccasion: v })}
+                  onOccasionNoteChange={(v) => updateForm({ dedicationNote: v })}
                   collapsible
                 />
 

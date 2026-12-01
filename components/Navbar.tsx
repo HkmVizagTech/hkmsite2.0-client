@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import LanguagePicker from "@/components/i18n/LanguagePicker";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu, X, Phone, Mail, Heart, ChevronDown, Home, User, Utensils, Info,
@@ -12,9 +13,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { useT } from "@/components/i18n/LocaleProvider";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 
 import { navEntries, isGroupActive, shouldHideBottomNav } from "@/lib/navConfig";
+import { stripLocale } from "@/lib/i18n/routing";
 import { NavListItem } from "@/components/NavListItem";
 import { resolveMajorFestival, type MajorFestival } from "@/lib/majorFestival";
 import { resolveCustomNavLink, type CustomNavLink } from "@/lib/customNavLink";
@@ -63,8 +65,9 @@ const getDarshanStatus = () => {
   return { isOpen: false, label: `Darshan Closed · Reopens ${reopenTime}`, time: reopenTime };
 };
 
-const Navbar = () => {
+const Navbar = ({ hideWhatsApp = false }: { hideWhatsApp?: boolean } = {}) => {
   const t = useT();
+  const { locale } = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darshanStatus, setDarshanStatus] = useState(getDarshanStatus);
@@ -81,6 +84,9 @@ const Navbar = () => {
 
   // Dark mode removed sitewide — theme is forced to light in ThemeProvider.
   const pathname = usePathname();
+  // the menu item for the page being viewed (sub-pages count too, e.g. a temple under Hindu Temples)
+  const here = stripLocale(pathname || "/");
+  const isItemActive = (href: string) => href !== "/" && !href.startsWith("http") && (here === href || here.startsWith(href + "/"));
 
   // ── Darshan interval ──────────────────────────────────────────────
   useEffect(() => {
@@ -301,15 +307,17 @@ const Navbar = () => {
                   <s.icon className="h-4 w-4" />
                 </a>
               ))}
-              <a
-                href="https://whatsapp.com/channel/0029VaZDEG67T8bWHjibTy2u"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("WhatsApp channel")}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-white hover:text-[#25D366]"
-              >
-                <WhatsAppIcon className="h-4 w-4 fill-current" />
-              </a>
+              {!hideWhatsApp && (
+                <a
+                  href="https://whatsapp.com/channel/0029VaZDEG67T8bWHjibTy2u"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t("WhatsApp channel")}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-white hover:text-[#25D366]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 fill-current" />
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -345,24 +353,24 @@ const Navbar = () => {
           }`}
         >
           {/* ── Logo ─────────────────────────────────────────────── */}
-          <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={t("Hare Krishna Movement Vizag — Home")}>
+          <Link href="/" className="flex shrink-0 items-center gap-2 min-[360px]:gap-3" aria-label={t("Home")}>
             <Image
               src={typeof ISKLogo === "string" ? ISKLogo : ISKLogo.src}
-              alt={t("ISKCON Gambheeram Visakhapatnam - Hare Krishna Movement Vizag")}
+              alt={t("ISKCON Gambheeram Visakhapatnam logo")}
               width={300}
               height={112}
               priority
               loading="eager"
-              className="h-8 w-auto shrink-0 md:h-11 lg:h-9"
+              className="h-7 w-auto shrink-0 min-[360px]:h-8 md:h-11 lg:h-9"
             />
-            <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 min-[360px]:gap-2 md:gap-3">
               <span className="h-6 w-px shrink-0 bg-vk-200 md:h-8" aria-hidden />
               <Image
                 src={typeof HKVTLogo === "string" ? HKVTLogo : HKVTLogo.src}
-                alt={t("Hare Krishna Movement Vizag")}
+                alt={t("Hare Krishna Vaikuntham Cultural Centre logo")}
                 width={795}
                 height={288}
-                className="h-7 w-auto shrink-0 md:h-11 lg:h-9"
+                className="h-6 w-auto shrink-0 min-[360px]:h-7 md:h-11 lg:h-9"
               />
             </div>
           </Link>
@@ -387,7 +395,7 @@ const Navbar = () => {
                 const activeF =
                   pathname === festival.href || pathname.startsWith(festival.href);
                 return (
-                  <Link key={festival.href} href={festival.href} className={topLinkCls(activeF)}>
+                  <Link key={festival.href} href={festival.href} aria-current={activeF ? "page" : undefined} className={topLinkCls(activeF)}>
                     {t(festival.label)}
                     {activeF && activeDot}
                   </Link>
@@ -401,7 +409,7 @@ const Navbar = () => {
                 const activeC =
                   pathname === customLink.href || pathname.startsWith(customLink.href);
                 return (
-                  <Link key={customLink.href} href={customLink.href} className={topLinkCls(activeC)}>
+                  <Link key={customLink.href} href={customLink.href} aria-current={activeC ? "page" : undefined} className={topLinkCls(activeC)}>
                     {t(customLink.label)}
                     {activeC && activeDot}
                   </Link>
@@ -434,6 +442,7 @@ const Navbar = () => {
                           title={t(item.label)}
                           description={item.description && t(item.description)}
                           icon={item.icon}
+                          active={isItemActive(item.href)}
                         />
                       ))}
                     </ul>
@@ -445,6 +454,7 @@ const Navbar = () => {
 
           {/* ── Desktop right actions (Donate) ─────── */}
           <div className="hidden items-center gap-2 lg:flex">
+            <LanguagePicker />
             <Link href="/donate" className="vk-btn-gold !rounded-xl !px-4">
               <Heart className="h-4 w-4 fill-current" />
               {t("Donate Now")}
@@ -462,11 +472,17 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* ── Mobile: Donate Now button ─────────────────────────── */}
-          <div className="flex items-center gap-1.5 lg:hidden">
-            <Link href="/donate" className="vk-btn-gold !h-9 !rounded-xl !px-3.5 !py-0 !text-[12px]">
+          {/* ── Mobile: Donate Now button (language lives in the "More" sheet on phones) ── */}
+          <div className="flex items-center lg:hidden">
+            <Link href="/donate" className="vk-btn-gold !h-10 shrink-0 !gap-1.5 whitespace-nowrap !rounded-xl !px-2.5 !py-0 !text-[12.5px] font-bold min-[360px]:!px-3.5 min-[360px]:!text-[13.5px]">
               <Heart className="h-3.5 w-3.5 fill-current" />
-              {t("Donate")}
+              {/* "Donate Now" where it fits; the shorter "Donate" on the narrowest phones and in longer scripts */}
+              {locale === "en" ? (
+                <>
+                  <span className="min-[360px]:hidden">{t("Donate")}</span>
+                  <span className="hidden min-[360px]:inline">{t("Donate Now")}</span>
+                </>
+              ) : t("Donate")}
             </Link>
           </div>
         </div>
@@ -598,7 +614,7 @@ const Navbar = () => {
                                 key={item.href}
                                 href={item.href}
                                 className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-[14px] transition-colors ${
-                                  pathname === item.href
+                                  isItemActive(item.href)
                                     ? "bg-vk-100 font-semibold text-vk-700"
                                     : "text-ink/75 hover:bg-vk-50 hover:text-vk-700"
                                 }`}
@@ -622,6 +638,7 @@ const Navbar = () => {
 
               {/* Sticky footer actions — always visible, never buried in the scroll */}
               <div className="border-t border-vk-100 bg-vk-50/70 px-4 py-3">
+                <div className="mb-3"><LanguagePicker variant="row" /></div>
                 <div className="mb-3 flex items-center justify-center gap-2">
                   {socialLinks.map((s) => (
                     <a
@@ -665,32 +682,32 @@ const Navbar = () => {
             animate={{ y: 0 }}
             exit={{ y: 100 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="fixed inset-x-0 bottom-0 z-50 rounded-t-[22px] border-t border-vk-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(10,18,51,0.28)] backdrop-blur-xl lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-50 rounded-t-[20px] border-t border-vk-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-14px_rgba(10,18,51,0.3)] backdrop-blur-xl lg:hidden"
           >
-            <div className="relative mx-auto flex max-w-md items-end px-1">
+            <div className="relative mx-auto flex max-w-md items-stretch px-1">
               {bottomNavLeft.map((item) => renderBottomLink(item))}
 
-              {/* Raised centre button — today's darshan from the community app */}
+              {/* Darshan — a slim highlighted tab (no oversized raised circle), with a live open/closed dot */}
               <div className="flex flex-1 justify-center">
                 <Link
                   href={DARSHAN_HREF}
                   aria-label={t("Today's darshan")}
-                  className="group -mt-6 flex flex-col items-center gap-1 pb-1.5"
+                  className="group flex flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[10.5px] font-bold text-vk-800 transition-transform active:scale-95"
                 >
-                  <span className="relative flex h-[58px] w-[58px] items-center justify-center rounded-full bg-gradient-to-br from-vk-600 to-vk-800 text-white shadow-[0_10px_22px_-8px_rgba(30,58,138,0.75)] ring-4 ring-white transition-transform duration-200 group-active:scale-95">
-                    <Sparkles className="h-6 w-6" />
-                    <span className="absolute right-1 top-1 flex h-3 w-3">
+                  <span className="relative flex h-8 w-14 items-center justify-center rounded-full bg-gradient-to-br from-vk-600 to-vk-800 text-white shadow-[0_6px_14px_-6px_rgba(30,58,138,0.7)]">
+                    <Sparkles className="h-[18px] w-[18px]" />
+                    <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
                       {darshanStatus.isOpen && (
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                       )}
                       <span
-                        className={`relative inline-flex h-3 w-3 rounded-full ring-2 ring-white ${
+                        className={`relative inline-flex h-2.5 w-2.5 rounded-full ring-2 ring-white ${
                           darshanStatus.isOpen ? "bg-emerald-500" : "bg-[hsl(var(--gold))]"
                         }`}
                       />
                     </span>
                   </span>
-                  <span className="text-[10.5px] font-bold text-vk-800">{t("Darshan")}</span>
+                  {t("Darshan")}
                 </Link>
               </div>
 

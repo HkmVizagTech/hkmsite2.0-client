@@ -5,6 +5,8 @@ import { getImageProps } from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { GoldSparkles } from "@/components/home/HomeMagic";
+import { scrollToSection } from "@/lib/scrollTop";
 
 const FALLBACK_IMG = "/assets/home-banner-chaitanya-bhavan.webp";
 const FALLBACK_IMG_MOBILE = "/assets/home-banner-chaitanya-bhavan-mobile.webp";
@@ -21,6 +23,8 @@ interface TempleCarouselProps {
   slides?: TempleCarouselSlide[];
   /** Set false to skip loading live banners from /hero-banners. */
   fetchApiBanners?: boolean;
+  /** Home page only: gold sparkles over the banners. */
+  magic?: boolean;
 }
 
 const defaultSlides: TempleCarouselSlide[] = [
@@ -97,7 +101,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "
  * every 6s and pausing while the visitor interacts. Banners come from the
  * admin-managed /hero-banners endpoint, with bundled fallbacks.
  */
-const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCarouselProps = {}) => {
+const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true, magic = false }: TempleCarouselProps = {}) => {
   const t = useT();
   const [slides, setSlides] = useState<TempleCarouselSlide[]>(propSlides || defaultSlides);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
@@ -163,6 +167,10 @@ const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCa
       emblaApi?.scrollTo(index);
       return;
     }
+    // "#section" links scroll within the home page; the Daily darshan banner (no link set in admin) goes to
+    // today's darshan just below.
+    const anchor = slide.linkUrl.startsWith("#") ? slide.linkUrl.slice(1) : !slide.linkUrl && /darshan/i.test(slide.title) ? "todays-darshan" : "";
+    if (anchor) { scrollToSection(anchor); return; }
     if (!slide.linkUrl) return;
     if (/^https?:\/\//i.test(slide.linkUrl)) window.open(slide.linkUrl, "_blank", "noopener");
     else window.location.href = slide.linkUrl;
@@ -197,8 +205,9 @@ const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCa
                     onKeyDown={(e) => {
                       if (e.key === "Enter") openSlide(slide, i);
                     }}
-                    className={`relative aspect-[962/1635] overflow-hidden bg-vk-900 md:aspect-[1920/730] ${slide.linkUrl || !isActive ? "cursor-pointer" : ""}`}
+                    className={`relative aspect-[962/1635] overflow-hidden bg-vk-900 md:aspect-[1920/730] ${slide.linkUrl || !isActive || /darshan/i.test(slide.title) ? "cursor-pointer" : ""}`}
                   >
+                    <div className="absolute inset-0">
                     <SlidePicture
                       mobileSrc={mobileBroken ? FALLBACK_IMG_MOBILE : slide.mobileSrc}
                       desktopSrc={desktopBroken ? FALLBACK_IMG : slide.src}
@@ -206,12 +215,15 @@ const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCa
                       first={i === 0}
                       onError={() => setImgErrors((prev) => ({ ...prev, [slide.mobileSrc]: true, [slide.src]: true }))}
                     />
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
+
+        {magic && <GoldSparkles count={22} className="z-[5]" />}
 
         {/* Arrows — desktop only, over the edges of the full-width banner */}
         {slides.length > 1 && (
@@ -220,7 +232,7 @@ const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCa
               type="button"
               onClick={scrollPrev}
               aria-label={t("Previous slide")}
-              className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-vk-800 shadow-lg backdrop-blur transition hover:bg-white md:flex lg:left-6"
+              className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-vk-800 ring-1 ring-black/5 transition hover:bg-white md:flex lg:left-6"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -228,7 +240,7 @@ const TempleCarousel = ({ slides: propSlides, fetchApiBanners = true }: TempleCa
               type="button"
               onClick={scrollNext}
               aria-label={t("Next slide")}
-              className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-vk-800 shadow-lg backdrop-blur transition hover:bg-white md:flex lg:right-6"
+              className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-vk-800 ring-1 ring-black/5 transition hover:bg-white md:flex lg:right-6"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

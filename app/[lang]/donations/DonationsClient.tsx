@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Building2, Heart, Milk, ShieldCheck, Utensils, X } from "lucide-react";
 import { newEventId, getMetaBrowserData, trackPurchase } from "@/lib/metaPixel";
@@ -33,6 +34,8 @@ type CheckoutForm = {
   state: string;
   sevakName: string;
   dob: string;
+  dedicationOccasion: string;
+  dedicationNote: string;
 };
 
 type RazorpayConstructor = new (options: Record<string, unknown>) => { open: () => void };
@@ -108,6 +111,8 @@ const initialForm: CheckoutForm = {
   state: "",
   sevakName: "",
   dob: "",
+  dedicationOccasion: "",
+  dedicationNote: "",
 };
 
 const formatAmount = (amount: number) => amount.toLocaleString("en-IN");
@@ -345,7 +350,11 @@ export default function DonationsClient({ initialPage = null }: { initialPage?: 
           mobile: form.donorMobile,
           amount: finalAmount,
           sevakName: form.sevakName.trim() || undefined,
-          dob: form.dob || undefined,
+          // `dob` stays a real date of birth only; the date for any other occasion travels as dedicationDate.
+          dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+          dedicationOccasion: form.dedicationOccasion || undefined,
+          dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+          dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
           certificate: form.want80G,
           panNumber: form.want80G ? form.panNumber : undefined,
           mahaprasadam: form.wantPrasadam,
@@ -631,7 +640,6 @@ export default function DonationsClient({ initialPage = null }: { initialPage?: 
               <ul className="space-y-2 text-sm text-white/75">
                 <li><a href={`tel:${phoneHref}`} className="hover:text-white">{settings.contact.phone}</a></li>
                 <li><a href={`mailto:${settings.contact.email}`} className="break-all hover:text-white">{settings.contact.email}</a></li>
-                <li><a href={`https://wa.me/${phoneHref.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="hover:text-white">WhatsApp {settings.contact.phone}</a></li>
               </ul>
             </div>
           </div>
@@ -704,7 +712,7 @@ export default function DonationsClient({ initialPage = null }: { initialPage?: 
                 </label>
                 <label className="block">
                   <span className={labelCls}>Mobile Number *</span>
-                  <input value={form.donorMobile} maxLength={10} onChange={(event) => updateForm({ donorMobile: event.target.value.replace(/\D/g, "") })} placeholder="Your Mobile Number" className="vk-input" />
+                  <input value={form.donorMobile} onChange={(event) => updateForm({ donorMobile: cleanMobile(event.target.value) })} placeholder="Your Mobile Number" className="vk-input" />
                 </label>
                 <label className="block md:col-span-2">
                   <span className={labelCls}>
@@ -721,6 +729,10 @@ export default function DonationsClient({ initialPage = null }: { initialPage?: 
                 dob={form.dob}
                 onSevakNameChange={(v) => updateForm({ sevakName: v })}
                 onDobChange={(v) => updateForm({ dob: v })}
+                occasion={form.dedicationOccasion}
+                occasionNote={form.dedicationNote}
+                onOccasionChange={(v) => updateForm({ dedicationOccasion: v })}
+                onOccasionNoteChange={(v) => updateForm({ dedicationNote: v })}
               />
 
               <fieldset className="rounded-xl border border-vk-100 bg-vk-50/60 px-4 pb-4 pt-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanMobile } from "@/lib/phone";
 import { useState, useRef, useEffect } from "react";
 import { useAttribution } from "@/lib/useAttribution";
 import Image from "next/image";
@@ -19,13 +20,15 @@ import AddressForm from "@/components/AddressForm";
 import type { PrasadamAddress } from "@/components/AddressForm";
 import DonorExtrasFields from "@/components/DonorExtrasFields";
 import { useDonorPrefill } from "@/lib/donorPrefill";
-import WhatsAppFloatButton from "@/components/WhatsAppFloatButton";
+import { SEVA_WHATSAPP_NUMBER } from "@/components/WhatsAppFloatButton";
 import { useRazorpayPreload } from "@/lib/useRazorpayPreload";
 import { useScrollToDonate } from "@/lib/useScrollToDonate";
 import { newEventId, getMetaBrowserData, trackPurchase } from "@/lib/metaPixel";
 import { type CampaignConfig } from "@/lib/campaignConfig";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
 import { prefillEmail } from "@/lib/razorpayPrefill";
+import { usePreacherLink } from "@/lib/usePreacherLink";
+import PreacherNoPrasadamNote from "@/components/PreacherNoPrasadamNote";
 
 type RazorpayConstructor = new (options: Record<string, unknown>) => { open: () => void };
 
@@ -156,10 +159,11 @@ export default function AlankaraVastraClient() {
   const [tierIndex, setTierIndex] = useState(0);
   const [customAmount, setCustomAmount] = useState("");
   const [useCustom, setUseCustom] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", mobile: "", panNumber: "", sevakName: "", dob: "" });
+  const [form, setForm] = useState({ name: "", email: "", mobile: "", panNumber: "", sevakName: "", dob: "", dedicationOccasion: "", dedicationNote: "" });
   const [want80G, setWant80G] = useState(false);
   const [monthly, setMonthly] = useState(false);
   const [wantsMahaPrasadam, setWantsMahaPrasadam] = useState(false);
+  const hasPreacherLink = usePreacherLink();
   const [address, setAddress] = useState<PrasadamAddress>({ street: "", city: "", state: "", pincode: "", country: "India" });
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -280,7 +284,11 @@ export default function AlankaraVastraClient() {
         mobile: form.mobile.trim(),
         amount: finalAmount,
         sevakName: form.sevakName.trim() || undefined,
-        dob: form.dob || undefined,
+        // `dob` stays a real date of birth only; the date for any other occasion travels as dedicationDate.
+        dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+        dedicationOccasion: form.dedicationOccasion || undefined,
+        dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+        dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
         certificate: want80G,
         panNumber: want80G ? form.panNumber.trim() : undefined,
         metaEventId,
@@ -379,9 +387,8 @@ export default function AlankaraVastraClient() {
   };
 
   return (
-    <PageLayout>
+    <PageLayout whatsappNumber={SEVA_WHATSAPP_NUMBER}>
       {upiFallbackDialog}
-      <WhatsAppFloatButton />
       <main className="bg-white dark:bg-background">
         {/* ── Hero Banner ── */}
         {config.bannerImage ? (
@@ -632,7 +639,7 @@ export default function AlankaraVastraClient() {
                           inputMode="numeric"
                           placeholder="10-digit mobile"
                           value={form.mobile}
-                          onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/[^\d]/g, "").slice(0, 10) })}
+                          onChange={(e) => setForm({ ...form, mobile: cleanMobile(e.target.value) })}
                           className={inputClass}
                         />
                       </div>
@@ -659,8 +666,12 @@ export default function AlankaraVastraClient() {
                   <DonorExtrasFields
                     sevakName={form.sevakName}
                     dob={form.dob}
-                    onSevakNameChange={(v) => setForm({ ...form, sevakName: v })}
-                    onDobChange={(v) => setForm({ ...form, dob: v })}
+                    onSevakNameChange={(v) => setForm((f) => ({ ...f, sevakName: v }))}
+                    onDobChange={(v) => setForm((f) => ({ ...f, dob: v }))}
+                    occasion={form.dedicationOccasion}
+                    occasionNote={form.dedicationNote}
+                    onOccasionChange={(v) => setForm((f) => ({ ...f, dedicationOccasion: v }))}
+                    onOccasionNoteChange={(v) => setForm((f) => ({ ...f, dedicationNote: v }))}
                     collapsible
                   />
 
@@ -693,7 +704,8 @@ export default function AlankaraVastraClient() {
                   )}
 
                   {/* Maha Prasadam (one-time donations only) */}
-                  {finalAmount > 999 && !monthly && (
+                  {finalAmount > 999 && !monthly && hasPreacherLink && <PreacherNoPrasadamNote />}
+                  {finalAmount > 999 && !monthly && !hasPreacherLink && (
                     <div className={addonBoxClass}>
                       <label className={checkboxLabelClass}>
                         <input

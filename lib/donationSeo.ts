@@ -48,7 +48,7 @@ export const DONATION_SEO = {
     title: "Annadanam Seva Donation",
     description:
       "Sponsor Annadanam at ISKCON Gambheeram Visakhapatnam. Feed devotees and the needy with sanctified prasadam — ₹25 feeds one person. 80G tax benefit.",
-    keywords: ["annadanam donation Visakhapatnam", "anna daan seva Vizag", "food donation Vizag", "annadanam ISKCON Vizag", "donate meals Visakhapatnam", "prasadam distribution", ...LOCAL],
+    keywords: ["annadanam donation Visakhapatnam", "anna daan seva Vizag", "anna daan online", "donate food online", "sponsor meals for the needy", "food donation Vizag", "annadanam ISKCON Vizag", "donate meals Visakhapatnam", "prasadam distribution", ...LOCAL],
     ogImage: ANNA_DAAN_CAMPAIGN.ogImage,
     breadcrumb: "Anna Daan Seva",
     h1: "Anna Daan Seva — Annadanam in Visakhapatnam",
@@ -60,7 +60,7 @@ export const DONATION_SEO = {
     title: "Gau Seva Donation",
     description:
       "Serve the sacred cows at ISKCON Gambheeram Visakhapatnam — fodder, green grass, medicines and shelter. ₹1,500 feeds 10 cows for a day. 80G benefit.",
-    keywords: ["gau seva donation Visakhapatnam", "cow seva Vizag", "goshala donation Vizag", "gau seva ISKCON", "donate for cows Visakhapatnam", ...LOCAL],
+    keywords: ["gau seva donation Visakhapatnam", "gau seva online", "donate for cow protection", "cow seva Vizag", "goshala donation Vizag", "gau seva ISKCON", "donate for cows Visakhapatnam", ...LOCAL],
     ogImage: GAU_CAMPAIGN.ogImage,
     breadcrumb: "Gau Seva",
     h1: "Gau Seva — Serve the Sacred Cows",
@@ -69,13 +69,28 @@ export const DONATION_SEO = {
   },
   "gita-daan-seva": {
     path: "/gita-daan-seva",
-    title: "Gita Daan Seva",
+    title: "Gita Daan: Donate Bhagavad-gita",
     description:
-      "Sponsor Bhagavad-gita As It Is for students and seekers through ISKCON Gambheeram Visakhapatnam. ₹250 gifts one Gita. 80G tax benefit.",
-    keywords: ["gita daan", "donate Bhagavad Gita", "Bhagavad Gita distribution Vizag", "gita daan seva Visakhapatnam", "Bhagavad-gita As It Is", ...LOCAL],
+      "Gita Daan Seva at ISKCON Gambheeram, Visakhapatnam: gift Bhagavad-gita As It Is to students, prisoners and seekers from ₹250 a copy. Donate online, 80G tax benefit.",
+    keywords: [
+      "gita daan",
+      "gita daan seva",
+      "gita daan online",
+      "donate Bhagavad Gita",
+      "Bhagavad Gita donation",
+      "gift Bhagavad Gita",
+      "sponsor Bhagavad Gita copies",
+      "Bhagavad Gita distribution",
+      "Bhagavad Gita distribution Vizag",
+      "gita daan seva Visakhapatnam",
+      "Bhagavad-gita As It Is",
+      "Bhagavad-gita As It Is donate",
+      "gita jayanti donation",
+      ...LOCAL,
+    ],
     ogImage: GITA_DAAN_CAMPAIGN.ogImage,
     breadcrumb: "Gita Daan Seva",
-    h1: "Gita Daan Seva — Gift the Bhagavad-gita",
+    h1: "Gita Daan Seva: Gift the Bhagavad-gita",
     intro: [GITA_DAAN_CAMPAIGN.metaDesc, ...GITA_DAAN_CAMPAIGN.about.paragraphs.slice(0, 2), BENEFIT],
     sevas: [{ name: "Gita Daan Seva", amounts: tiers(GITA_DAAN_CAMPAIGN.tiers), note: "₹250 sponsors one Bhagavad-gita" }],
   },
@@ -203,7 +218,7 @@ export const DONATION_SEO = {
     description:
       "Sponsor square feet of the Hare Krishna Vaikuntham Temple of ISKCON Gambheeram Visakhapatnam — ₹2,100 per sq ft. 80G tax benefit.",
     keywords: ["square foot seva", "temple construction donation Visakhapatnam", "Hare Krishna Vaikuntham temple", "donate to build temple Vizag", "mandir nirman seva", ...LOCAL],
-    ogImage: "https://res.cloudinary.com/ddmzeqpkc/image/upload/f_auto,q_auto/phase_1",
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793266487328-1793266486628-MajesticWhiteandGoldHinduTemple.png",
     breadcrumb: "Square Foot Seva",
     h1: "Square Foot Seva — Build the Hare Krishna Vaikuntham Temple",
     intro: [SQFT_CAMPAIGN.metaDesc, BENEFIT],
@@ -277,6 +292,160 @@ export const DONATION_SEO = {
       startDate: "2026-10-20",
       description:
         "Vijayadashami celebrations at ISKCON Gambheeram, Visakhapatnam — abhishekam, homam, alankara and Annadana.",
+    },
+  },
+  "emergency-relief": {
+    path: "/emergency-relief",
+    title: "Emergency Food Relief Donation",
+    description:
+      "Donate food for cyclone and flood relief in Visakhapatnam and coastal Andhra. Hot prasadam from ISKCON Gambheeram's kitchen to affected families. 80G tax benefit.",
+    keywords: ["cyclone relief donation Visakhapatnam", "flood relief food donation Vizag", "emergency food donation Andhra Pradesh", "disaster relief ISKCON Vizag", "food packets donation Visakhapatnam", ...LOCAL],
+    ogImage: "/assets/donations-annadana-real.jpg",
+    breadcrumb: "Emergency Relief",
+    h1: "Emergency Relief: Food for Cyclone and Flood Affected Families",
+    intro: [
+      "Hare Krishna Movement Visakhapatnam cooks fresh prasadam and delivers it to families hit by cyclones, floods and other emergencies.",
+      BENEFIT,
+    ],
+    sevas: [
+      { name: "Annadana Seva: Emergency Food Relief", amounts: [500, 1000, 2500, 5000, 10000, 25000], note: "Rs. 25 feeds one person" },
+    ],
+  },
+  "kartik-maas": {
+    path: "/kartik-maas",
+    title: "Kartik Maas Seva Donation",
+    description:
+      "Offer Deep Daan, Annadana, Gau Seva, Pushpalankara, Vaishnav Bhojan, Brick and Square Foot seva for Kartik Maas (Damodar month) 2026 at ISKCON Gambheeram Visakhapatnam. 80G tax benefit.",
+    keywords: ["damodar month seva Visakhapatnam", "deep daan Visakhapatnam", "deepa daan Kartik Maas Vizag", "108 deep daan", "vaishnav bhojan seva", "kartika masam seva ISKCON Vizag", "damodar masa 2026", "damodarashtakam Visakhapatnam", ...LOCAL],
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793859966653-1793859966061-damodaramonthlandscape1920x730.png",
+    breadcrumb: "Kartik Maas",
+    h1: "Kartik Maas Seva — Damodar Month 2026 in Visakhapatnam",
+    intro: [
+      "Kartik Maas 2026 runs from 26 October to 24 November — a month of daily lamp offerings, the Damodarashtakam and Annadana at Hare Krishna Vaikuntham, Gambheeram.",
+      BENEFIT,
+    ],
+    sevas: [
+      { name: "Annadana Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "Eligible for 80G" },
+      { name: "Gau Seva", amounts: [1500, 2500, 3500, 5500, 9500, 11500], note: "Eligible for 80G" },
+      { name: "Pushpalankara Seva", amounts: [1100, 2100, 3100, 5100, 9000, 11111] },
+      { name: "Deep Daan for 1 Month", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "A lamp offered daily through Damodar month" },
+      { name: "108 Deep Daan", amounts: [1100, 2100, 3100, 5555, 9000, 11000] },
+      { name: "Vaishnav Bhojan Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000] },
+      { name: "Brick Seva", amounts: [1500, 3000, 4500, 6000, 7500, 15000], note: "A brick of the Vaikuntham temple under construction" },
+      { name: "Square Foot Seva", amounts: [2100, 4200, 6300, 10500, 14700, 21000], note: "A square foot of the Vaikuntham temple under construction" },
+    ],
+    event: {
+      name: "Kartik Maas 2026",
+      startDate: "2026-10-26",
+      endDate: "2026-11-24",
+      description:
+        "Damodar (Kartik) month at ISKCON Gambheeram, Visakhapatnam — daily lamp offering (Deep Daan), Damodarashtakam, Annadana and Vaishnav Bhojan.",
+    },
+  },
+  "kartik-purnima": {
+    path: "/kartik-purnima",
+    title: "Kartik Purnima Seva Donation",
+    description:
+      "Offer Annadana, Gau Seva, Deep Daan, Brick and Square Foot seva on Kartik Purnima, 24 November 2026, the full moon that completes Damodar month, at ISKCON Gambheeram Visakhapatnam. 80G tax benefit.",
+    keywords: ["kartik purnima 2026 Visakhapatnam", "kartik purnima seva", "kartika pournami deep daan", "karthika pournami Vizag", "108 deep daan", "rasa yatra seva", "damodar month last day", ...LOCAL],
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1795410914079-1795410911361-KartikPurnimaDesktop1600x900.png",
+    breadcrumb: "Kartik Purnima",
+    h1: "Kartik Purnima Seva — 24 November 2026 in Visakhapatnam",
+    intro: [
+      "Kartik Purnima, Tuesday 24 November 2026, is the full moon that completes Damodar month: the last evening of lamps for Sri Yashoda Damodara, Rasa Yatra and the end of Chaturmasya, at Hare Krishna Vaikuntham, Gambheeram.",
+      BENEFIT,
+    ],
+    sevas: [
+      { name: "Annadana Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "Eligible for 80G" },
+      { name: "Gau Seva", amounts: [1500, 2500, 3500, 5500, 9500, 11500], note: "Eligible for 80G" },
+      { name: "Kartik Purnima Deep Daan", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "A ghee lamp on the full moon of Kartik" },
+      { name: "108 Deep Daan", amounts: [1100, 2100, 3100, 5555, 9000, 11000] },
+      { name: "Brick Seva", amounts: [1500, 3000, 4500, 6000, 7500, 15000], note: "A brick of the Vaikuntham temple under construction" },
+      { name: "Square Foot Seva", amounts: [2100, 4200, 6300, 10500, 14700, 21000], note: "A square foot of the Vaikuntham temple under construction" },
+    ],
+    event: {
+      name: "Kartik Purnima 2026",
+      startDate: "2026-11-24",
+      endDate: "2026-11-24",
+      description:
+        "Kartik Purnima at ISKCON Gambheeram, Visakhapatnam — the full moon that completes Damodar month, with Deep Daan, Annadana and Gau Seva.",
+    },
+  },
+  "vaikuntha-ekadashi": {
+    path: "/vaikuntha-ekadashi",
+    title: "Vaikuntha Ekadashi Seva Donation",
+    description:
+      "Offer Annadana, Gau, Pushpalankara and Vastrabharana seva on Vaikuntha (Moksada) Ekadashi, 20 December 2026, at ISKCON Gambheeram Visakhapatnam. 80G tax benefit.",
+    keywords: ["vaikuntha ekadashi 2026 Visakhapatnam", "moksada ekadashi seva", "vaikuntha ekadashi donation", "ekadashi seva ISKCON Vizag", ...LOCAL],
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793102162450-1793102161730-vaikunthaekadashilandscape1920x700.png",
+    breadcrumb: "Vaikuntha Ekadashi",
+    h1: "Vaikuntha Ekadashi Seva — Moksada Ekadashi 2026 in Visakhapatnam",
+    intro: [
+      "Vaikuntha (Moksada) Ekadashi falls on 20 December 2026. Offer a seva at Hare Krishna Vaikuntham, Gambheeram, with sankalpa taken in your name.",
+      BENEFIT,
+    ],
+    sevas: [
+      { name: "Annadana Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "Eligible for 80G" },
+      { name: "Gau Seva", amounts: [1500, 2500, 3500, 5500, 9500, 11500], note: "Eligible for 80G" },
+      { name: "Pushpalankara Seva", amounts: [1100, 2100, 3100, 5100, 9000, 11111] },
+      { name: "Vastrabharana Seva", amounts: [1100, 3100, 5100, 9999, 15000, 21000] },
+      { name: "Brick Seva", amounts: [1500, 3000, 4500, 6000, 7500, 15000] },
+      { name: "Square Foot Seva", amounts: [2100, 4200, 6300, 10500, 14700, 21000] },
+    ],
+    event: {
+      name: "Vaikuntha Ekadashi 2026",
+      startDate: "2026-12-20",
+      description: "Vaikuntha (Moksada) Ekadashi at ISKCON Gambheeram, Visakhapatnam, observed with Gita Jayanti.",
+    },
+  },
+  diwali: {
+    path: "/diwali",
+    title: "Diwali Seva Donation",
+    description:
+      "Light a lamp this Diwali with Annadana, Gau, Pushpalankara, Vastrabharana, Brick and Square Foot seva at ISKCON Gambheeram Visakhapatnam. Diwali is on 9 November 2026. 80G tax benefit.",
+    keywords: ["diwali seva Visakhapatnam", "deepavali donation ISKCON Vizag", "diwali 2026 temple seva", "dipavali seva", ...LOCAL],
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793107747613-1793107746912-diwalidonatedesktop1920x700.png",
+    breadcrumb: "Diwali",
+    h1: "Diwali Seva — Dipavali 2026 in Visakhapatnam",
+    intro: [
+      "Diwali (Dipavali) falls on 9 November 2026, with the five days of the festival running from Dhanteras on 8 November to Bhratri Dvitiya on 11 November. Offer a seva at Hare Krishna Vaikuntham, Gambheeram.",
+      BENEFIT,
+    ],
+    sevas: [
+      { name: "Annadana Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "Eligible for 80G" },
+      { name: "Gau Seva", amounts: [1500, 2500, 3500, 5500, 9500, 11500], note: "Eligible for 80G" },
+      { name: "Pushpalankara Seva", amounts: [1100, 2100, 3100, 5100, 9000, 11111] },
+      { name: "Vastrabharana Seva", amounts: [1100, 3100, 5100, 9999, 15000, 21000] },
+      { name: "Brick Seva", amounts: [1500, 3000, 4500, 6000, 7500, 15000] },
+      { name: "Square Foot Seva", amounts: [2100, 4200, 6300, 10500, 14700, 21000] },
+    ],
+    event: {
+      name: "Diwali 2026",
+      startDate: "2026-11-09",
+      description: "Diwali (Dipavali) at ISKCON Gambheeram, Visakhapatnam, with the lighting of lamps and festival sevas.",
+    },
+  },
+  "srila-prabhupada": {
+    path: "/srila-prabhupada",
+    title: "Srila Prabhupada Disappearance Day Seva",
+    description:
+      "Offer Abhisheka and Annadana seva on Srila Prabhupada's disappearance day, 13 November 2026, at ISKCON Gambheeram Visakhapatnam. Remember the Founder-Acharya of ISKCON.",
+    keywords: ["Srila Prabhupada disappearance day 2026", "Prabhupada tirobhava seva", "Srila Prabhupada abhishekam", "Prabhupada annadana seva Visakhapatnam", ...LOCAL],
+    ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793324889281-1793324889228-prabhupada-home.avif",
+    breadcrumb: "Srila Prabhupada",
+    h1: "Srila Prabhupada Disappearance Day Seva",
+    intro: [
+      "Srila Prabhupada's disappearance day falls on 13 November 2026. Offer Abhisheka or Annadana seva in his honour at Hare Krishna Vaikuntham, Gambheeram.",
+      "Annadana Seva is eligible for 80G tax benefit; receipts are sent on WhatsApp.",
+    ],
+    sevas: [
+      { name: "Abhisheka Seva", amounts: [1100, 2100, 3100, 5100, 11000] },
+      { name: "Annadana Seva", amounts: [1100, 2100, 3100, 5555, 9000, 11000], note: "Eligible for 80G" },
+    ],
+    event: {
+      name: "Srila Prabhupada Disappearance Day 2026",
+      startDate: "2026-11-13",
+      description: "Disappearance day of His Divine Grace A.C. Bhaktivedanta Swami Prabhupada, Founder-Acharya of ISKCON, at ISKCON Gambheeram, Visakhapatnam.",
     },
   },
   "special-occasion": {
@@ -400,4 +569,17 @@ export function donationJsonLd(key: DonationSeoKey) {
     });
   }
   return { "@context": "https://schema.org", "@graph": graph };
+}
+
+/** schema.org FAQPage for a campaign page's question list. */
+export function faqJsonLd(faqs: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
 }

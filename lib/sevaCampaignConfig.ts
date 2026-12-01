@@ -38,6 +38,34 @@ export interface SevaCampaignConfig {
   ogDesc: string;
   ogImage: string;
 
+  /** "editorial" gives the page the warm cream / serif look (sections only; the form is unchanged). */
+  theme?: "editorial";
+  /** Articles linked from an editorial page, so readers and search engines can follow the topic. */
+  /** Article cards; image / readTime / category mirror the blog post so the card looks like it. */
+  readMore?: { title: string; text: string; href: string; image?: string; readTime?: number; category?: string }[];
+  /** Heading above the readMore links. */
+  readMoreHeading?: string;
+  /** Show the stats as a ribbon right under the banner (Gau Seva only so far). */
+  statsRibbon?: boolean;
+  /** Slimmer donation form: dedication, 80G and prasadam as one compact list; offering panel sticks on laptops. */
+  compactForm?: boolean;
+  /** Leave out the "Recent Devotees Supporting This Seva" list (and its API call). */
+  hideRecentDonors?: boolean;
+  /**
+   * Verses about this seva, shown instead of the general "Power of Giving" section (whose
+   * verses are about building a temple). Sanskrit line, translation and source.
+   */
+  verses?: {
+    eyebrow: string;
+    heading: string;
+    sub: string;
+    image: string;
+    imageCaption: string;
+    items: { sanskrit: string; text: string; citation: string }[];
+  };
+  /** Short figures shown under the heading on an editorial page. */
+  stats?: { value: string; label: string }[];
+
   heroTagline: string;
   heroHeading1: string;
   heroHeading2: string;
@@ -73,6 +101,8 @@ export interface SevaCampaignConfig {
     paragraphs: string[];
     image: string;
     ctaLabel: string;
+    /** A line set apart as a quotation. */
+    pullQuote?: { text: string; by: string };
   };
 
   impactItems: { icon: ComponentType<{ className?: string }>; title: string; text: string }[];
@@ -107,6 +137,67 @@ export const GAU_CAMPAIGN: SevaCampaignConfig = {
   ogDesc:
     "Serve the sacred cows. Sponsor fodder, green grass, medicines and yearly adoption sevas at the Hare Krishna Vaikuntham Temple.",
   ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1784305732825-1784305730000-ChatGPTImageJul172026095835PM.png",
+
+  theme: "editorial",
+  stats: [
+    { value: "₹1,500", label: "feeds 10 cows a day" },
+    { value: "₹3,500", label: "feeds a cow a month" },
+    { value: "80G", label: "tax benefit" },
+  ],
+  statsRibbon: true,
+  compactForm: true,
+  hideRecentDonors: true,
+  verses: {
+    eyebrow: "Why Krishna loves the cows",
+    heading: "Gopala, the protector of cows",
+    sub: "Lord Krishna spent His childhood tending cows in Vrindavana. The scriptures name cow protection among the most pleasing services to Him.",
+    image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783676646237-1783676645536-ChatGPTImageJul102026031357PM.png",
+    imageCaption: "Cows fed and cared for with devotion",
+    items: [
+      {
+        sanskrit: "cintāmaṇi-prakara-sadmasu kalpa-vṛkṣa-lakṣāvṛteṣu surabhīr abhipālayantam",
+        text: "I worship Govinda, the primeval Lord, who tends the surabhi cows in abodes built with spiritual gems, surrounded by millions of desire trees.",
+        citation: "Brahma-samhita 5.29",
+      },
+      {
+        sanskrit: "namo brahmaṇya-devāya go-brāhmaṇa-hitāya ca",
+        text: "Obeisances to the Lord, the well-wisher of the cows and the brahmanas, and of the whole world, Krishna, Govinda.",
+        citation: "Vishnu Purana 1.19.65",
+      },
+      {
+        sanskrit: "kṛṣi-go-rakṣya-vāṇijyaṁ vaiśya-karma svabhāva-jam",
+        text: "Farming, cow protection and trade are the natural duties of the vaishyas, which Krishna Himself names in the Gita.",
+        citation: "Bhagavad-gita 18.44",
+      },
+    ],
+  },
+  readMoreHeading: "Learn more about Gau Seva and cow protection",
+  readMore: [
+    {
+      title: "ISKCON Gau Seva: Meaning, Importance & Guide",
+      text: "What cow protection means in Vaishnava tradition, and how to take part.",
+      href: "/blogs/gau-seva",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1786434445219-1786434444688-ChatGPTImageAug112026011405PM.png",
+      readTime: 11,
+      category: "Spiritual Knowledge",
+    },
+    {
+      title: "Gopashtami: The Day Krishna Became a Cowherd",
+      text: "The festival that honours Krishna's service to the cows of Vrindavan.",
+      href: "/blogs/gopashtami-when-krishna-became-a-cowherd",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1791108316733-gopashtami-when-krishna-became-a-cowherd.webp",
+      readTime: 6,
+      category: "Festivals",
+    },
+    {
+      title: "Govardhan Puja: The Day Krishna Lifted a Mountain",
+      text: "The pastime in which Krishna protected the cows and the people of Vraja.",
+      href: "/blogs/govardhan-puja-the-day-krishna-lifted-a-mountain",
+      image: "/assets/home-gallery-annadana.webp",
+      readTime: 2,
+      category: "Festivals",
+    },
+  ],
 
   heroTagline: "A seva initiative of Hare Krishna Movement Visakhapatnam",
   heroHeading1: "Gau Seva",
@@ -154,6 +245,7 @@ export const GAU_CAMPAIGN: SevaCampaignConfig = {
     ],
     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783676646237-1783676645536-ChatGPTImageJul102026031357PM.png",
     ctaLabel: "Serve the Cows",
+    pullQuote: { text: "Cow protection, go-raksha, is one of the most meritorious of all services.", by: "The scriptures" },
   },
 
   impactItems: [
@@ -202,11 +294,11 @@ export const GAU_CAMPAIGN: SevaCampaignConfig = {
     heading: "Glimpses of Gau Seva",
     subtitle:
       "The sacred cows in our care — fed, healed and sheltered with devotion at the Hare Krishna Vaikuntham Temple.",
+    // Clean photos only: the earlier banner graphics had "GAU SEVA / DONATE" text baked in and cropped badly.
     photos: [
-      { src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783676646237-1783676645536-ChatGPTImageJul102026031357PM.png", caption: "Our beloved Gau Mata" },
       { src: "/assets/donations-gau-seva-real.jpeg", caption: "Daily care at the goshala" },
-      { src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1784305732825-1784305730000-ChatGPTImageJul172026095835PM.png", caption: "Gau Seva — sacred service" },
-      { src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1784305706071-1784305696382-ChatGPTImageJul172026095421PM.png", caption: "Nourishing the gentle cows" },
+      { src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/web-stories/1793779189357-CowDonation.webp", caption: "Gentle calves in our care" },
+      { src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/web-stories/1793779161616-DoGauSeva.webp", caption: "A spacious, shaded shelter" },
     ],
   },
 
@@ -257,6 +349,40 @@ export const ANNA_DAAN_CAMPAIGN: SevaCampaignConfig = {
     "Feed the hungry with sanctified prasadam. Anna Daan — the donation of food — is the highest form of charity in the Vedic tradition.",
   ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783677363792-1783677363601-462395264797134589073566144398536696847591n.jpg",
 
+  theme: "editorial",
+  stats: [
+    { value: "₹100", label: "feeds 4 people" },
+    { value: "₹500", label: "feeds 20 people" },
+    { value: "80G", label: "tax benefit" },
+  ],
+  readMoreHeading: "Learn more about Anna Daan and prasadam",
+  readMore: [
+    {
+      title: "Anna Daan: Why Feeding Comes Before Everything Else",
+      text: "Why the Vedic tradition places the gift of food above every other charity.",
+      href: "/blogs/anna-daan-why-feeding-comes-before-everything-else",
+      image: "/assets/home-gallery-annadana.webp",
+      readTime: 2,
+      category: "Spiritual Charity",
+    },
+    {
+      title: "56 Bhog List: Chappan Bhog Offered to Lord Krishna",
+      text: "The fifty-six preparations offered to Krishna, and what they mean.",
+      href: "/blogs/56-bhog-list",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1786432492524-1786432491897-ChatGPTImageAug112026124328PM.png",
+      readTime: 8,
+      category: "Spiritual Knowledge",
+    },
+    {
+      title: "Temple-Style Khichdi: A Simple Prasadam Recipe",
+      text: "A humble offering you can cook and share at home.",
+      href: "/blogs/temple-style-khichdi-a-simple-prasadam-recipe",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1784445378333-1784445377795-WhatsAppImage2026-07-19at12.11.34PM.jpeg",
+      readTime: 3,
+      category: "Recipes",
+    },
+  ],
+
   heroTagline: "A seva initiative of Hare Krishna Movement Visakhapatnam",
   heroHeading1: "Anna Daan Seva",
   heroHeading2: "The Highest Charity",
@@ -270,7 +396,7 @@ export const ANNA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   bannerMobileWidth: 960,
   bannerMobileHeight: 1638,
 
-  minCustomAmount: 51,
+  minCustomAmount: 100,
   pricePerUnit: 25,
   unitName: "meal",
   unitNamePlural: "meals",
@@ -303,6 +429,7 @@ export const ANNA_DAAN_CAMPAIGN: SevaCampaignConfig = {
     ],
     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783677363792-1783677363601-462395264797134589073566144398536696847591n.jpg",
     ctaLabel: "Sponsor Meals",
+    pullQuote: { text: "Anna Daan, the donation of food, is the highest of all charities, for it sustains life itself.", by: "The Vedic tradition" },
   },
 
   impactItems: [
@@ -367,7 +494,7 @@ export const ANNA_DAAN_CAMPAIGN: SevaCampaignConfig = {
     },
     {
       q: "How many meals will my donation provide?",
-      a: "Each meal costs ₹25. A donation of ₹500 feeds 20 people, ₹1,000 feeds 40, ₹2,500 feeds 100 and ₹5,000 feeds 200. Any custom amount provides a proportional number of meals.",
+      a: "The minimum offering is ₹100, which feeds 4 people. ₹500 feeds 20 people, ₹1,000 feeds 40, ₹2,500 feeds 100 and ₹5,000 feeds 200. Any other amount provides a proportional number of meals.",
     },
     {
       q: "How is the prasadam prepared?",
@@ -406,6 +533,32 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   ogDesc:
     "There is no greater gift than transcendental knowledge. Gift Bhagavad-Gita As It Is to a seeker and plant a seed that can transform a life forever.",
   ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",
+
+  theme: "editorial",
+  readMoreHeading: "Learn more about the Bhagavad-gita",
+  readMore: [
+    {
+      title: "Reading the Bhagavad-gita for the First Time",
+      text: "A gentle roadmap for anyone opening the Gita for the first time.",
+      href: "/blogs/reading-the-bhagavad-gita-for-the-first-time-a-gentle-roadmap",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1791108317797-reading-the-bhagavad-gita-for-the-first-time-a-gentle-roadmap.webp",
+      readTime: 6,
+      category: "Spiritual Knowledge",
+    },
+    {
+      title: "Gita Jayanti: Celebrating the Wisdom of the Gita",
+      text: "The day Krishna spoke the Gita, and how devotees observe it.",
+      href: "/blogs/gita-jayanti",
+      image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/blogs/1784708216948-1784708216319-gitjayanthi.png",
+      readTime: 6,
+      category: "Festivals",
+    },
+  ],
+  stats: [
+    { value: "40M+", label: "lives touched" },
+    { value: "89+", label: "languages" },
+    { value: "₹250", label: "per Gita" },
+  ],
 
   heroTagline: "A seva initiative of Hare Krishna Movement Visakhapatnam",
   heroHeading1: "Gita Daan Seva",
@@ -453,6 +606,7 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
     ],
     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",
     ctaLabel: "Gift a Gita",
+    pullQuote: { text: "The essence of India's spiritual wisdom.", by: "Srila Prabhupada on the Bhagavad Gita" },
   },
 
   impactItems: [

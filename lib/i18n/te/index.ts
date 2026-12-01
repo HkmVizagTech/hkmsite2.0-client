@@ -10,5 +10,13 @@ import { upi } from "./upi";
 import { shared } from "./shared";
 import { visit } from "./visit";
 import { seo } from "./seo";
+import { vaikunthaEkadashi } from "./vaikunthaEkadashi";
+import { diwali } from "./diwali";
+import { understandGita } from "./understandGita";
+import { governance } from "./governance";
+import { temples } from "./temples";
+import { srilaPrabhupada } from "./srilaPrabhupada";
+import { acharyas } from "./acharyas";
+import { sevaForm } from "./sevaForm";
 
-export const te: Record<string, string> = { ...common, ...nav, ...footer, ...home, ...calendar, ...pitruPaksha, ...upi, ...shared, ...visit, ...seo };
+export const te: Record<string, string> = { ...common, ...nav, ...footer, ...home, ...calendar, ...pitruPaksha, ...upi, ...shared, ...visit, ...seo, ...vaikunthaEkadashi, ...diwali, ...understandGita, ...governance, ...temples, ...srilaPrabhupada, ...acharyas, ...sevaForm };

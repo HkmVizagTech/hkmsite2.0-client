@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
-import { isTeIndexable, localizedPath } from "@/lib/i18n/routing";
+import { COUNCIL } from "@/lib/governance";
+import { ACHARYAS } from "@/lib/acharyas";
+import { OWN_TEMPLE_SLUG, TEMPLES } from "@/lib/templesData";
+import { CENTERS } from "@/lib/centers";
+import { WEB_STORIES } from "@/lib/webStories";
+import { localizedPath, OTHER_LOCALES, pageLanguages } from "@/lib/i18n/routing";
+import { LANGUAGES } from "@/lib/i18n/config";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
 
@@ -8,24 +14,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/iskcon-vizag-temple`, changeFrequency: "monthly", priority: 0.95 },
-    { url: `${SITE_URL}/vaikuntham`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/centers`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/founder`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/governance`, changeFrequency: "monthly", priority: 0.6 },
+    ...COUNCIL.map((m) => ({ url: `${SITE_URL}/governance/${m.slug}`, changeFrequency: "yearly" as const, priority: 0.4 })),
+    { url: `${SITE_URL}/acharyas`, changeFrequency: "monthly", priority: 0.6 },
+    ...ACHARYAS.map((a) => ({ url: `${SITE_URL}/acharyas/${a.slug}`, changeFrequency: "yearly" as const, priority: 0.5 })),
+    { url: `${SITE_URL}/temples`, changeFrequency: "monthly", priority: 0.6 },
+    ...TEMPLES.filter((t) => t.slug !== OWN_TEMPLE_SLUG).map((t) => ({ url: `${SITE_URL}/temples/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${SITE_URL}/gallery`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/events`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/blogs`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/bhajans`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/daily-schedule`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/subhojanam`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/csr`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/anna-daan-seva`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/gau-seva`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/sqft-seva-campaign`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/understand-gita`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/gita-daan-seva`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/alankara-vastra-seva`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/brick-seva-campaign`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/patron`, changeFrequency: "monthly", priority: 0.8 },
     // Festival & occasion seva pages
     { url: `${SITE_URL}/pitru-paksha`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/govardhan-puja`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/kartik-maas`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/kartik-purnima`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/emergency-relief`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/diwali`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/srila-prabhupada`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/vaikuntha-ekadashi`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/vijayadashami`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/ekadashi`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/radhashtami`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/chaturmas`, changeFrequency: "monthly", priority: 0.7 },
@@ -63,6 +85,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (list.length < 50) break;
     }
   } catch {}
+
+  // Dynamic: published bhajans. The API caps a page at 60.
+  let bhajanPages: MetadataRoute.Sitemap = [];
+  try {
+    for (let page = 1; page <= 30; page++) {
+      const res = await fetch(`${API_URL}/bhajans?limit=60&page=${page}`, { next: { revalidate: 3600 } });
+      if (!res.ok) break;
+      const list: any[] = (await res.json()).items || [];
+      bhajanPages.push(
+        ...list
+          .filter((b: any) => b?.slug)
+          .map((b: any) => ({
+            url: `${SITE_URL}/bhajans/${b.slug}`,
+            lastModified: b.updatedAt ? new Date(b.updatedAt) : undefined,
+            changeFrequency: "monthly" as const,
+            priority: 0.5,
+          }))
+      );
+      if (list.length < 60) break;
+    }
+  } catch {}
+
+  // Bhajan taxonomy pages: composers, categories, moods and festivals (index + one page per item).
+  for (const [type, seg] of [["author", "authors"], ["category", "categories"], ["mood", "moods"], ["festival", "festivals"]] as const) {
+    bhajanPages.push({ url: `${SITE_URL}/bhajans/${seg}`, changeFrequency: "weekly" as const, priority: 0.6 });
+    try {
+      const res = await fetch(`${API_URL}/bhajans/taxonomy/${type}?limit=500`, { next: { revalidate: 3600 } });
+      if (!res.ok) continue;
+      const items: any[] = (await res.json()).items || [];
+      bhajanPages.push(
+        ...items
+          .filter((t: any) => t?.slug && (type !== "author" || t.songCount > 0))
+          .map((t: any) => ({ url: `${SITE_URL}/bhajans/${seg}/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.5 }))
+      );
+    } catch {}
+  }
 
   // Dynamic: blog category pages that have posts
   let blogCategoryPages: MetadataRoute.Sitemap = [];
@@ -130,20 +188,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch {}
 
-  // Telugu: pages that are actually translated get their /te/ URL, and both
-  // versions point at each other (hreflang), so Telugu searches can find them.
+  // Translated pages get a URL per language, all pointing at each other (hreflang), so searches in each
+  // language can find them.
   const withLanguages: MetadataRoute.Sitemap = staticPages.flatMap((p) => {
     const path = p.url.slice(SITE_URL.length) || "/";
-    if (!isTeIndexable(path)) return [p];
-    const languages = {
-      "en-IN": `${SITE_URL}${localizedPath(path, "en")}`,
-      "te-IN": `${SITE_URL}${localizedPath(path, "te")}`,
-    };
+    const langs = pageLanguages(path);
+    if (langs.length < 2) return [p];
+    const languages = Object.fromEntries(LANGUAGES.filter((l) => langs.includes(l.code)).map((l) => [l.hreflang, `${SITE_URL}${localizedPath(path, l.code)}`]));
     return [
       { ...p, alternates: { languages } },
-      { ...p, url: languages["te-IN"], priority: Math.max(0.5, (p.priority ?? 0.5) - 0.1), alternates: { languages } },
+      ...OTHER_LOCALES.filter((code) => langs.includes(code)).map((code) => ({ ...p, url: `${SITE_URL}${localizedPath(path, code)}`, priority: Math.max(0.5, (p.priority ?? 0.5) - 0.1), alternates: { languages } })),
     ];
   });
 
-  return [...withLanguages, ...blogPages, ...blogCategoryPages, ...eventPages, ...productPages, ...festivalPages];
+  const centerPages: MetadataRoute.Sitemap = CENTERS.map((c) => ({
+    url: `${SITE_URL}/centers/${c.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.4,
+  }));
+
+  const storyPages: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/web-stories`, changeFrequency: "weekly" as const, priority: 0.5 },
+    ...WEB_STORIES.map((s) => ({
+      url: `${SITE_URL}/web-stories/${s.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    })),
+  ];
+
+  return [...withLanguages, ...centerPages, ...storyPages, ...blogPages, ...bhajanPages, ...blogCategoryPages, ...eventPages, ...productPages, ...festivalPages];
 }

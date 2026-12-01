@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
@@ -54,6 +55,8 @@ type CheckoutForm = {
   state: string;
   sevakName: string;
   dob: string;
+  dedicationOccasion: string;
+  dedicationNote: string;
 };
 
 type SelectedOffering = {
@@ -297,6 +300,8 @@ const initialForm: CheckoutForm = {
   state: "",
   sevakName: "",
   dob: "",
+  dedicationOccasion: "",
+  dedicationNote: "",
 };
 
 const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/+$/, "");
@@ -466,7 +471,11 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
           mobile: form.donorMobile,
           amount: finalAmount,
           sevakName: form.sevakName.trim() || undefined,
-          dob: form.dob || undefined,
+          // `dob` stays a real date of birth only; the date for any other occasion travels as dedicationDate.
+          dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,
+          dedicationOccasion: form.dedicationOccasion || undefined,
+          dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
+          dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
           certificate: form.want80G,
           panNumber: form.want80G ? form.panNumber : undefined,
           mahaprasadam: form.wantPrasadam,
@@ -1012,7 +1021,7 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
                 </label>
                 <label className="block">
                   <span className={labelCls}>Mobile Number *</span>
-                  <Input value={form.donorMobile} maxLength={10} onChange={(event) => updateForm({ donorMobile: event.target.value.replace(/\D/g, "") })} placeholder="Your Mobile Number" className={fieldCls} />
+                  <Input value={form.donorMobile} onChange={(event) => updateForm({ donorMobile: cleanMobile(event.target.value) })} placeholder="Your Mobile Number" className={fieldCls} />
                 </label>
                 <label className="block md:col-span-2">
                   <span className={labelCls}>E-Mail ID (optional)</span>
@@ -1027,6 +1036,10 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
                 dob={form.dob}
                 onSevakNameChange={(v) => updateForm({ sevakName: v })}
                 onDobChange={(v) => updateForm({ dob: v })}
+                occasion={form.dedicationOccasion}
+                occasionNote={form.dedicationNote}
+                onOccasionChange={(v) => updateForm({ dedicationOccasion: v })}
+                onOccasionNoteChange={(v) => updateForm({ dedicationNote: v })}
                 collapsible
               />
 

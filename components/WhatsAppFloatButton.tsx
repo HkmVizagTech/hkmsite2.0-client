@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { stripLocale } from "@/lib/i18n/routing";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 // Floating WhatsApp contact button — same number and pattern used on
@@ -15,12 +17,68 @@ let mounted = false;
 
 const WHATSAPP_NUMBER = "918977761187"; // 91 + 8977761187
 
+// The seva donation pages (/donate/<seva>, Anna Daan, Gau, Gita Daan, Alankara Vastra, Brick, Sqft) use this
+// number instead: +91 79950 97108.
+export const SEVA_WHATSAPP_NUMBER = "917995097108";
+
+// What the visitor is asking about, by page: the WhatsApp message names it so the team knows at once.
+const TOPICS: Record<string, string> = {
+  "/": "the temple",
+  "/gau-seva": "Gau Seva",
+  "/anna-daan-seva": "Anna Daan",
+  "/gita-daan-seva": "Gita Daan",
+  "/alankara-vastra-seva": "Alankara Vastra Seva",
+  "/sqft-seva-campaign": "Square Foot Seva for the new temple",
+  "/brick-seva-campaign": "Brick Seva for the new temple",
+  "/patron": "becoming a Patron",
+  "/subhojanam": "Subhojanam",
+  "/ekadashi": "Ekadashi Seva",
+  "/donate": "the sevas",
+  "/iskcon-vizag-temple": "visiting the temple",
+  "/daily-schedule": "the darshan and aarti timings",
+  "/events": "the upcoming events",
+  "/festival": "the festivals",
+  "/volunteer": "volunteering",
+  "/csr": "CSR partnership",
+  "/shop": "the Matchless Gifts shop",
+  "/contact": "contacting the temple",
+  "/founder": "Srila Prabhupada",
+  "/acharyas": "the acharyas",
+  "/blogs": "the articles on your website",
+  "/bhajans": "the Vaishnava bhajans",
+  "/gallery": "the temple",
+  "/about": "the temple",
+  "/governance": "the temple",
+  "/centers": "the Hare Krishna centres",
+};
+
+// Every seva page goes to the seva team's number, whichever layout the page uses.
+const SEVA_PATHS = ["/gau-seva", "/anna-daan-seva", "/gita-daan-seva", "/alankara-vastra-seva", "/sqft-seva-campaign", "/brick-seva-campaign", "/patron", "/subhojanam", "/ekadashi", "/donate"];
+const isSevaPage = (pathname: string) => {
+  const p = stripLocale(pathname || "/").replace(/\/+$/, "") || "/";
+  return SEVA_PATHS.some((s) => p === s || p.startsWith(s + "/"));
+};
+
+/** "Hare Krishna! I'd like to know about Gau Seva." — from the page the visitor is on (falls back to its title). */
+function pageMessage(pathname: string): string {
+  const path = stripLocale(pathname || "/").replace(/\/+$/, "") || "/";
+  const base = "/" + (path.split("/")[1] ?? "");
+  let topic = TOPICS[path] ?? TOPICS[base];
+  if (!topic && path.startsWith("/donate/")) topic = path.split("/")[2]?.replace(/-/g, " ");
+  if (!topic && typeof document !== "undefined") topic = document.title.split(/\s[|–-]\s/)[0]?.trim();
+  const url = typeof window !== "undefined" ? window.location.origin + pathname : "";
+  return `Hare Krishna! I'd like to know more about ${topic || "the temple"}.${url ? ` (${url})` : ""}`;
+}
+
 export default function WhatsAppFloatButton({
-  message = "Hare Krishna! I have a question about making a donation.",
+  message,
+  number = WHATSAPP_NUMBER,
 }: {
   message?: string;
+  number?: string;
 }) {
   const t = useT();
+  const pathname = usePathname() || "/";
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,7 +92,8 @@ export default function WhatsAppFloatButton({
 
   if (!visible) return null;
 
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const to = isSevaPage(pathname) ? SEVA_WHATSAPP_NUMBER : number;
+  const href = `https://wa.me/${to}?text=${encodeURIComponent(message ?? pageMessage(pathname))}`;
 
   return (
     <a
@@ -44,6 +103,7 @@ export default function WhatsAppFloatButton({
       aria-label={t("Chat on WhatsApp")}
       // Sits 20px above the mobile bottom bar (or the screen edge where the bar is hidden)
       // via --bottom-nav-space; md: resets to a small margin from the viewport.
+      data-float="wa"
       className="fixed bottom-[calc(var(--bottom-nav-space)+20px)] right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] shadow-[0_10px_24px_-8px_rgba(10,18,51,0.45)] ring-4 ring-white/90 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-vk-300 active:scale-95 md:bottom-6 md:right-6"
     >
       <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 fill-white">
