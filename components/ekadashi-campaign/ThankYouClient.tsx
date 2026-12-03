@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import WhatsAppCommunityCard from "@/components/payment/WhatsAppCommunityCard";
 import { motion } from "framer-motion";
 import { CheckCircle2, Home, Repeat, MessageCircle, FileText } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
@@ -90,6 +91,8 @@ export default function ThankYouClient() {
                   </div>
                 </div>
               </motion.div>
+
+              <WhatsAppCommunityCard className="mb-6" />
 
               {/* Shloka */}
               <motion.div

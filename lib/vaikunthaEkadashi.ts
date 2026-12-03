@@ -14,13 +14,11 @@ export const EVENT_DATE_LABEL = "20 December 2026";
  * about 1920x730 for desktop and 962x1635 for phones). While these are null the page shows a designed typographic hero.
  */
 export const BANNER_DESKTOP: string | null =
-  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793102162450-1793102161730-vaikunthaekadashilandscape1920x700.png";
+  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796208896424-1796208895557-vaikunthaekadashidesktop1920x700.png";
 export const BANNER_MOBILE: string | null =
-  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793102163210-1793102162127-vaikunthaekadashimobile1080x1350.png";
+  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796208896919-1796208896164-vaikunthaekadashimobile1080x1350.png";
 export const OG_IMAGE = BANNER_DESKTOP ?? "/assets/gallery-aarti.jpg";
 
-const RADHA_MADAN_MOHAN =
-  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783677419371-1783677418690-DietyPhotos.jpeg";
 
 // `category` is sent to the API as the donation `type`, and `title` as `sevaName`, with festivalSlug "vaikuntha-ekadashi".
 const tiers = (amounts: number[]) => amounts.map((amount) => ({ label: `Rs. ${amount.toLocaleString("en-IN")}`, amount }));
@@ -61,17 +59,6 @@ export const SEVAS: Seva[] = [
     icon: "🌺",
     ...base,
   },
-  {
-    slug: "vastrabharana-seva",
-    title: "Vastrabharana Seva",
-    shortTitle: "Vastrabharana",
-    image: RADHA_MADAN_MOHAN,
-    tagline: "Offer new garments and ornaments to the Deities",
-    description: "Sponsor the silk vastra and abharana worn by Sri Sri Radha Madan Mohan.",
-    tiers: tiers([1100, 3100, 5100, 9999, 15000, 21000]),
-    icon: "👗",
-    ...base,
-  },
 ];
 
 // Brick Seva and Square Foot Seva: the same cards (photos, amounts, DCC category) as on the Diwali page.
@@ -109,7 +96,7 @@ export const OBSERVANCE = [
   { n: "01", title: "Observe Ekadashi", text: "Devotees fast from grains and beans and spend the day remembering the Lord and chanting the Hare Krishna maha-mantra." },
   { n: "02", title: "Worship and hear", text: "The day is for darshan, prayers, kirtan and hearing about the Lord." },
   { n: "03", title: "Remember the Gita", text: "Moksada Ekadashi is observed together with Gita Jayanti, so devotees read and hear the Bhagavad-gita." },
-  { n: "04", title: "Give in His service", text: "Annadana, Gau Seva, flower alankara and vastra offerings let every devotee take part, whether or not they can be at the temple." },
+  { n: "04", title: "Give in His service", text: "Annadana, Gau Seva and flower alankara offerings let every devotee take part, whether or not they can be at the temple." },
 ];
 
 export const WHY_GIVE = [
@@ -149,7 +136,7 @@ export const PRIVILEGE_CONFIG: CampaignConfig = {
   type: "SQFT",
   pageTitle: "Vaikuntha Ekadashi Seva",
   metaTitle: "Vaikuntha Ekadashi Seva | Hare Krishna Vaikuntham Temple, Visakhapatnam",
-  metaDesc: "Offer Annadana, Gau, Pushpalankara, Vastrabharana, Brick and Square Foot seva on Vaikuntha Ekadashi at ISKCON Gambheeram.",
+  metaDesc: "Offer Annadana, Gau, Pushpalankara, Brick and Square Foot seva on Vaikuntha Ekadashi at ISKCON Gambheeram.",
   ogTitle: "Vaikuntha Ekadashi Seva",
   ogDesc: "Offer your seva on the sacred day of Vaikuntha Ekadashi.",
   ogImage: OG_IMAGE,

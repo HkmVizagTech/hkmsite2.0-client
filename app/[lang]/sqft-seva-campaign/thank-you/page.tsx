@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2, Home, Megaphone } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
+import WhatsAppCommunityCard from "@/components/payment/WhatsAppCommunityCard";
 import { getCampaignConfig } from "@/lib/campaignConfig";
 import { pageSeo } from "@/lib/seo";
 
@@ -84,6 +85,8 @@ export default async function ThankYouPage({
                   Sanctified prasadam (within India) will be arranged and our team may reach out for details.
                 </li>
               </ul>
+
+              <WhatsAppCommunityCard className="mt-8" />
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href={`/${campaignPath}`} className="vk-btn-primary h-12 px-6">

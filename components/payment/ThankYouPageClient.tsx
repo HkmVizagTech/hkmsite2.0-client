@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Share2, Home, Heart, RefreshCw } from "lucide-react";
+import WhatsAppCommunityCard from "./WhatsAppCommunityCard";
 
 // Sanskrit verses for different seva types — shown based on what was donated
 const VERSES: Record<string, { verse: string; translation: string; attribution: string }> = {
@@ -293,6 +294,9 @@ export default function ThankYouPageClient() {
                 </div>
               </div>
             )}
+
+            {/* WhatsApp community */}
+            <WhatsAppCommunityCard className="mb-8" />
 
             {/* Sanskrit verse */}
             <div
