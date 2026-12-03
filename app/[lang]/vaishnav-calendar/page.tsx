@@ -583,7 +583,7 @@ export default function VaishnavCalendarPage() {
               </div>
               <h1 className="vk-h1 mt-4 !text-[2.2rem] md:!text-[3.1rem]">Vaishnava Calendar {selectedYear}</h1>
               <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65 md:text-lg lg:mx-0">
-                Ekadashis, festivals and appearance days as observed by ISKCON Bangalore (Hare Krishna Movement), with break-fast times for Visakhapatnam, so you always know when to fast, feast and celebrate.
+                Ekadashis, festivals and appearance days by the ISKCON calendar, worked out for Visakhapatnam with local break-fast times, so you always know when to fast, feast and celebrate.
               </p>
               <div className="mx-auto mt-7 grid max-w-md grid-cols-3 gap-3 lg:mx-0">
                 {[

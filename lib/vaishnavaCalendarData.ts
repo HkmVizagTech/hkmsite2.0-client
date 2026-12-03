@@ -1,9 +1,7 @@
 /**
  * Vaishnava calendar 2026-2028: Ekadashis, festivals, appearance and
- * disappearance days, as observed by ISKCON Bangalore (Hare Krishna Movement)
- * - iskconbangalore.org/vaishnava-calendar. Days are worked out for
- * Bangalore's sunrise like theirs; Ekadashi break-fast times are for
- * Visakhapatnam's sunrise.
+ * disappearance days by the ISKCON calendar rules, worked out for
+ * Visakhapatnam's sunrise (days and Ekadashi break-fast times).
  *
  * GENERATED - do not edit by hand. It comes from the same rules as the
  * Hare Krishna Vaikuntham app (harekrishna repo):
@@ -28,8 +26,8 @@ export interface VaishnavaDate {
 export const vaishnavaCalendar: VaishnavaDate[] = [
   {"date":"2026-01-03","title":"Sri Krishna Pushya Abhisheka","type":"Festival","description":"The Lord is bathed with flowers on the full moon of Pausha."},
   {"date":"2026-01-08","title":"Appearance of Srila Gopala Bhatta Goswami","type":"Appearance","description":"Appearance day of Srila Gopala Bhatta Goswami."},
-  {"date":"2026-01-08","title":"Disappearance of Sri Jayadeva Goswami","type":"Disappearance","description":"Disappearance day of Sri Jayadeva Goswami."},
   {"date":"2026-01-08","title":"Disappearance of Sri Ramachandra Kaviraja","type":"Disappearance","description":"Disappearance day of Sri Ramachandra Kaviraja."},
+  {"date":"2026-01-09","title":"Disappearance of Sri Jayadeva Goswami","type":"Disappearance","description":"Disappearance day of Sri Jayadeva Goswami."},
   {"date":"2026-01-10","title":"Disappearance of Sri Lochana Dasa Thakura","type":"Disappearance","description":"Disappearance day of Sri Lochana Dasa Thakura."},
   {"date":"2026-01-14","title":"Shat Tila Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Madhava month (Pausha). Fast from grains and beans.","fast":"Fast from grains and beans","breakFast":"Break fast on Thu 15 Jan, 6:30 AM - 10:13 AM"},
   {"date":"2026-01-15","title":"Makara Sankranti (Ganga Sagara Mela)","type":"Festival","description":"The Sun enters Makara. Pilgrims bathe where the Ganga meets the ocean."},
@@ -189,8 +187,8 @@ export const vaishnavaCalendar: VaishnavaDate[] = [
   {"date":"2026-11-24","title":"Sri Krishna Rasayatra","type":"Festival","description":"Rasa dance festival on the full moon of Kartika. Kartika month ends."},
   {"date":"2026-11-24","title":"Tulasi-Shalagrama Vivaha","type":"Festival","description":"Marriage of Tulasi Devi with the Lord as Shalagrama."},
   {"date":"2026-11-25","title":"Katyayani Vrata begins","type":"Festival","description":"The gopis' month-long vow to Katyayani to get Krishna as their husband."},
-  {"date":"2026-12-04","title":"Utpanna Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Keshava month (Kartika). Fast from grains and beans.","fast":"Fast from grains and beans","breakFast":"Break fast on Sat 5 Dec, 6:13 AM - 9:55 AM"},
   {"date":"2026-12-04","title":"Disappearance of Sri Narahari Sarakara Thakura","type":"Disappearance","description":"Disappearance day of Sri Narahari Sarakara Thakura."},
+  {"date":"2026-12-05","title":"Utpanna Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Keshava month (Kartika). Fast from grains and beans. Paksha Vardhini Mahadvadashi: the fast is kept today.","fast":"Fast from grains and beans","breakFast":"Break fast on Sun 6 Dec, 6:14 AM - 9:55 AM"},
   {"date":"2026-12-05","title":"Disappearance of Sri Kaliya Krishnadasa","type":"Disappearance","description":"Disappearance day of Sri Kaliya Krishnadasa."},
   {"date":"2026-12-06","title":"Disappearance of Sri Sharanga Thakura","type":"Disappearance","description":"Disappearance day of Sri Sharanga Thakura."},
   {"date":"2026-12-15","title":"Odana Shashthi","type":"Festival","description":"Lord Jagannatha is offered winter clothing."},
@@ -231,7 +229,7 @@ export const vaishnavaCalendar: VaishnavaDate[] = [
   {"date":"2027-02-21","title":"Sri Krishna Madhura Utsava","type":"Festival","description":"Festival of the sweetness of Sri Krishna, celebrated on the full moon of Magha."},
   {"date":"2027-02-25","title":"Appearance of Srila Bhaktisiddhanta Sarasvati Thakura","type":"Appearance","description":"Appearance day of Srila Bhaktisiddhanta Sarasvati Thakura. Fast until noon.","fast":"Fast until noon","fastUntilNoon":true},
   {"date":"2027-02-25","title":"Disappearance of Sri Purushottama Dasa Thakura","type":"Disappearance","description":"Disappearance day of Sri Purushottama Dasa Thakura."},
-  {"date":"2027-03-04","title":"Vijaya Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Govinda month (Magha). Fast from grains and beans. Unmilani Mahadvadashi: the fast is kept today.","fast":"Fast from grains and beans","breakFast":"Break fast on Fri 5 Mar, 6:12 AM - 9:54 AM"},
+  {"date":"2027-03-04","title":"Vijaya Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Govinda month (Magha). Fast from grains and beans.","fast":"Fast from grains and beans","breakFast":"Break fast on Fri 5 Mar, 6:12 AM - 9:54 AM"},
   {"date":"2027-03-05","title":"Disappearance of Sri Ishvara Puri","type":"Disappearance","description":"Disappearance day of Sri Ishvara Puri."},
   {"date":"2027-03-07","title":"Shiva Ratri","type":"Festival","description":"Night of Lord Shiva, the greatest Vaishnava. Devotees remember him as a servant of Krishna."},
   {"date":"2027-03-09","title":"Disappearance of Sri Rasikananda","type":"Disappearance","description":"Disappearance day of Sri Rasikananda."},
@@ -332,7 +330,7 @@ export const vaishnavaCalendar: VaishnavaDate[] = [
   {"date":"2027-09-15","title":"Sri Vishvarupa Mahotsava","type":"Festival","description":"Sri Vishvarupa, the elder brother of Sri Chaitanya Mahaprabhu, took sannyasa."},
   {"date":"2027-09-15","title":"Srila Prabhupada accepts sannyasa","type":"Festival","description":"In 1959 Srila Prabhupada took sannyasa in Mathura."},
   {"date":"2027-09-15","title":"Third month of Chaturmasya begins","type":"Festival","description":"For one month no milk is taken."},
-  {"date":"2027-09-22","title":"Srila Prabhupada arrives in the USA","type":"Festival","description":"In 1965 the Jaladuta reached Boston with Srila Prabhupada."},
+  {"date":"2027-09-23","title":"Srila Prabhupada arrives in the USA","type":"Festival","description":"In 1965 the Jaladuta reached Boston with Srila Prabhupada."},
   {"date":"2027-09-26","title":"Indira Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Padmanabha month (Bhadra). Fast from grains and beans.","fast":"Fast from grains and beans","breakFast":"Break fast on Mon 27 Sep, 5:46 AM - 9:46 AM"},
   {"date":"2027-10-10","title":"Appearance of Sri Madhvacharya","type":"Appearance","description":"Appearance day of Sri Madhvacharya."},
   {"date":"2027-10-10","title":"Ramachandra Vijayotsava (Dasara)","type":"Festival","description":"Victory of Lord Ramachandra over Ravana."},
@@ -408,8 +406,8 @@ export const vaishnavaCalendar: VaishnavaDate[] = [
   {"date":"2028-02-09","title":"Nityananda Trayodashi - Appearance of Sri Nityananda Prabhu","type":"Festival","description":"Appearance of Lord Nityananda, the most merciful associate of Sri Chaitanya Mahaprabhu. Fast until noon.","fast":"Fast until noon","fastUntilNoon":true},
   {"date":"2028-02-10","title":"Appearance of Srila Narottama Dasa Thakura","type":"Appearance","description":"Appearance day of Srila Narottama Dasa Thakura."},
   {"date":"2028-02-10","title":"Sri Krishna Madhura Utsava","type":"Festival","description":"Festival of the sweetness of Sri Krishna, celebrated on the full moon of Magha."},
-  {"date":"2028-02-14","title":"Appearance of Srila Bhaktisiddhanta Sarasvati Thakura","type":"Appearance","description":"Appearance day of Srila Bhaktisiddhanta Sarasvati Thakura. Fast until noon.","fast":"Fast until noon","fastUntilNoon":true},
-  {"date":"2028-02-14","title":"Disappearance of Sri Purushottama Dasa Thakura","type":"Disappearance","description":"Disappearance day of Sri Purushottama Dasa Thakura."},
+  {"date":"2028-02-15","title":"Appearance of Srila Bhaktisiddhanta Sarasvati Thakura","type":"Appearance","description":"Appearance day of Srila Bhaktisiddhanta Sarasvati Thakura. Fast until noon.","fast":"Fast until noon","fastUntilNoon":true},
+  {"date":"2028-02-15","title":"Disappearance of Sri Purushottama Dasa Thakura","type":"Disappearance","description":"Disappearance day of Sri Purushottama Dasa Thakura."},
   {"date":"2028-02-21","title":"Vijaya Ekadashi","type":"Ekadashi","description":"Krishna Ekadashi of the Govinda month (Magha). Fast from grains and beans. Vyanjuli Mahadvadashi: the fast is kept today.","fast":"Fast from grains and beans","breakFast":"Break fast on Tue 22 Feb, 6:19 AM - 8:09 AM"},
   {"date":"2028-02-21","title":"Disappearance of Sri Ishvara Puri","type":"Disappearance","description":"Disappearance day of Sri Ishvara Puri."},
   {"date":"2028-02-24","title":"Shiva Ratri","type":"Festival","description":"Night of Lord Shiva, the greatest Vaishnava. Devotees remember him as a servant of Krishna."},
