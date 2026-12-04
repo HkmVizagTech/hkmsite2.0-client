@@ -63,7 +63,7 @@ export default function WelcomeSection() {
             {t("HKMI draws on the timeless wisdom of the Vedic scriptures to answer life's deepest questions — offering kirtan, prasadam, Bhagavad-gita classes and seva so that every visitor can experience the joy of devotion.")}
           </p>
           <blockquote className="mt-6 border-l-4 border-vk-500 pl-4">
-            <p className="font-serif-display text-lg italic text-ink">
+            <p className="font-serif-display text-lg text-ink">
               &ldquo;{t("If you want peace, then you must develop Krishna consciousness. This is the only way.")}&rdquo;
             </p>
             <cite className="mt-1 block text-xs font-semibold not-italic uppercase tracking-[0.14em] text-vk-600">

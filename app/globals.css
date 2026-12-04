@@ -1349,6 +1349,11 @@ html:not([lang="en"]) [class*="tracking-[-"], html:not([lang="en"]) .tracking-ti
 @media (prefers-reduced-motion: reduce) { .vkd-cloud { animation: none; } .vkd-card-3d:hover { transform: none; } }
 
 /* Home page: one soft sky-to-ivory wash behind all sections, so it feels like one page (blue and gold, light) */
+/* Home page: one typeface, Poppins, for headings, numbers and display text alike
+   (no Plus Jakarta Sans headings, no Playfair serif). */
+.home-theme { --font-heading: var(--font-body); }
+.home-theme .font-serif-display,
+.home-theme .font-heading { font-family: var(--font-body); }
 .home-theme { background-image: linear-gradient(180deg, #ffffff 0%, #F3F7FF 18%, #FFFBEF 42%, #F3F7FF 66%, #FFFBEF 88%, #ffffff 100%); }
 .home-theme .vk-band { background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(238,242,255,.5)); }
 

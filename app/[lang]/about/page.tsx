@@ -253,7 +253,7 @@ export default function AboutPage() {
                   <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-vk-500" />
                   <p>
                     The Vaikuntham project was announced in 2023. Every <Link href="/sqft-seva-campaign" className="font-semibold text-vk-700 hover:underline">square foot</Link> and{" "}
-                    <Link href="/brick-seva-campaign" className="font-semibold text-vk-700 hover:underline">brick</Link> offered by devotees brings it closer to completion.
+                    <Link href="/brickseva" className="font-semibold text-vk-700 hover:underline">brick</Link> offered by devotees brings it closer to completion.
                   </p>
                 </div>
               </Reveal>

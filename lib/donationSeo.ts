@@ -224,8 +224,8 @@ export const DONATION_SEO = {
     intro: [SQFT_CAMPAIGN.metaDesc, BENEFIT],
     sevas: [{ name: "Square Foot Seva", amounts: [2100, 6300, 23100, 226800], note: `₹${SQFT_CAMPAIGN.pricePerUnit.toLocaleString("en-IN")} per square foot` }],
   },
-  "brick-seva-campaign": {
-    path: "/brick-seva-campaign",
+  "brickseva": {
+    path: "/brickseva",
     title: "Brick Seva for the Temple",
     description:
       "Sponsor a sacred brick for the temple of ISKCON Gambheeram Visakhapatnam — ₹1,500 per brick. Be part of building the Lord’s home. 80G benefit.",

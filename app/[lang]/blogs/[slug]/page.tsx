@@ -348,7 +348,7 @@ export default async function BlogPostPage({
                   Every brick becomes a permanent part of the Lord&apos;s abode. Sponsor one in the Hare Krishna Vaikuntham temple in Visakhapatnam, and it remains there for as long as the temple stands.
                 </p>
                 <Link
-                  href={`/brick-seva-campaign?utm_source=blog&utm_medium=post-cta&utm_campaign=${blog.slug}`}
+                  href={`/brickseva?utm_source=blog&utm_medium=post-cta&utm_campaign=${blog.slug}`}
                   className="vk-btn mt-5 min-h-[46px] bg-vk-700 px-6 text-white shadow hover:bg-vk-800"
                 >
                   Offer Brick Seva <ArrowRight className="h-4 w-4" />

@@ -53,7 +53,7 @@ export default function TempleConstructionFeature() {
                 <p className="vk-lead mt-3">
                   {t("Be a part of building the Hare Krishna Vaikuntham Temple in Visakhapatnam. Every square foot you offer brings Sri Sri Radha Madan Mohan's new home closer to completion — a seva that endures for generations.")}
                 </p>
-                <p className="mt-3 font-serif-display text-[15px] italic text-vk-700">
+                <p className="mt-3 font-serif-display text-[15px] text-vk-700">
                   {t("A temple built for the Lord remains a place of devotion for generations.")}
                 </p>
                 <div className="mt-5 flex items-center gap-3 rounded-2xl bg-vk-50 p-3.5">
@@ -68,7 +68,7 @@ export default function TempleConstructionFeature() {
                   <Link href="/sqft-seva-campaign" className="vk-btn-gold">
                     {t("Offer a Square Foot")} <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link href="/brick-seva-campaign" className="vk-btn-outline">
+                  <Link href="/brickseva" className="vk-btn-outline">
                     {t("Brick Seva")}
                   </Link>
                 </div>

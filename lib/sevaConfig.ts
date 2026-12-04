@@ -93,7 +93,7 @@ export const sevas: Seva[] = [
     category: "BRICK",
     account: "default",
     icon: "🧱",
-    externalHref: "/brick-seva-campaign",
+    externalHref: "/brickseva",
   },
   {
     slug: "anna-daan-seva",

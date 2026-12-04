@@ -115,7 +115,12 @@ const nextConfig: NextConfig = {
       { source: "/donate/gau-seva", destination: "/gau-seva", permanent: true },
       { source: "/donate/anna-daan-seva", destination: "/anna-daan-seva", permanent: true },
       { source: "/donate/square-foot-seva", destination: "/sqft-seva-campaign", permanent: true },
-      { source: "/donate/brick-seva", destination: "/brick-seva-campaign", permanent: true },
+      { source: "/donate/brick-seva", destination: "/brickseva", permanent: true },
+      // Brick Seva moved from /brick-seva-campaign to /brickseva. Old links keep
+      // working: their query string (utm_* and the rest) is carried over
+      // unchanged, as are preacher codes after the path (/brick-seva-campaign/ABRD).
+      { source: "/brick-seva-campaign/:path*", destination: "/brickseva/:path*", permanent: true },
+      { source: "/:lang(te|hi|ta|kn|ml|or|bn|mr|gu)/brick-seva-campaign/:path*", destination: "/:lang/brickseva/:path*", permanent: true },
       { source: "/donate/gita-daan-seva", destination: "/gita-daan-seva", permanent: true },
       { source: "/donate/vastra-seva", destination: "/alankara-vastra-seva", permanent: true },
       // Old addresses that Google still crawls (they were 404 in Search Console).

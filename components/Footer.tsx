@@ -28,7 +28,7 @@ const footerCols: { title: string; links: { label: string; href: string }[] }[] 
       { label: "Anna Daan", href: "/anna-daan-seva" },
       { label: "Gau Seva", href: "/gau-seva" },
       { label: "Square Foot Seva", href: "/sqft-seva-campaign" },
-      { label: "Brick Seva", href: "/brick-seva-campaign" },
+      { label: "Brick Seva", href: "/brickseva" },
       { label: "All Sevas", href: "/donate" },
     ],
   },

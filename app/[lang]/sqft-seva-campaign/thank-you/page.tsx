@@ -23,7 +23,7 @@ export default async function ThankYouPage({
   const config = getCampaignConfig(type);
   const amount = Number(sp.amount) || 0;
   const units = Number(sp.units) || 0;
-  const campaignPath = type === "BRICK" ? "brick-seva-campaign" : "sqft-seva-campaign";
+  const campaignPath = type === "BRICK" ? "brickseva" : "sqft-seva-campaign";
 
   const amountLabel = amount > 0 ? `₹${amount.toLocaleString("en-IN")}` : "";
   const unitsLabel =

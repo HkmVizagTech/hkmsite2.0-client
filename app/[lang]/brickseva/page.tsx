@@ -5,12 +5,12 @@ import { BRICK_CAMPAIGN } from "@/lib/campaignConfig";
 import { siteKeywords } from "@/lib/seo";
 
 import { localized } from "@/lib/i18n/seo";
-const baseMetadata = donationMetadata("brick-seva-campaign");
+const baseMetadata = donationMetadata("brickseva");
 
 export default function BrickSevaCampaignPage() {
   return (
     <>
-      <JsonLd data={donationJsonLd("brick-seva-campaign")} />
+      <JsonLd data={donationJsonLd("brickseva")} />
       <SqftCampaignClient campaignType="BRICK" />
     </>
   );

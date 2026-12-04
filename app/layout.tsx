@@ -177,7 +177,7 @@ const webSiteJsonLd = {
 const KEY_PAGES: [string, string][] = [
   ["Donate Online", "/donate"],
   ["Square Foot Seva", "/sqft-seva-campaign"],
-  ["Brick Seva", "/brick-seva-campaign"],
+  ["Brick Seva", "/brickseva"],
   ["Anna Daan Seva", "/anna-daan-seva"],
   ["Gau Seva", "/gau-seva"],
   ["Kartik Maas Seva", "/kartik-maas"],

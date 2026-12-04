@@ -452,7 +452,7 @@ export default function PatronClient() {
               </div>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/sqft-seva-campaign" className="vk-btn-primary h-11 gap-2 px-5">Square Foot Seva <ArrowRight className="h-4 w-4" /></Link>
-                <Link href="/brick-seva-campaign" className="inline-flex h-11 items-center gap-2 rounded-xl border border-vk-200 bg-white px-5 text-sm font-semibold text-vk-700 hover:border-vk-700">Brick Seva</Link>
+                <Link href="/brickseva" className="inline-flex h-11 items-center gap-2 rounded-xl border border-vk-200 bg-white px-5 text-sm font-semibold text-vk-700 hover:border-vk-700">Brick Seva</Link>
               </div>
             </div>
           </div>

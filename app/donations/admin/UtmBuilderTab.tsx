@@ -32,7 +32,7 @@ const KNOWN_PAGES: { label: string; path: string }[] = [
   { label: "Donations page", path: "/donations" },
   { label: "Subhojanam (Annadana)", path: "/subhojanam" },
   { label: "Square Foot Seva Campaign", path: "/sqft-seva-campaign" },
-  { label: "Brick Seva Campaign", path: "/brick-seva-campaign" },
+  { label: "Brick Seva Campaign", path: "/brickseva" },
   { label: "Special Occasion", path: "/special-occasion" },
   { label: "Janmashtami", path: "/janmashtami" },
   { label: "Ekadashi Seva", path: "/ekadashi" },

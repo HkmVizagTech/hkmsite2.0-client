@@ -380,7 +380,7 @@ export default async function BlogsListPage() {
                 Every brick you sponsor becomes a permanent part of the Lord&apos;s abode in Visakhapatnam, and stays there for as long as the temple stands.
               </p>
               <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link href="/brick-seva-campaign?utm_source=blog&utm_medium=cta&utm_campaign=blogs-index" className="vk-btn min-h-[46px] bg-vk-700 px-6 text-white shadow hover:bg-vk-800">
+                <Link href="/brickseva?utm_source=blog&utm_medium=cta&utm_campaign=blogs-index" className="vk-btn min-h-[46px] bg-vk-700 px-6 text-white shadow hover:bg-vk-800">
                   Offer Brick Seva
                 </Link>
                 <Link

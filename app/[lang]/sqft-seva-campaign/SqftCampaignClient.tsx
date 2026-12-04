@@ -106,7 +106,7 @@ export default function SqftCampaignClient({
   const attribution = useAttribution(
     campaigner
       ? `/sqft-seva-campaign/c/${campaigner.slug}`
-      : `/${campaignType === "BRICK" ? "brick-seva-campaign" : "sqft-seva-campaign"}`
+      : `/${campaignType === "BRICK" ? "brickseva" : "sqft-seva-campaign"}`
   );
   const razorpayReady = useRazorpayPreload();
   const { offerUpi, upiFallbackDialog } = useUpiFallback();
@@ -305,7 +305,7 @@ export default function SqftCampaignClient({
     try {
       const metaEventId = newEventId();
       const metaBrowser = getMetaBrowserData();
-      const sourcePage = campaigner ? `/sqft-seva-campaign/c/${campaigner.slug}` : `/${campaignType === "BRICK" ? "brick-seva-campaign" : "sqft-seva-campaign"}`;
+      const sourcePage = campaigner ? `/sqft-seva-campaign/c/${campaigner.slug}` : `/${campaignType === "BRICK" ? "brickseva" : "sqft-seva-campaign"}`;
       const units = price > 0 ? Math.floor(finalAmount / price) : 0;
       const unitLabel = `${units} ${units === 1 ? unitName : unitNamePlural}`;
 
@@ -458,7 +458,7 @@ export default function SqftCampaignClient({
     }
   };
 
-  const campaignPath = campaignType === "BRICK" ? "brick-seva-campaign" : "sqft-seva-campaign";
+  const campaignPath = campaignType === "BRICK" ? "brickseva" : "sqft-seva-campaign";
   const shareUrl = campaigner && typeof window !== "undefined"
     ? `${window.location.origin}/${campaignPath}/c/${campaigner.slug}`
     : "";

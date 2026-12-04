@@ -83,7 +83,7 @@ export function BrickWallBuilder({ price, stats, onSponsor }: WallProps) {
   useEffect(() => setOrigin(window.location.origin), []);
 
   const shareText = `I am sponsoring ${count} ${count === 1 ? "brick" : "bricks"}${engraved ? ` engraved "${engraved}"` : ""} for the Hare Krishna Vaikuntham Temple, Visakhapatnam. Join me in building the Lord's abode:`;
-  const shareHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${origin ? `${origin}/brick-seva-campaign` : ""}`)}`;
+  const shareHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${origin ? `${origin}/brickseva` : ""}`)}`;
 
   return (
     <section id="brick-builder" className="vk-section relative z-[1] scroll-mt-20 bg-gradient-to-b from-white via-vk-50 to-white" aria-labelledby="brick-wall-heading">

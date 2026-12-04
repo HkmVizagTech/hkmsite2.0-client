@@ -29,7 +29,7 @@ const TOPICS: Record<string, string> = {
   "/gita-daan-seva": "Gita Daan",
   "/alankara-vastra-seva": "Alankara Vastra Seva",
   "/sqft-seva-campaign": "Square Foot Seva for the new temple",
-  "/brick-seva-campaign": "Brick Seva for the new temple",
+  "/brickseva": "Brick Seva for the new temple",
   "/patron": "becoming a Patron",
   "/subhojanam": "Subhojanam",
   "/ekadashi": "Ekadashi Seva",
@@ -53,7 +53,7 @@ const TOPICS: Record<string, string> = {
 };
 
 // Every seva page goes to the seva team's number, whichever layout the page uses.
-const SEVA_PATHS = ["/gau-seva", "/anna-daan-seva", "/gita-daan-seva", "/alankara-vastra-seva", "/sqft-seva-campaign", "/brick-seva-campaign", "/patron", "/subhojanam", "/ekadashi", "/donate"];
+const SEVA_PATHS = ["/gau-seva", "/anna-daan-seva", "/gita-daan-seva", "/alankara-vastra-seva", "/sqft-seva-campaign", "/brickseva", "/patron", "/subhojanam", "/ekadashi", "/donate"];
 const isSevaPage = (pathname: string) => {
   const p = stripLocale(pathname || "/").replace(/\/+$/, "") || "/";
   return SEVA_PATHS.some((s) => p === s || p.startsWith(s + "/"));

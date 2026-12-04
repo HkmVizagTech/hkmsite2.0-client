@@ -60,7 +60,7 @@ const SEVA_SLIDES = [
     src: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1785588189215-1785588187426-brick-hero-desk.webp",
     mobileSrc: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1785588190376-1785588188370-brick-hero-mob.webp",
     title: "Brick Seva",
-    linkUrl: "/brick-seva-campaign",
+    linkUrl: "/brickseva",
   },
 ];
 

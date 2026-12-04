@@ -35,7 +35,7 @@ export const OTHER_DONATIONS: DonationCard[] = [
       "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1793266487328-1793266486628-MajesticWhiteandGoldHinduTemple.png",
   },
   {
-    href: "/brick-seva-campaign",
+    href: "/brickseva",
     title: "Brick Seva",
     tagline: "Sponsor a sacred brick",
     blurb: "Every brick you offer becomes part of the Lord's abode for generations.",
