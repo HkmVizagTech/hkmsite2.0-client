@@ -45,7 +45,7 @@ export default function Intro() {
                 initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
                 animate={step >= i ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className={i === 2 ? "kk-gold-text font-[family-name:var(--font-cinzel),var(--font-telugu)] text-2xl font-bold uppercase tracking-[0.06em] md:text-5xl" : "font-serif-display text-lg italic text-[#FFE6A3]/85 md:text-3xl"}
+                className={i === 2 ? "kk-gold-text font-sans text-2xl font-bold uppercase tracking-[0.06em] md:text-5xl" : "font-serif-display text-lg italic text-[#FFE6A3]/85 md:text-3xl"}
               >
                 {t(l)}
               </motion.p>

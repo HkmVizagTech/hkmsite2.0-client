@@ -20,7 +20,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const CSS = `
-amp-story{font-family:Georgia,'Times New Roman',serif}
+amp-story{font-family:'Poppins',sans-serif}
 .shade{background:linear-gradient(to top,rgba(5,8,24,.92) 0%,rgba(5,8,24,.6) 45%,rgba(5,8,24,0) 100%)}
 .text{align-content:end;padding:0 24px 56px;color:#fff}
 .text h3{margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.5)}
@@ -55,6 +55,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
 <meta charset="utf-8">
 <title>${esc(story.title)} | ${esc(PUBLISHER)}</title>
 <link rel="canonical" href="${url}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap">
 <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
 <meta name="description" content="${esc(story.description)}">
 <meta property="og:title" content="${esc(story.title)}">

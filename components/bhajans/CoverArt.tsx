@@ -126,7 +126,7 @@ export default function CoverArt({
             letterSpacing="3"
             fill="#fff"
             fillOpacity=".85"
-            fontFamily="var(--font-playfair), Georgia, serif"
+            fontFamily="var(--font-poppins), Poppins, sans-serif"
           >
             {initialsOf(title)}
           </text>

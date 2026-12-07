@@ -76,7 +76,7 @@ export default function UnderstandGitaClient({ fontClass = "" }: { fontClass?: s
           <ul className="vk-container grid grid-cols-2 gap-y-6 py-9 md:grid-cols-4 md:divide-x md:divide-[#F6C752]/15">
             {STATS.map((s) => (
               <li key={s.label} className="text-center">
-                <p className="kk-gold-text font-[family-name:var(--font-cinzel),var(--font-telugu)] text-4xl font-bold md:text-5xl">
+                <p className="kk-gold-text font-sans text-4xl font-bold md:text-5xl">
                   {"free" in s && s.free ? t("Free") : <CountUp value={s.value} />}
                 </p>
                 <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">{t(s.label)}</p>
@@ -150,7 +150,7 @@ export default function UnderstandGitaClient({ fontClass = "" }: { fontClass?: s
                 {AUDIENCES.map((a) => (
                   <TabsContent key={a.key} value={a.key} className="mt-6">
                     <Panel className="p-6 md:p-9">
-                      <h3 className="font-[family-name:var(--font-cinzel),var(--font-telugu)] text-2xl font-bold uppercase tracking-[0.04em] text-[#F6C752]">{t("{title} batch", { title: t(a.title) })}</h3>
+                      <h3 className="font-sans text-2xl font-bold uppercase tracking-[0.04em] text-[#F6C752]">{t("{title} batch", { title: t(a.title) })}</h3>
                       <p className="mt-2 text-[15px] leading-relaxed text-white/70">{t(a.lead)}</p>
                       <ul className="mt-5 space-y-3">
                         {a.points.map((p) => (
@@ -201,7 +201,7 @@ export default function UnderstandGitaClient({ fontClass = "" }: { fontClass?: s
               {STEPS.map((s, i) => (
                 <FadeIn key={s.title} delay={i * 0.1}>
                   <Panel className="relative h-full p-6 text-center">
-                    <span className="relative mx-auto flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#F6C752] font-[family-name:var(--font-cinzel),var(--font-telugu)] text-xl font-bold text-[#0A1233] ring-4 ring-[#06080F]">{i + 1}</span>
+                    <span className="relative mx-auto flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#F6C752] font-sans text-xl font-bold text-[#0A1233] ring-4 ring-[#06080F]">{i + 1}</span>
                     <h3 className="mt-4 text-base font-bold text-white">{t(s.title)}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-white/65">{t(s.text)}</p>
                   </Panel>
@@ -220,7 +220,7 @@ export default function UnderstandGitaClient({ fontClass = "" }: { fontClass?: s
             <FadeIn className="mx-auto max-w-3xl">
               <Panel className="p-7 text-center md:p-10">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#F6C752]/40 text-[#F6C752]"><BookOpen className="h-5 w-5" /></span>
-                <h2 className="mt-4 font-[family-name:var(--font-cinzel),var(--font-telugu)] text-2xl font-bold uppercase tracking-[0.04em] text-white md:text-3xl">{t("Books are optional")}</h2>
+                <h2 className="mt-4 font-sans text-2xl font-bold uppercase tracking-[0.04em] text-white md:text-3xl">{t("Books are optional")}</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/70">
                   {t("You receive online study material in your batch group, so you do not need to buy anything.")}{" "}
                   {t("If you would like a hard copy of Bhagavad-gita As It Is, find it in our shop, or help others receive the Gita through Gita Daan Seva.")}

@@ -19,7 +19,7 @@ export function Eyebrow({ children, className = "" }: { children: ReactNode; cla
   );
 }
 
-/** Epic gold title in Cinzel; words rise in one after another (one scroll trigger for the whole title). */
+/** Epic gold title; words rise in one after another (one scroll trigger for the whole title). */
 export function EpicTitle({ text, as: Tag = "h2", className = "" }: { text: string; as?: "h1" | "h2" | "h3"; className?: string }) {
   const reduce = useReducedMotion();
   const t = useT();
@@ -27,7 +27,7 @@ export function EpicTitle({ text, as: Tag = "h2", className = "" }: { text: stri
   const MotionTag = motion[Tag];
   return (
     <MotionTag
-      className={`font-[family-name:var(--font-cinzel),var(--font-telugu)] font-bold uppercase leading-[1.08] tracking-[0.04em] ${className}`}
+      className={`font-sans font-bold uppercase leading-[1.08] tracking-[0.04em] ${className}`}
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}

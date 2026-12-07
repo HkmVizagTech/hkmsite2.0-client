@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
@@ -18,19 +18,15 @@ import { siteKeywords, ORG_ALT_NAMES, TITLE_TEMPLATE, DEFAULT_OG_IMAGE } from "@
 import { TEMPLE, DARSHAN_HOURS, MAPS_URL } from "@/lib/templeInfo";
 
 
+// The site's one typeface, for body text and headings alike. Italic is loaded
+// for quotes, and 800 for the extra-bold numbers and headings.
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
   variable: "--font-poppins",
 });
 
-// Display face for headings: the tight geometric sans the GVD-style layout
-// uses for section titles, paired with Poppins for body copy.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-jakarta",
-});
 
 // Indian scripts (the Latin fonts above have no glyphs for them). Stored in the project (app/fonts, the
 // Noto Sans variable fonts from Google Fonts, script subset only) so the build never depends on downloading them.
@@ -44,15 +40,6 @@ const malayalam = localFont({ src: "./fonts/noto-sans-malayalam.woff2", weight: 
 const oriya = localFont({ src: "./fonts/noto-sans-oriya.woff2", weight: "400 700", variable: "--font-oriya", preload: false, display: "swap", declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC" }] });
 const bengali = localFont({ src: "./fonts/noto-sans-bengali.woff2", weight: "400 700", variable: "--font-bengali", preload: false, display: "swap", declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1" }] });
 const gujarati = localFont({ src: "./fonts/noto-sans-gujarati.woff2", weight: "400 700", variable: "--font-gujarati", preload: false, display: "swap", declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839" }] });
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair",
-  // Used on a few display headings, not on the first screen, so it must not compete with the hero image.
-  preload: false,
-});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.harekrishnavizag.org";
 
@@ -206,7 +193,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-  <html lang="en" className={`h-full antialiased overflow-x-clip ${playfair.variable} ${poppins.variable} ${jakarta.variable} ${telugu.variable} ${devanagari.variable} ${tamil.variable} ${kannada.variable} ${malayalam.variable} ${oriya.variable} ${bengali.variable} ${gujarati.variable}`} suppressHydrationWarning>
+  <html lang="en" className={`h-full antialiased overflow-x-clip ${poppins.variable} ${telugu.variable} ${devanagari.variable} ${tamil.variable} ${kannada.variable} ${malayalam.variable} ${oriya.variable} ${bengali.variable} ${gujarati.variable}`} suppressHydrationWarning>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-XVDQNJK24G"

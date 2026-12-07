@@ -81,7 +81,7 @@
     --shadow-card: 0 10px 15px -3px rgba(29, 27, 32, 0.08), 0 4px 6px -4px rgba(29, 27, 32, 0.06);
 
     --font-body: var(--font-poppins), 'Poppins', var(--font-telugu), var(--font-deva), var(--font-tamil), var(--font-kannada), var(--font-malayalam), var(--font-oriya), var(--font-bengali), var(--font-gujarati), system-ui, sans-serif;
-    --font-heading: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-poppins), var(--font-telugu), var(--font-deva), var(--font-tamil), var(--font-kannada), var(--font-malayalam), var(--font-oriya), var(--font-bengali), var(--font-gujarati), system-ui, sans-serif;
+    --font-heading: var(--font-poppins), 'Poppins', var(--font-telugu), var(--font-deva), var(--font-tamil), var(--font-kannada), var(--font-malayalam), var(--font-oriya), var(--font-bengali), var(--font-gujarati), system-ui, sans-serif;
 
     /* Gold accent system — reserved for donation CTAs & ornaments */
     --gold: 43 89% 54%;
@@ -1060,7 +1060,7 @@
   .bg-gradient-gold { background: var(--gradient-gold); }
   .border-gold { border-color: hsl(var(--gold)); }
   .shadow-gold { box-shadow: var(--shadow-gold); }
-  .font-serif-display { font-family: var(--font-playfair), Georgia, serif; }
+  .font-serif-display { font-family: var(--font-body); } /* the site uses Poppins only */
   .ring-gold-dashed { border: 2px dashed hsl(42 92% 56% / 0.5); }
 }
 
@@ -1349,11 +1349,6 @@ html:not([lang="en"]) [class*="tracking-[-"], html:not([lang="en"]) .tracking-ti
 @media (prefers-reduced-motion: reduce) { .vkd-cloud { animation: none; } .vkd-card-3d:hover { transform: none; } }
 
 /* Home page: one soft sky-to-ivory wash behind all sections, so it feels like one page (blue and gold, light) */
-/* Home page: one typeface, Poppins, for headings, numbers and display text alike
-   (no Plus Jakarta Sans headings, no Playfair serif). */
-.home-theme { --font-heading: var(--font-body); }
-.home-theme .font-serif-display,
-.home-theme .font-heading { font-family: var(--font-body); }
 .home-theme { background-image: linear-gradient(180deg, #ffffff 0%, #F3F7FF 18%, #FFFBEF 42%, #F3F7FF 66%, #FFFBEF 88%, #ffffff 100%); }
 .home-theme .vk-band { background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(238,242,255,.5)); }
 
@@ -1506,12 +1501,12 @@ html:not([lang="en"]) .sp-page .bg-clip-text { line-height: 1.45; padding-bottom
   }
 }
 
-/* ── Home page, stronger look: serif headings in deep blue with a passing gold glint, gold badges, a midnight Seva
+/* ── Home page, stronger look: Poppins headings in deep blue with a passing gold glint, gold badges, a midnight Seva
    section and a gold light sweep over the banners. ── */
 @keyframes hm-glint { 0% { background-position: 160% 50%; } 55%, 100% { background-position: -60% 50%; } }
 
 
-.home-theme .vk-h1, .home-theme .vk-h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.18; padding-bottom: .08em; }
+.home-theme .vk-h1, .home-theme .vk-h2 { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.02em; line-height: 1.18; padding-bottom: .08em; }
 .home-theme .vk-h2 { font-size: 2rem; }
 @media (min-width: 768px) { .home-theme .vk-h2 { font-size: 3rem; } }
 .home-theme .vk-h2:not(.hm-gold):not(.\!text-white) {

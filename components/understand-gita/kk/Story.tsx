@@ -170,9 +170,9 @@ export function Journey() {
             <div className="vk-container text-center">
               <AnimatePresence mode="wait">
                 <motion.div key={day} initial={{ opacity: 0, y: 16, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -10, filter: "blur(4px)" }} transition={{ duration: 0.45 }}>
-                  <p className="kk-gold-text font-[family-name:var(--font-cinzel),var(--font-telugu)] text-5xl font-bold leading-none md:text-7xl [@media(max-height:560px)_and_(orientation:landscape)]:text-4xl">{t("Day {n}", { n: day + 1 })}</p>
+                  <p className="kk-gold-text font-sans text-5xl font-bold leading-none md:text-7xl [@media(max-height:560px)_and_(orientation:landscape)]:text-4xl">{t("Day {n}", { n: day + 1 })}</p>
                   <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#F6C752] md:text-[11px] [@media(max-height:560px)_and_(orientation:landscape)]:mt-1.5">{t("Chapter {n}", { n: day + 1 })} · {CHAPTERS[day].sa}</p>
-                  <h3 className="mx-auto mt-2 max-w-3xl font-[family-name:var(--font-cinzel),var(--font-telugu)] text-lg font-bold uppercase leading-tight tracking-[0.04em] [text-shadow:0_2px_20px_rgba(0,0,0,.7)] md:text-4xl [@media(max-height:560px)_and_(orientation:landscape)]:mt-1 [@media(max-height:560px)_and_(orientation:landscape)]:text-xl">{t(CHAPTERS[day].en)}</h3>
+                  <h3 className="mx-auto mt-2 max-w-3xl font-sans text-lg font-bold uppercase leading-tight tracking-[0.04em] [text-shadow:0_2px_20px_rgba(0,0,0,.7)] md:text-4xl [@media(max-height:560px)_and_(orientation:landscape)]:mt-1 [@media(max-height:560px)_and_(orientation:landscape)]:text-xl">{t(CHAPTERS[day].en)}</h3>
                   <p className="mx-auto mt-2 max-w-2xl px-2 font-serif-display text-[15px] italic leading-snug text-[#FFE6A3] [text-shadow:0_2px_14px_rgba(0,0,0,.8)] md:mt-3 md:text-xl [@media(max-height:560px)_and_(orientation:landscape)]:mt-1 [@media(max-height:560px)_and_(orientation:landscape)]:line-clamp-2 [@media(max-height:560px)_and_(orientation:landscape)]:text-sm">{t(CHAPTER_SUMMARIES[day])}</p>
                 </motion.div>
               </AnimatePresence>
@@ -198,7 +198,7 @@ export function ChapterGrid() {
       <ol className="mx-auto mt-8 grid max-w-6xl gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {CHAPTERS.map((c, i) => (
           <li key={c.en} className={`${!all && i >= 6 ? "hidden sm:flex" : "flex"} items-center gap-3 rounded-2xl border border-[#F6C752]/15 bg-white/[0.03] p-3.5`}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F6C752]/50 font-[family-name:var(--font-cinzel),var(--font-telugu)] text-sm font-bold text-[#F6C752]">{i + 1}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F6C752]/50 font-sans text-sm font-bold text-[#F6C752]">{i + 1}</span>
             <span className="min-w-0">
               <span className="block text-[14px] font-semibold leading-snug text-white">{t(c.en)}</span>
               <span className="block text-[12px] italic text-[#FFE6A3]/60">{c.sa}</span>
@@ -241,7 +241,7 @@ export function Benefits() {
             <motion.div key={b.title} className="w-[78%] shrink-0 snap-center sm:w-auto" initial={reduce ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay: i * 0.1, ease }}>
               <Panel className="group h-full p-7 transition-colors duration-300 hover:border-[#F6C752]/50 hover:bg-white/[0.06]">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#F6C752]/40 text-[#F6C752] transition-shadow duration-300 group-hover:shadow-[0_0_30px_rgba(246,199,82,.35)]"><b.icon className="h-6 w-6" /></span>
-                <h3 className="mt-5 font-[family-name:var(--font-cinzel),var(--font-telugu)] text-lg font-bold uppercase tracking-[0.04em] text-white">{t(b.title)}</h3>
+                <h3 className="mt-5 font-sans text-lg font-bold uppercase tracking-[0.04em] text-white">{t(b.title)}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/65">{t(b.text)}</p>
               </Panel>
             </motion.div>

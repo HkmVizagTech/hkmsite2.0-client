@@ -134,7 +134,7 @@ export default function KkHero() {
             </span>
           </div>
           <p className="mt-4 font-serif-display text-base italic text-[#FFE6A3] md:mt-5 md:text-2xl [@media(max-height:560px)_and_(orientation:landscape)]:hidden">{t("Every life has its Kurukshetra.")}</p>
-          <h1 className="mt-3 font-[family-name:var(--font-cinzel),var(--font-telugu)] text-[1.75rem] font-bold uppercase leading-[1.08] tracking-[0.03em] md:text-[3.4rem] [@media(max-height:560px)_and_(orientation:landscape)]:mt-1 [@media(max-height:560px)_and_(orientation:landscape)]:text-[2.1rem]">
+          <h1 className="mt-3 font-sans text-[1.75rem] font-bold uppercase leading-[1.08] tracking-[0.03em] md:text-[3.4rem] [@media(max-height:560px)_and_(orientation:landscape)]:mt-1 [@media(max-height:560px)_and_(orientation:landscape)]:text-[2.1rem]">
             <span className="block text-white [text-shadow:0_2px_28px_rgba(0,0,0,.6)]">{t("Understand the")}</span>
             <span className="kk-gold-text block">{t("Bhagavad-gita")}</span>
             <span className="block text-white [text-shadow:0_2px_28px_rgba(0,0,0,.6)]">{t("in 18 days")}</span>
