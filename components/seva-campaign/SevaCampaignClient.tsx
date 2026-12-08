@@ -845,7 +845,6 @@ export default function SevaCampaignClient({ slug }: { slug: string }) {
                               <input
                                 id="donor-pan"
                                 type="text"
-                                autoComplete="off"
                                 placeholder="ABCPE1234F"
                                 value={form.panNumber}
                                 {...PAN_INPUT_PROPS}
