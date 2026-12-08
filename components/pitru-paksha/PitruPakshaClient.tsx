@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { FormEvent, Fragment, useEffect, useState, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
@@ -458,7 +459,7 @@ export default function PitruPakshaClient() {
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.donorEmail.trim())
     )
       return "Please enter a valid email address, or leave it blank.";
-    if (form.want80G && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(form.panNumber))
+    if (form.want80G && !isValidPan(form.panNumber))
       return "Please enter a valid PAN number.";
     if (needsAddress) {
       if (!form.address.trim() || !form.city.trim() || !form.state.trim() || !/^\d{6}$/.test(form.pincode))
@@ -1208,15 +1209,13 @@ export default function PitruPakshaClient() {
                     <span className={labelCls}>{t("PAN Number *")}</span>
                     <Input
                       value={form.panNumber}
-                      maxLength={10}
+                      {...PAN_INPUT_PROPS}
                       onChange={(e) =>
                         updateForm({
-                          panNumber: e.target.value
-                            .toUpperCase()
-                            .replace(/[^A-Z0-9]/g, ""),
+                          panNumber: cleanPan(e.target.value),
                         })
                       }
-                      placeholder={t("Eg: ABCDE1234F")}
+                      placeholder={t("Eg: ABCPE1234F")}
                       className={fieldCls}
                     />
                   </label>

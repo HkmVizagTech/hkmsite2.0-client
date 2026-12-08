@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, PAN_INPUT_PROPS } from "@/lib/pan";
 import { useState } from "react";
 import { CheckCircle2, Loader2, Mail, User, CreditCard } from "lucide-react";
 import AddressForm, { PrasadamAddress } from "@/components/AddressForm";
@@ -108,8 +109,9 @@ export default function DonorProfileSection({ profile, donorFetch, apiUrl, onSav
               type="text"
               value={panNumber}
               id="dp-pan"
-              onChange={(e) => setPanNumber(e.target.value.toUpperCase().slice(0, 10))}
-              placeholder="ABCDE1234F"
+              {...PAN_INPUT_PROPS}
+              onChange={(e) => setPanNumber(cleanPan(e.target.value))}
+              placeholder="ABCPE1234F"
               className="vk-input pl-10 uppercase placeholder:normal-case"
             />
           </div>

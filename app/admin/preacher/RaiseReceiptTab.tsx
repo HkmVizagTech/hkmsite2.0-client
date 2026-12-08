@@ -11,6 +11,7 @@
 // pending donation" mode, since that reconciliation tool needs broader
 // donation-list access a preacher isn't granted.
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS, PAN_MESSAGE } from "@/lib/pan";
 import { useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -122,6 +123,7 @@ export default function RaiseReceiptTab() {
     if (sevaName === "Other" && !otherSevaName.trim()) return setError("Please specify the seva/purpose.");
     if (!amount || Number(amount) <= 0) return setError("Please enter a valid amount.");
     if (!utrNumber.trim()) return setError("Please enter the UTR / reference number.");
+    if (want80G && !isValidPan(panNumber)) return setError(panNumber.trim() ? PAN_MESSAGE : "PAN number is required for an 80G receipt.");
     if (!donorMobile.trim()) return setError("Please provide the donor's mobile number.");
 
     setSubmitting(true);
@@ -142,7 +144,7 @@ export default function RaiseReceiptTab() {
           manualPaymentMode: paymentMode,
           paymentDate,
           manualEntryNote: note.trim() || undefined,
-          panNumber: want80G ? panNumber.trim() : undefined,
+          panNumber: want80G ? cleanPan(panNumber) : undefined,
           certificate: want80G,
           wantPrasadam,
           prasadamAddress: wantPrasadam ? address : undefined,
@@ -306,7 +308,7 @@ export default function RaiseReceiptTab() {
                 <FileText className="h-4 w-4" /> Wants 80G receipt
               </label>
               {want80G && (
-                <Input value={panNumber} onChange={(e) => setPanNumber(e.target.value.toUpperCase())} placeholder="PAN Number" maxLength={10} />
+                <Input value={panNumber} {...PAN_INPUT_PROPS} onChange={(e) => setPanNumber(cleanPan(e.target.value))} placeholder="PAN Number" />
               )}
               <label className="flex items-center gap-2 text-sm font-medium">
                 <input type="checkbox" checked={wantPrasadam} onChange={(e) => setWantPrasadam(e.target.checked)} className="h-4 w-4" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS, PAN_MESSAGE } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useAttribution } from "@/lib/useAttribution";
@@ -305,8 +306,8 @@ export default function SevaCampaignClient({ slug }: { slug: string }) {
       setStatus({ type: "error", message: "Please enter a valid 10-digit mobile number." });
       return;
     }
-    if (want80G && !form.panNumber.trim()) {
-      setStatus({ type: "error", message: "PAN number is required for an 80G receipt." });
+    if (want80G && !isValidPan(form.panNumber)) {
+      setStatus({ type: "error", message: form.panNumber.trim() ? PAN_MESSAGE : "PAN number is required for an 80G receipt." });
       return;
     }
     if (wantsMahaPrasadam && (!address.street.trim() || !address.city.trim() || !address.state.trim() || !/^\d{6}$/.test(address.pincode.trim()))) {
@@ -338,7 +339,7 @@ export default function SevaCampaignClient({ slug }: { slug: string }) {
         dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
         dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
         certificate: want80G,
-        panNumber: want80G ? form.panNumber.trim() : undefined,
+        panNumber: want80G ? cleanPan(form.panNumber) : undefined,
         metaEventId,
         metaFbp: metaBrowser.fbp,
         metaFbc: metaBrowser.fbc,
@@ -845,9 +846,10 @@ export default function SevaCampaignClient({ slug }: { slug: string }) {
                                 id="donor-pan"
                                 type="text"
                                 autoComplete="off"
-                                placeholder="ABCDE1234F"
+                                placeholder="ABCPE1234F"
                                 value={form.panNumber}
-                                onChange={(e) => setForm({ ...form, panNumber: e.target.value.toUpperCase() })}
+                                {...PAN_INPUT_PROPS}
+                                onChange={(e) => setForm({ ...form, panNumber: cleanPan(e.target.value) })}
                                 className="vk-input !h-12 !rounded-2xl uppercase tracking-wider"
                               />
                             </div>

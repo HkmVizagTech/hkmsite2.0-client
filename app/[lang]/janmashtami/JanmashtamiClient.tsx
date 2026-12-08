@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -428,7 +429,7 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
     if (!form.donorName.trim()) return "Donor name is required.";
     if (!/^[6-9]\d{9}$/.test(form.donorMobile)) return "Please enter a valid 10 digit mobile number.";
     if (form.donorEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.donorEmail.trim())) return "Please enter a valid email address, or leave it blank.";
-    if (form.want80G && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(form.panNumber)) return "Please enter a valid PAN number.";
+    if (form.want80G && !isValidPan(form.panNumber)) return "Please enter a valid PAN number.";
     if (needsAddress) {
       if (!form.area.trim() || !form.pincode.trim() || !form.city.trim() || !form.state.trim()) {
         return "Please fill address, pincode, city and state.";
@@ -1072,7 +1073,7 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
               {form.want80G && (
                 <label className="block">
                   <span className={labelCls}>PAN Number *</span>
-                  <Input value={form.panNumber} maxLength={10} onChange={(event) => updateForm({ panNumber: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} placeholder="Eg: ABCDE1234F" className={fieldCls} />
+                  <Input value={form.panNumber} {...PAN_INPUT_PROPS} onChange={(event) => updateForm({ panNumber: cleanPan(event.target.value) })} placeholder="Eg: ABCPE1234F" className={fieldCls} />
                 </label>
               )}
 

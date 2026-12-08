@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS, PAN_MESSAGE } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -192,8 +193,8 @@ export default function DonationForm({
       setStatus({ type: "error", message: "Please enter a valid email address, or leave it blank." });
       return;
     }
-    if (want80G && !form.panNumber.trim()) {
-      setStatus({ type: "error", message: "PAN number is required for an 80G receipt." });
+    if (want80G && !isValidPan(form.panNumber)) {
+      setStatus({ type: "error", message: form.panNumber.trim() ? PAN_MESSAGE : "PAN number is required for an 80G receipt." });
       return;
     }
     if (wantsMahaPrasadam && (!address.street.trim() || !address.city.trim() || !address.state.trim() || !/^\d{6}$/.test(address.pincode.trim()))) {
@@ -226,7 +227,7 @@ export default function DonationForm({
         dedicationNote: form.dedicationOccasion === "other" ? form.dedicationNote.trim() || undefined : undefined,
         dedicationDate: form.dedicationOccasion ? form.dob || undefined : undefined,
         certificate: want80G,
-        panNumber: want80G ? form.panNumber.trim() : undefined,
+        panNumber: want80G ? cleanPan(form.panNumber) : undefined,
       };
 
       // Monthly autopay → Razorpay Subscription; one-time → Razorpay Order.
@@ -512,7 +513,8 @@ export default function DonationForm({
                     placeholder="PAN number *"
                     aria-label="PAN number"
                     value={form.panNumber}
-                    onChange={(e) => setForm({ ...form, panNumber: e.target.value.toUpperCase() })}
+                    {...PAN_INPUT_PROPS}
+                    onChange={(e) => setForm({ ...form, panNumber: cleanPan(e.target.value) })}
                     className="vk-input mt-2.5 uppercase"
                   />
                 )}
@@ -803,10 +805,10 @@ export default function DonationForm({
                     id="df-pan"
                     required
                     value={form.panNumber}
-                    onChange={(e) => setForm({ ...form, panNumber: e.target.value.toUpperCase() })}
+                    {...PAN_INPUT_PROPS}
+                    onChange={(e) => setForm({ ...form, panNumber: cleanPan(e.target.value) })}
                     className="vk-input uppercase"
-                    placeholder="ABCDE1234F"
-                    maxLength={10}
+                    placeholder="ABCPE1234F"
                   />
                 </div>
               )}

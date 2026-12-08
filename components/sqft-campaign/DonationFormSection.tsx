@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanPan, PAN_INPUT_PROPS } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -636,7 +637,8 @@ export default function DonationFormSection({
                     type="text"
                     placeholder="PAN number *"
                     value={form.panNumber}
-                    onChange={(e) => setForm({ ...form, panNumber: e.target.value.toUpperCase() })}
+                    {...PAN_INPUT_PROPS}
+                    onChange={(e) => setForm({ ...form, panNumber: cleanPan(e.target.value) })}
                     className="vk-input mt-2.5 uppercase"
                   />
                 )}

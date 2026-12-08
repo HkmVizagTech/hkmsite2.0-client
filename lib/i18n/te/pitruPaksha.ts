@@ -128,7 +128,7 @@ export const pitruPaksha: Record<string, string> = {
   "I wish to receive 80G Tax Exemption": "నేను 80G పన్ను మినహాయింపు పొందాలనుకుంటున్నాను",
   "PAN and address are mandatory when 80G is selected.": "80G ఎంచుకుంటే PAN, చిరునామా తప్పనిసరి.",
   "PAN Number *": "PAN నంబర్ *",
-  "Eg: ABCDE1234F": "ఉదా: ABCDE1234F",
+  "Eg: ABCPE1234F": "ఉదా: ABCPE1234F",
   "Full Address *": "పూర్తి చిరునామా *",
   "Door No, Street, Area": "ఇంటి నం., వీధి, ప్రాంతం",
   "City *": "నగరం *",

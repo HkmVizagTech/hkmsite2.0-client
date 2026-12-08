@@ -10,6 +10,7 @@
  * WhatsApp receipt pipeline as the rest of the site.
  */
 
+import { cleanPan, isValidPan, PAN_INPUT_PROPS, PAN_MESSAGE } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { useState } from "react";
 import Image from "next/image";
@@ -197,8 +198,8 @@ export default function SpecialOccasionClient() {
       setStatus({ type: "error", message: "Please enter a valid email address, or leave it blank." });
       return;
     }
-    if (want80G && !panNumber.trim()) {
-      setStatus({ type: "error", message: "PAN number is required for an 80G receipt." });
+    if (want80G && !isValidPan(panNumber)) {
+      setStatus({ type: "error", message: panNumber.trim() ? PAN_MESSAGE : "PAN number is required for an 80G receipt." });
       return;
     }
 
@@ -221,7 +222,7 @@ export default function SpecialOccasionClient() {
           mobile: form.mobile.trim(),
           amount: finalAmount,
           certificate: want80G,
-          panNumber: want80G ? panNumber.trim() : undefined,
+          panNumber: want80G ? cleanPan(panNumber) : undefined,
           sevakName: sevakName.trim() || undefined,
           dob: dob || undefined,
           utm: attribution.payload().utm,
@@ -594,7 +595,7 @@ export default function SpecialOccasionClient() {
                     {want80G && (
                       <div>
                         <label htmlFor="so-pan" className="mb-1.5 block text-[13px] font-semibold text-ink/80">PAN number <span className="text-red-600">*</span></label>
-                        <input id="so-pan" type="text" placeholder="PAN number *" value={panNumber} onChange={(e) => setPanNumber(e.target.value.toUpperCase())} className="vk-input uppercase" />
+                        <input id="so-pan" type="text" placeholder="PAN number *" value={panNumber} {...PAN_INPUT_PROPS} onChange={(e) => setPanNumber(cleanPan(e.target.value))} className="vk-input uppercase" />
                       </div>
                     )}
                   </div>

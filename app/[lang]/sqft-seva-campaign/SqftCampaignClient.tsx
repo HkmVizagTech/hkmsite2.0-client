@@ -1,5 +1,6 @@
 "use client";
 
+import { isValidPan, PAN_MESSAGE } from "@/lib/pan";
 import { useState, useEffect } from "react";
 import { useAttribution } from "@/lib/useAttribution";
 import { useRouter } from "next/navigation";
@@ -282,8 +283,8 @@ export default function SqftCampaignClient({
       setStatus({ type: "error", message: "Please enter a valid email address, or leave it blank." });
       return;
     }
-    if (want80G && !form.panNumber.trim()) {
-      setStatus({ type: "error", message: "PAN number is required for an 80G receipt." });
+    if (want80G && !isValidPan(form.panNumber)) {
+      setStatus({ type: "error", message: form.panNumber.trim() ? PAN_MESSAGE : "PAN number is required for an 80G receipt." });
       return;
     }
     if (
