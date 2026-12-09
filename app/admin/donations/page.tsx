@@ -17,7 +17,7 @@ import {
   IndianRupee, Search, Download, Eye, TrendingUp, Users, Calendar, CreditCard, Smartphone, Banknote, X, Loader2, AlertTriangle, CalendarRange,
 } from "lucide-react";
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UtmBuilderTab from "@/app/donations/admin/UtmBuilderTab";
@@ -33,7 +33,6 @@ import MonthlySevaTab from "./MonthlySevaTab";
 
 const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:3003";
 
-const COLORS = ["hsl(30,85%,50%)", "hsl(350,45%,35%)", "hsl(42,90%,55%)", "hsl(200,70%,50%)", "hsl(150,60%,40%)", "hsl(280,50%,50%)", "hsl(10,70%,45%)", "hsl(170,55%,40%)"];
 
 // How a hand-entered donation (on this admin, or raised from DRM) was paid.
 // These have no Razorpay payment, so "method" is empty and the table said N/A.
@@ -63,6 +62,89 @@ interface Stats {
   today?: { value: number; count: number };
   monthly: { month: string; amount: number; count: number }[];
   sevaWise: { name: string; value: number; count: number }[];
+  sevaGroups?: { all: SevaGroup[]; month: SevaGroup[] };
+}
+
+type SevaGroup = { name: string; value: number; count: number; includes: string[] };
+
+/**
+ * Seva-wise split: one row per seva (spellings of the same seva merged on the server), largest first, as bars
+ * with amount, share and count. The top 8 are shown; the rest sit under "Other sevas", opened on demand.
+ */
+function SevaSplit({ groups }: { groups?: { all: SevaGroup[]; month: SevaGroup[] } }) {
+  const [period, setPeriod] = useState<"month" | "all">("month");
+  const [showAll, setShowAll] = useState(false);
+  const rows = (period === "month" ? groups?.month : groups?.all) || [];
+  const total = rows.reduce((t, r) => t + r.value, 0);
+  const TOP = 8;
+  const top = rows.slice(0, TOP);
+  const rest = rows.slice(TOP);
+  const restTotal = rest.reduce((t, r) => t + r.value, 0);
+  const restCount = rest.reduce((t, r) => t + r.count, 0);
+  const max = Math.max(1, ...top.map((r) => r.value), restTotal);
+  const pct = (v: number) => (total ? Math.round((v / total) * 1000) / 10 : 0);
+
+  const Row = ({ name, value, count, title, muted }: { name: string; value: number; count: number; title?: string; muted?: boolean }) => (
+    <div className="space-y-1" title={title}>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className={`truncate ${muted ? "text-muted-foreground" : "font-medium"}`}>{name}</span>
+        <span className="whitespace-nowrap tabular-nums">
+          <span className="font-semibold">₹{Math.round(value).toLocaleString("en-IN")}</span>
+          <span className="ml-1.5 text-xs text-muted-foreground">{pct(value)}% · {count}</span>
+        </span>
+      </div>
+      <div className="h-2 rounded-full bg-muted">
+        <div className={`h-2 rounded-full ${muted ? "bg-muted-foreground/40" : "bg-[hsl(30,85%,50%)]"}`} style={{ width: `${Math.max(1.5, (value / max) * 100)}%` }} />
+      </div>
+    </div>
+  );
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-2">
+        <CardTitle className="text-lg">Seva-wise Split</CardTitle>
+        <div className="flex rounded-lg border p-0.5 text-xs">
+          {(["month", "all"] as const).map((p) => (
+            <button
+              key={p}
+              onClick={() => { setPeriod(p); setShowAll(false); }}
+              className={`rounded-md px-2.5 py-1 font-medium transition-colors ${period === p ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {p === "month" ? "This month" : "All time"}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {rows.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">{period === "month" ? "No donations yet this month" : "No seva data yet"}</p>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground">
+              ₹{Math.round(total).toLocaleString("en-IN")} across {rows.length} seva{rows.length === 1 ? "" : "s"} · amount, share, donations
+            </p>
+            {top.map((r) => (
+              <Row key={r.name} {...r} title={r.includes.length ? `Includes: ${r.includes.join(", ")}` : undefined} />
+            ))}
+            {rest.length > 0 && (
+              <>
+                <button onClick={() => setShowAll((v) => !v)} className="block w-full text-left">
+                  <Row name={`Other sevas (${rest.length}) ${showAll ? "▲" : "▼"}`} value={restTotal} count={restCount} muted />
+                </button>
+                {showAll && (
+                  <div className="space-y-2 border-l-2 pl-3">
+                    {rest.map((r) => (
+                      <Row key={r.name} {...r} title={r.includes.length ? `Includes: ${r.includes.join(", ")}` : undefined} />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 /** Pill switcher for the screens grouped under one top-level tab. */
@@ -295,33 +377,7 @@ export default function AdminDonations() {
                 )}
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-lg">Seva-wise Split</CardTitle></CardHeader>
-              <CardContent className="flex items-center justify-center">
-                {stats.sevaWise.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={200}>
-                    <PieChart>
-                      <Pie data={stats.sevaWise} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="value">
-                        {stats.sevaWise.map((_, i) => (
-                          <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(v: number) => `₹${v.toLocaleString("en-IN")}`} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <p className="text-center text-muted-foreground py-8">No seva data yet</p>
-                )}
-              </CardContent>
-              <div className="px-6 pb-4 flex flex-wrap gap-3">
-                {stats.sevaWise.map((item, i) => (
-                  <div key={item.name} className="flex items-center gap-1.5 text-xs">
-                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                    <span className="text-muted-foreground">{item.name} (₹{item.value.toLocaleString("en-IN")})</span>
-                  </div>
-                ))}
-              </div>
-            </Card>
+            <SevaSplit groups={stats.sevaGroups} />
           </div>
         </>
       ) : (

@@ -19,6 +19,22 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.harekrishnavizag.
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
 
 interface ShortLink { _id: string; code: string; path: string; label?: string; clicks: number; createdAt: string }
+// A saved UTM link (GET /utm-links): every link made here, with its short link, clicks and the donations it brought.
+interface UtmLink {
+  _id: string;
+  origin: "saved" | "short-link";
+  path: string;
+  page: string;
+  source: string; medium: string; campaign: string; content: string; term: string;
+  shortCode: string;
+  clicks: number | null;
+  createdAt: string;
+  createdByName: string;
+  donations: number;
+  amount: number;
+}
+const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const shortUrl = (code: string) => `${SITE}/go/${code}`;
 // "/kartik-purnima?utm_campaign=x" -> "/kartik-purnima · x"
 const describe = (path: string) => {
@@ -61,18 +77,39 @@ export default function UtmBuilderTab() {
   const [shortBusy, setShortBusy] = useState(false);
   const [shortMade, setShortMade] = useState<ShortLink | null>(null);
   const [shortCopied, setShortCopied] = useState<string | null>(null);
-  const [links, setLinks] = useState<ShortLink[]>([]);
+  const [links, setLinks] = useState<UtmLink[]>([]);
   const [linksLoading, setLinksLoading] = useState(true);
+  const [linkSearch, setLinkSearch] = useState("");
 
   const loadLinks = useCallback(async () => {
     try {
-      const res = await authFetch(`${API_URL}/short-links`);
+      const res = await authFetch(`${API_URL}/utm-links`);
       const data = await res.json();
       if (res.ok) setLinks(data.items || []);
     } catch {}
     setLinksLoading(false);
   }, []);
   useEffect(() => { loadLinks(); }, [loadLinks]);
+
+  // Every link made here is saved (once; making it again only refreshes it), so it shows in the list below.
+  const saveLink = useCallback(async (url: string, shortCode?: string) => {
+    try {
+      await authFetch(`${API_URL}/utm-links`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, shortCode }),
+      });
+      loadLinks();
+    } catch {}
+  }, [loadLinks]);
+
+  const shownLinks = useMemo(() => {
+    const q = linkSearch.trim().toLowerCase();
+    if (!q) return links;
+    return links.filter((l) =>
+      [l.page, l.source, l.medium, l.campaign, l.content, l.term, l.shortCode, l.createdByName].some((v) => (v || "").toLowerCase().includes(q))
+    );
+  }, [links, linkSearch]);
 
   const baseUrl = useMemo(() => {
     if (useCustom) return customUrl.trim();
@@ -112,6 +149,7 @@ export default function UtmBuilderTab() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {}
+    if (canGenerate) saveLink(generatedUrl);
   };
 
   const reset = () => {
@@ -140,7 +178,7 @@ export default function UtmBuilderTab() {
       if (res.ok) {
         setShortMade(data.link);
         setShortCode("");
-        loadLinks();
+        saveLink(generatedUrl, data.link.code);
         copyText(shortUrl(data.link.code), "made");
       } else toast({ title: "Couldn't make the short link", description: data.message, variant: "destructive" });
     } catch (e: any) {
@@ -149,10 +187,16 @@ export default function UtmBuilderTab() {
     setShortBusy(false);
   };
 
-  const removeShort = async (l: ShortLink) => {
-    if (!confirm(`Delete the short link /go/${l.code}? Anyone who already has it will land on the home page.`)) return;
-    const res = await authFetch(`${API_URL}/short-links/${l._id}`, { method: "DELETE" });
-    if (res.ok) { toast({ title: "Short link deleted" }); if (shortMade?._id === l._id) setShortMade(null); loadLinks(); }
+  // Removes the link from the list. A short link made before links were saved here is the list entry itself,
+  // so removing it deletes the short link (anyone who has it then lands on the home page).
+  const removeLink = async (l: UtmLink) => {
+    const isShortOnly = l.origin === "short-link";
+    const msg = isShortOnly
+      ? `Delete the short link /go/${l.shortCode}? Anyone who already has it will land on the home page.`
+      : `Remove this link from the list?${l.shortCode ? ` Its short link /go/${l.shortCode} keeps working.` : ""}`;
+    if (!confirm(msg)) return;
+    const res = await authFetch(`${API_URL}/${isShortOnly ? "short-links" : "utm-links"}/${l._id}`, { method: "DELETE" });
+    if (res.ok) { toast({ title: isShortOnly ? "Short link deleted" : "Removed from the list" }); loadLinks(); }
     else toast({ title: "Couldn't delete", variant: "destructive" });
   };
 
@@ -308,28 +352,82 @@ export default function UtmBuilderTab() {
 
       <Card>
         <CardContent className="p-5 space-y-3">
-          <p className="font-medium">Short links</p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-medium">All UTM links</p>
+              <p className="text-xs text-muted-foreground">
+                Every link made here (copied or shortened), newest first, with the donations that came through it.
+              </p>
+            </div>
+            <Input
+              className="h-9 w-full sm:w-64"
+              placeholder="Search page, source, campaign…"
+              value={linkSearch}
+              onChange={(e) => setLinkSearch(e.target.value)}
+            />
+          </div>
           {linksLoading ? (
             <p className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</p>
           ) : links.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No short links yet. Build a UTM link above and press “Make short link”.</p>
+            <p className="text-sm text-muted-foreground">No UTM links yet. Build one above and press “Copy link” or “Make short link”.</p>
+          ) : shownLinks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No link matches “{linkSearch}”.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase text-muted-foreground border-b">
-                  <tr><th className="py-2 pr-3">Short link</th><th className="py-2 pr-3">Goes to</th><th className="py-2 pr-3">Opened</th><th className="py-2" /></tr>
+                  <tr>
+                    <th className="py-2 pr-3">Created</th>
+                    <th className="py-2 pr-3">Page</th>
+                    <th className="py-2 pr-3">Source / Medium</th>
+                    <th className="py-2 pr-3">Campaign</th>
+                    <th className="py-2 pr-3">Short link</th>
+                    <th className="py-2 pr-3 text-right">Opened</th>
+                    <th className="py-2 pr-3 text-right">Donations</th>
+                    <th className="py-2" />
+                  </tr>
                 </thead>
                 <tbody>
-                  {links.map((l) => (
+                  {shownLinks.map((l) => (
                     <tr key={l._id} className="border-b last:border-0 align-top">
-                      <td className="py-2 pr-3 font-mono whitespace-nowrap">/go/{l.code}</td>
-                      <td className="py-2 pr-3 break-all" title={`${SITE}${l.path}`}>{describe(l.path)}</td>
-                      <td className="py-2 pr-3">{l.clicks}</td>
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {day(l.createdAt)}
+                        {l.createdByName && <div className="text-xs text-muted-foreground">{l.createdByName}</div>}
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-xs break-all" title={`${SITE}${l.path}`}>{l.page}</td>
+                      <td className="py-2 pr-3">
+                        {l.source}
+                        {l.medium && <span className="text-muted-foreground"> / {l.medium}</span>}
+                      </td>
+                      <td className="py-2 pr-3 break-all">
+                        {l.campaign}
+                        {(l.content || l.term) && (
+                          <div className="text-xs text-muted-foreground">{[l.content, l.term].filter(Boolean).join(" · ")}</div>
+                        )}
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{l.shortCode ? `/go/${l.shortCode}` : "—"}</td>
+                      <td className="py-2 pr-3 text-right">{l.clicks == null ? "—" : l.clicks}</td>
+                      <td className="py-2 pr-3 text-right whitespace-nowrap">
+                        {l.donations > 0 ? (
+                          <>
+                            <div className="font-semibold">{inr(l.amount)}</div>
+                            <div className="text-xs text-muted-foreground">{l.donations} donation{l.donations === 1 ? "" : "s"}</div>
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground">0</span>
+                        )}
+                      </td>
                       <td className="py-2 text-right whitespace-nowrap">
-                        <Button size="sm" variant="ghost" onClick={() => copyText(shortUrl(l.code), l._id)} className="gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyText(l.shortCode ? shortUrl(l.shortCode) : `${SITE}${l.path}`, l._id)}
+                          className="gap-1.5"
+                          title={l.shortCode ? "Copy the short link" : "Copy the full link"}
+                        >
                           {shortCopied === l._id ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy</>}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => removeShort(l)} aria-label="Delete short link"><Trash2 className="w-4 h-4" /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => removeLink(l)} aria-label="Delete link"><Trash2 className="w-4 h-4" /></Button>
                       </td>
                     </tr>
                   ))}
