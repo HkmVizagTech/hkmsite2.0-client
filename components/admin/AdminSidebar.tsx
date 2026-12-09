@@ -26,6 +26,7 @@ import {
   ShoppingBag,
   Package,
   Settings2,
+  Link2,
   type LucideIcon, GraduationCap
 } from "lucide-react";
 import NextImage from "next/image";
@@ -67,6 +68,17 @@ const contentItems: NavItem[] = [
   { title: "Pending Deletions", url: "/admin/blogs/deletion-requests", icon: Trash2 },
   { title: "Bhajans", url: "/admin/bhajans", icon: Music2 },
   { title: "Content", url: "/admin/content", icon: FileText },
+];
+
+// The marketing role's menu: the UTM Builder and the website-content pages it may edit.
+const marketingItems: NavItem[] = [
+  { title: "UTM Links", url: "/admin/marketing", icon: Link2 },
+  { title: "Hero Banners", url: "/admin/banners", icon: GalleryHorizontal },
+  { title: "Events", url: "/admin/events", icon: CalendarDays },
+  { title: "Important Dates", url: "/admin/important-dates", icon: CalendarDays },
+  { title: "Gallery", url: "/admin/gallery", icon: Image },
+  { title: "Media Library", url: "/admin/media", icon: FolderOpen },
+  { title: "Blogs", url: "/admin/blogs", icon: PenSquare },
 ];
 
 // Products is `exact` because /admin/shop is also the prefix of the Orders and
@@ -159,6 +171,8 @@ const AdminSidebar = () => {
           renderGroup("Blogs", [{ title: "Blogs", url: "/admin/blogs", icon: PenSquare }])
         ) : user?.role === "devotee" ? (
           renderGroup("Programs", [{ title: "Programs", url: "/admin/programs", icon: GraduationCap }])
+        ) : user?.role === "marketing" ? (
+          renderGroup("Marketing", marketingItems)
         ) : user?.role === "shop_admin" ? (
           // Same reasoning as blogs_admin above: the layout bounces this role
           // out of every other /admin route, so showing the full menu would be

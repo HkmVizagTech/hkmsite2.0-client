@@ -32,6 +32,7 @@ interface UtmLink {
   clicks: number | null;
   createdAt: string;
   createdByName: string;
+  canDelete?: boolean;
   started: number;
   donations: number;
   amount: number;
@@ -102,6 +103,8 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
   const [shortCopied, setShortCopied] = useState<string | null>(null);
   const [links, setLinks] = useState<UtmLink[]>([]);
   const [linksLoading, setLinksLoading] = useState(true);
+  // true for the marketing role: the server sends only social / Meta links and the links this person made
+  const [limited, setLimited] = useState(false);
   const [linkSearch, setLinkSearch] = useState("");
   const [originFilter, setOriginFilter] = useState<OriginFilter>("all");
 
@@ -109,7 +112,7 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
     try {
       const res = await authFetch(`${API_URL}/utm-links?scope=${scope}`);
       const data = await res.json();
-      if (res.ok) setLinks(data.items || []);
+      if (res.ok) { setLinks(data.items || []); setLimited(!!data.limited); }
     } catch {}
     setLinksLoading(false);
   }, [scope]);
@@ -386,7 +389,9 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
               <p className="font-medium">All UTM links</p>
               <p className="text-xs text-muted-foreground">
                 {scope === "donations-page" ? "For the /donations page only. " : "For every page except the /donations page. "}
-                Links made here, plus every UTM that came in from elsewhere (Meta Ads, WhatsApp tools…), newest first.
+                {limited
+                  ? "Social media links (Meta / Facebook / Instagram…) and the links you made, newest first."
+                  : "Links made here, plus every UTM that came in from elsewhere (Meta Ads, WhatsApp tools…), newest first."}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
                 {([["all", "All"], ["builder", "Made here"], ["seen", "Ads / other"]] as [OriginFilter, string][]).map(([f, label]) => (
@@ -472,7 +477,7 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
                         >
                           {shortCopied === l._id ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy</>}
                         </Button>
-                        {l.origin !== "seen" && (
+                        {l.origin !== "seen" && l.canDelete !== false && (
                           <Button size="sm" variant="ghost" onClick={() => removeLink(l)} aria-label="Delete link"><Trash2 className="w-4 h-4" /></Button>
                         )}
                       </td>

@@ -77,7 +77,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "
 
 export default function AdminBlogs() {
   const { user } = useAuth();
-  const isBlogsAdmin = user?.role === "blogs_admin";
+  const isBlogsAdmin = user?.role === "blogs_admin" || user?.role === "marketing";
   const [showImport, setShowImport] = useState(false);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);

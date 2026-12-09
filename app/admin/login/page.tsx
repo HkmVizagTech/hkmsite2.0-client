@@ -21,6 +21,7 @@ export default function AdminLogin() {
         user?.role === "donations_admin" ? "/donations/admin" :
         user?.role === "blogs_admin" ? "/admin/blogs" :
         user?.role === "devotee" ? "/admin/programs" :
+        user?.role === "marketing" ? "/admin/marketing" :
         "/admin";
       router.push(dest);
     }

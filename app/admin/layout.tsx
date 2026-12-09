@@ -156,6 +156,32 @@ export default function AdminRootLayout({
     );
   }
 
+  // A marketing account reaches only the website-content areas and its own
+  // UTM Builder (/admin/marketing). Donations, dashboard, analytics, devotees,
+  // staff and settings are off-limits, as are event registrations (personal
+  // details) and blog deletion approvals.
+  const MARKETING_AREAS = ["/admin/marketing", "/admin/banners", "/admin/events", "/admin/important-dates", "/admin/gallery", "/admin/media", "/admin/blogs"];
+  if (
+    user?.role === "marketing" &&
+    (!MARKETING_AREAS.some((a) => pathname === a || pathname.startsWith(`${a}/`)) ||
+      pathname.startsWith("/admin/events/registrations") ||
+      pathname.startsWith("/admin/blogs/deletion-requests"))
+  ) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted px-4 text-center">
+        <p className="text-lg font-semibold text-foreground">This account only has access to the Marketing areas.</p>
+        <div className="flex gap-3">
+          <a href="/admin/marketing" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+            Go to UTM Links
+          </a>
+          <button onClick={() => { logout(); router.push("/admin/login"); }} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-muted-foreground">
+            Log Out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // A devotee account is scoped to /admin/programs only (read-only: dashboard,
   // filters and CSV export). Every other admin area is off-limits.
   if (user?.role === "devotee" && !pathname.startsWith("/admin/programs")) {
@@ -174,7 +200,7 @@ export default function AdminRootLayout({
     );
   }
 
-  if (user?.role !== "admin" && user?.role !== "blogs_admin" && user?.role !== "shop_admin" && user?.role !== "devotee") {
+  if (user?.role !== "admin" && user?.role !== "blogs_admin" && user?.role !== "shop_admin" && user?.role !== "devotee" && user?.role !== "marketing") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted px-4 text-center">
         <p className="text-lg font-semibold text-foreground">This account doesn't have admin access.</p>
