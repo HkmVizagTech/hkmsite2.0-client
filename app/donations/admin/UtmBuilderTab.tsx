@@ -22,7 +22,9 @@ interface ShortLink { _id: string; code: string; path: string; label?: string; c
 // A saved UTM link (GET /utm-links): every link made here, with its short link, clicks and the donations it brought.
 interface UtmLink {
   _id: string;
-  origin: "saved" | "short-link";
+  // saved: made in this builder · short-link: a short link made before links were saved · seen: found on donations,
+  // made outside the builder (Meta Ads, WhatsApp tools...)
+  origin: "saved" | "short-link" | "seen";
   path: string;
   page: string;
   source: string; medium: string; campaign: string; content: string; term: string;
@@ -30,9 +32,19 @@ interface UtmLink {
   clicks: number | null;
   createdAt: string;
   createdByName: string;
+  started: number;
   donations: number;
   amount: number;
 }
+
+const ORIGIN_LABEL: Record<UtmLink["origin"], string> = { saved: "Builder", "short-link": "Short link", seen: "Ads / other" };
+type OriginFilter = "all" | "builder" | "seen";
+// The link for a UTM found on donations: its page with the same UTM values.
+const rebuild = (l: { page: string; source: string; medium: string; campaign: string; content: string; term: string }) => {
+  const q = new URLSearchParams();
+  for (const k of ["source", "medium", "campaign", "content", "term"] as const) if (l[k]) q.set(`utm_${k}`, l[k]);
+  return `${SITE}${l.page || "/"}?${q.toString()}`;
+};
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const shortUrl = (code: string) => `${SITE}/go/${code}`;
@@ -61,9 +73,20 @@ const KNOWN_PAGES: { label: string; path: string }[] = [
 const SOURCE_PRESETS = ["facebook", "instagram", "whatsapp", "google", "youtube", "email", "sms", "telegram"];
 const MEDIUM_PRESETS = ["social", "cpc", "organic", "broadcast", "banner", "bio", "referral"];
 
-export default function UtmBuilderTab() {
+const isDonationsPage = (path: string) => /^\/donations(\/|\?|$)/.test(path);
+
+/**
+ * scope "site" (/admin/donations): every page except the standalone /donations page.
+ * scope "donations-page" (/donations/admin): the /donations page only.
+ * The two are kept apart: each admin only sees the links made in it and the UTMs on its own donations.
+ */
+export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "donations-page" }) {
+  const pages = useMemo(
+    () => KNOWN_PAGES.filter((p) => (scope === "donations-page") === isDonationsPage(p.path)),
+    [scope]
+  );
   const [useCustom, setUseCustom] = useState(false);
-  const [pagePath, setPagePath] = useState(KNOWN_PAGES[0].path);
+  const [pagePath, setPagePath] = useState(pages[0]?.path || "/");
   const [customUrl, setCustomUrl] = useState("");
   const [source, setSource] = useState("");
   const [medium, setMedium] = useState("");
@@ -80,15 +103,16 @@ export default function UtmBuilderTab() {
   const [links, setLinks] = useState<UtmLink[]>([]);
   const [linksLoading, setLinksLoading] = useState(true);
   const [linkSearch, setLinkSearch] = useState("");
+  const [originFilter, setOriginFilter] = useState<OriginFilter>("all");
 
   const loadLinks = useCallback(async () => {
     try {
-      const res = await authFetch(`${API_URL}/utm-links`);
+      const res = await authFetch(`${API_URL}/utm-links?scope=${scope}`);
       const data = await res.json();
       if (res.ok) setLinks(data.items || []);
     } catch {}
     setLinksLoading(false);
-  }, []);
+  }, [scope]);
   useEffect(() => { loadLinks(); }, [loadLinks]);
 
   // Every link made here is saved (once; making it again only refreshes it), so it shows in the list below.
@@ -97,19 +121,23 @@ export default function UtmBuilderTab() {
       await authFetch(`${API_URL}/utm-links`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, shortCode }),
+        body: JSON.stringify({ url, shortCode, admin: scope }),
       });
       loadLinks();
     } catch {}
-  }, [loadLinks]);
+  }, [loadLinks, scope]);
 
   const shownLinks = useMemo(() => {
     const q = linkSearch.trim().toLowerCase();
-    if (!q) return links;
-    return links.filter((l) =>
-      [l.page, l.source, l.medium, l.campaign, l.content, l.term, l.shortCode, l.createdByName].some((v) => (v || "").toLowerCase().includes(q))
-    );
-  }, [links, linkSearch]);
+    return links.filter((l) => {
+      if (originFilter === "builder" && l.origin === "seen") return false;
+      if (originFilter === "seen" && l.origin !== "seen") return false;
+      if (!q) return true;
+      return [l.page, l.source, l.medium, l.campaign, l.content, l.term, l.shortCode, l.createdByName].some((v) => (v || "").toLowerCase().includes(q));
+    });
+  }, [links, linkSearch, originFilter]);
+  const originCount = (f: OriginFilter) =>
+    f === "all" ? links.length : links.filter((l) => (f === "seen" ? l.origin === "seen" : l.origin !== "seen")).length;
 
   const baseUrl = useMemo(() => {
     if (useCustom) return customUrl.trim();
@@ -172,7 +200,7 @@ export default function UtmBuilderTab() {
       const res = await authFetch(`${API_URL}/short-links`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: generatedUrl, code: shortCode.trim(), label: campaign.trim() }),
+        body: JSON.stringify({ url: generatedUrl, code: shortCode.trim(), label: campaign.trim(), admin: scope }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -190,6 +218,7 @@ export default function UtmBuilderTab() {
   // Removes the link from the list. A short link made before links were saved here is the list entry itself,
   // so removing it deletes the short link (anyone who has it then lands on the home page).
   const removeLink = async (l: UtmLink) => {
+    if (l.origin === "seen") return;
     const isShortOnly = l.origin === "short-link";
     const msg = isShortOnly
       ? `Delete the short link /go/${l.shortCode}? Anyone who already has it will land on the home page.`
@@ -240,7 +269,7 @@ export default function UtmBuilderTab() {
                 value={pagePath}
                 onChange={(e) => setPagePath(e.target.value)}
               >
-                {KNOWN_PAGES.map((p) => (
+                {pages.map((p) => (
                   <option key={p.path} value={p.path}>{p.label} — {p.path}</option>
                 ))}
               </select>
@@ -356,8 +385,20 @@ export default function UtmBuilderTab() {
             <div>
               <p className="font-medium">All UTM links</p>
               <p className="text-xs text-muted-foreground">
-                Every link made here (copied or shortened), newest first, with the donations that came through it.
+                {scope === "donations-page" ? "For the /donations page only. " : "For every page except the /donations page. "}
+                Links made here, plus every UTM that came in from elsewhere (Meta Ads, WhatsApp tools…), newest first.
               </p>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                {([["all", "All"], ["builder", "Made here"], ["seen", "Ads / other"]] as [OriginFilter, string][]).map(([f, label]) => (
+                  <button
+                    key={f}
+                    onClick={() => setOriginFilter(f)}
+                    className={`rounded-full border px-2.5 py-1 font-medium ${originFilter === f ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {label} ({originCount(f)})
+                  </button>
+                ))}
+              </div>
             </div>
             <Input
               className="h-9 w-full sm:w-64"
@@ -383,6 +424,7 @@ export default function UtmBuilderTab() {
                     <th className="py-2 pr-3">Campaign</th>
                     <th className="py-2 pr-3">Short link</th>
                     <th className="py-2 pr-3 text-right">Opened</th>
+                    <th className="py-2 pr-3 text-right" title="Donations started with this link, paid or not">Started</th>
                     <th className="py-2 pr-3 text-right">Donations</th>
                     <th className="py-2" />
                   </tr>
@@ -392,9 +434,11 @@ export default function UtmBuilderTab() {
                     <tr key={l._id} className="border-b last:border-0 align-top">
                       <td className="py-2 pr-3 whitespace-nowrap">
                         {day(l.createdAt)}
-                        {l.createdByName && <div className="text-xs text-muted-foreground">{l.createdByName}</div>}
+                        <div className="text-xs text-muted-foreground">
+                          {ORIGIN_LABEL[l.origin]}{l.createdByName ? ` · ${l.createdByName}` : ""}
+                        </div>
                       </td>
-                      <td className="py-2 pr-3 font-mono text-xs break-all" title={`${SITE}${l.path}`}>{l.page}</td>
+                      <td className="py-2 pr-3 font-mono text-xs break-all" title={l.path ? `${SITE}${l.path}` : undefined}>{l.page || "—"}</td>
                       <td className="py-2 pr-3">
                         {l.source}
                         {l.medium && <span className="text-muted-foreground"> / {l.medium}</span>}
@@ -407,6 +451,7 @@ export default function UtmBuilderTab() {
                       </td>
                       <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{l.shortCode ? `/go/${l.shortCode}` : "—"}</td>
                       <td className="py-2 pr-3 text-right">{l.clicks == null ? "—" : l.clicks}</td>
+                      <td className="py-2 pr-3 text-right">{l.started}</td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">
                         {l.donations > 0 ? (
                           <>
@@ -421,13 +466,15 @@ export default function UtmBuilderTab() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => copyText(l.shortCode ? shortUrl(l.shortCode) : `${SITE}${l.path}`, l._id)}
+                          onClick={() => copyText(l.shortCode ? shortUrl(l.shortCode) : l.path ? `${SITE}${l.path}` : rebuild(l), l._id)}
                           className="gap-1.5"
                           title={l.shortCode ? "Copy the short link" : "Copy the full link"}
                         >
                           {shortCopied === l._id ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy</>}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => removeLink(l)} aria-label="Delete link"><Trash2 className="w-4 h-4" /></Button>
+                        {l.origin !== "seen" && (
+                          <Button size="sm" variant="ghost" onClick={() => removeLink(l)} aria-label="Delete link"><Trash2 className="w-4 h-4" /></Button>
+                        )}
                       </td>
                     </tr>
                   ))}

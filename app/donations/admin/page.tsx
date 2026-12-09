@@ -322,7 +322,7 @@ export default function DonationsAdminPage() {
           </TabsContent>
 
           <TabsContent value="utm-builder" className="mt-6">
-            <UtmBuilderTab />
+            <UtmBuilderTab scope="donations-page" />
           </TabsContent>
 
           <TabsContent value="content" className="mt-6 space-y-6">
