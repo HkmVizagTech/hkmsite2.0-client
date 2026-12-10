@@ -5,17 +5,23 @@
 // on navigation, so the pixel's automatic first PageView would otherwise be
 // the only one). No-op if NEXT_PUBLIC_META_PIXEL_ID isn't set.
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { META_PIXEL_ID, trackPageView } from "@/lib/metaPixel";
 
 export default function MetaPixel() {
   const pathname = usePathname();
+  const firstPage = useRef(true);
 
-  // Fire PageView on route change (after the first automatic one).
+  // Fire PageView on route change. The first page's PageView comes from the
+  // base snippet below, so it is skipped here to avoid counting it twice.
   useEffect(() => {
     if (!META_PIXEL_ID) return;
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
     trackPageView();
   }, [pathname]);
 
