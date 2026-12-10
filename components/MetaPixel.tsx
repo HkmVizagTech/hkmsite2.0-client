@@ -10,22 +10,28 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { META_PIXEL_ID, trackPageView } from "@/lib/metaPixel";
 
+// Staff and internal pages: the admin panel, the /donations admin, and the
+// preacher and devotee portals. No pixel there, so staff visits stay out of
+// the Meta ads data.
+const INTERNAL_PAGE = /^\/(admin|donations\/admin|preacher|devotee)(\/|$)/;
+
 export default function MetaPixel() {
   const pathname = usePathname();
   const firstPage = useRef(true);
+  const internal = INTERNAL_PAGE.test(pathname || "");
 
   // Fire PageView on route change. The first page's PageView comes from the
   // base snippet below, so it is skipped here to avoid counting it twice.
   useEffect(() => {
-    if (!META_PIXEL_ID) return;
+    if (!META_PIXEL_ID || internal) return;
     if (firstPage.current) {
       firstPage.current = false;
       return;
     }
     trackPageView();
-  }, [pathname]);
+  }, [pathname, internal]);
 
-  if (!META_PIXEL_ID) return null;
+  if (!META_PIXEL_ID || internal) return null;
 
   return (
     <>
