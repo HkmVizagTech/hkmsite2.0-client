@@ -1560,3 +1560,151 @@ html:not([lang="en"]) .home-theme .vk-h1, html:not([lang="en"]) .home-theme .vk-
 
 /* Indian scripts: wide letter-spacing (tracking-*) splits conjunct letters apart, so drop it on non-English pages. */
 html:not([lang="en"]) [class*="tracking-["], html:not([lang="en"]) .tracking-wide, html:not([lang="en"]) .tracking-wider, html:not([lang="en"]) .tracking-widest { letter-spacing: normal; }
+
+/* ───────────────────────── Admin panel: iOS-style theme ─────────────────────────
+   Set on <body> by components/admin/AdminLayout.tsx while an /admin page is open,
+   so it reaches dialogs, menus and toasts too. The public site is untouched.
+   Grouped background, white rounded cards, system blue, segmented controls. */
+body.ios-admin {
+  --background: 240 24% 96%;          /* #F2F2F7 */
+  --foreground: 240 6% 11%;           /* #1C1C1E */
+  --card: 0 0% 100%;
+  --card-foreground: 240 6% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 6% 11%;
+  --primary: 211 100% 50%;            /* #007AFF */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 11% 95%;
+  --secondary-foreground: 240 6% 11%;
+  --muted: 240 11% 95%;
+  --muted-foreground: 240 2% 46%;     /* #737378 */
+  --accent: 211 100% 96%;
+  --accent-foreground: 211 100% 42%;
+  --destructive: 3 100% 59%;          /* #FF3B30 */
+  --border: 240 6% 90%;               /* #E5E5EA */
+  --input: 240 6% 88%;
+  --ring: 211 100% 50%;
+  --radius: 0.875rem;
+  --sidebar-background: 240 20% 97%;
+  --sidebar-accent: 240 6% 92%;
+  --sidebar-border: 240 6% 90%;
+  background: #F2F2F7;
+  color: #1C1C1E;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.ios-admin main h1,
+body.ios-admin main h2,
+body.ios-admin main h3 { letter-spacing: -0.015em; }
+
+/* Cards: white, borderless, soft shadow, large radius */
+body.ios-admin main .bg-card,
+body.ios-admin main .rounded-lg.border,
+body.ios-admin main .rounded-xl.border {
+  border-color: rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+body.ios-admin main .bg-card { background: #fff; }
+
+/* Buttons: tactile press, rounded */
+body.ios-admin button,
+body.ios-admin a[class*="bg-primary"] { -webkit-tap-highlight-color: transparent; }
+body.ios-admin main button:not([role="tab"]):not([role="switch"]):not([role="checkbox"]):not(.rounded-full) {
+  border-radius: 10px;
+  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+body.ios-admin main button:not(:disabled):active { transform: scale(0.97); }
+
+/* Inputs: filled iOS fields */
+body.ios-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+body.ios-admin textarea,
+body.ios-admin select,
+body.ios-admin button[role="combobox"] {
+  border-radius: 10px;
+  border-color: transparent;
+  background-color: rgba(118, 118, 128, 0.12);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+body.ios-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+body.ios-admin textarea:focus,
+body.ios-admin select:focus {
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
+  outline: none;
+  border-color: rgba(0, 122, 255, 0.6);
+}
+body.ios-admin .bg-card input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+body.ios-admin [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  background-color: rgba(118, 118, 128, 0.1);
+}
+
+/* Tabs → segmented control */
+body.ios-admin [role="tablist"] {
+  background: rgba(118, 118, 128, 0.12);
+  border-radius: 10px;
+  padding: 2px;
+  height: auto;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+body.ios-admin [role="tablist"] > [role="tab"] {
+  border-radius: 8px;
+  font-weight: 500;
+  color: #3C3C43;
+  padding: 6px 14px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+body.ios-admin [role="tablist"] > [role="tab"][data-state="active"] {
+  background: #fff;
+  color: #1C1C1E;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* Tables: grouped-list look */
+body.ios-admin main table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8E8E93;
+  background: transparent;
+}
+body.ios-admin main table tbody tr { border-color: rgba(60, 60, 67, 0.12); }
+body.ios-admin main table tbody tr:hover { background: rgba(0, 122, 255, 0.04); }
+
+/* Badges → pills */
+body.ios-admin .inline-flex.rounded-full.border,
+body.ios-admin .inline-flex.rounded-md.border.px-2\.5 { border-radius: 999px; }
+
+/* Dialogs and sheets: big radius, frosted backdrop */
+body.ios-admin [role="dialog"]:not([data-mobile="true"]),
+body.ios-admin [role="alertdialog"] {
+  border-radius: 22px;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+body.ios-admin [data-state="open"].fixed.inset-0:not([role="dialog"]) {
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Menus and popovers */
+body.ios-admin [role="menu"],
+body.ios-admin [role="listbox"],
+body.ios-admin [data-radix-popper-content-wrapper] > div {
+  border-radius: 14px;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 38px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Switches in system green */
+body.ios-admin button[role="switch"][data-state="checked"] { background-color: #34C759; }
+
+/* Thin scrollbars */
+body.ios-admin ::-webkit-scrollbar { width: 8px; height: 8px; }
+body.ios-admin ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+body.ios-admin ::-webkit-scrollbar-track { background: transparent; }

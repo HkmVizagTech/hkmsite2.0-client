@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authFetch } from "@/lib/authClient";
+import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,9 @@ interface UtmTransaction {
 }
 
 export default function SiteUtmAnalyticsTab() {
+  // The marketing role gets social-media UTMs and its own links only (the server filters), without donor contacts.
+  const { user } = useAuth();
+  const limited = user?.role === "marketing";
   const [stats, setStats] = useState<UtmRow[]>([]);
   const [bySourcePage, setBySourcePage] = useState<SourcePageRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,10 +130,11 @@ export default function SiteUtmAnalyticsTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold">Sitewide UTM Analytics</h2>
+        <h2 className="text-xl font-bold">{limited ? "UTM Analytics" : "Sitewide UTM Analytics"}</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Completed donations across every seva page, festival, and campaign — grouped by campaign
-          and by origin page. Excludes the standalone /donations page (see its own dashboard for that).
+          {limited
+            ? "Completed donations from social media (Meta / Facebook / Instagram…) and from the links you made, grouped by campaign and by page."
+            : "Completed donations across every seva page, festival, and campaign — grouped by campaign and by origin page. Excludes the standalone /donations page (see its own dashboard for that)."}
         </p>
       </div>
 
@@ -162,7 +167,7 @@ export default function SiteUtmAnalyticsTab() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Card><CardContent className="p-4 text-center">
           <p className="text-2xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</p>
-          <p className="text-xs text-muted-foreground">Total raised{dateFrom || dateTo ? " (selected range)" : " (all campaigns)"}</p>
+          <p className="text-xs text-muted-foreground">{limited ? "Raised by these links" : "Total raised"}{dateFrom || dateTo ? " (selected range)" : limited ? "" : " (all campaigns)"}</p>
         </CardContent></Card>
         <Card><CardContent className="p-4 text-center">
           <p className="text-2xl font-bold">{totalCount}</p>
@@ -258,7 +263,7 @@ export default function SiteUtmAnalyticsTab() {
                   <div>
                     <p className="font-semibold">{t.donorName || "Anonymous"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {t.donorEmail} · {t.sevaName || t.type || "-"} · {new Date(t.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      {t.donorEmail ? `${t.donorEmail} · ` : ""}{t.sevaName || t.type || "-"} · {new Date(t.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
                   </div>
                   <p className="font-bold text-primary">₹{t.amount.toLocaleString("en-IN")}</p>
