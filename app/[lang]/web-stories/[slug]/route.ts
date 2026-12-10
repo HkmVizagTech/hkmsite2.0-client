@@ -1,6 +1,7 @@
 import { LOCALES } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/seo";
 import { WEB_STORIES, getWebStory } from "@/lib/webStories";
+import { META_PIXEL_ID } from "@/lib/metaPixel";
 
 /**
  * A web story is an AMP page (the format Google surfaces in Search and Discover),
@@ -49,6 +50,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
     })
     .join("\n");
 
+  // Meta Pixel PageView. AMP pages can't run the pixel script the rest of the site uses
+  // (components/MetaPixel.tsx), so AMP's own analytics tag sends it, with the same pixel ID.
+  const metaPixel = META_PIXEL_ID
+    ? `
+<amp-analytics type="facebookpixel" id="meta-pixel"><script type="application/json">${JSON.stringify({
+        vars: { pixelId: META_PIXEL_ID },
+        triggers: { trackPageview: { on: "visible", request: "pageview" } },
+      })}</script></amp-analytics>`
+    : "";
+
   const html = `<!doctype html>
 <html amp lang="en">
 <head>
@@ -65,12 +76,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
 <meta property="og:type" content="article">
 <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
 <script async src="https://cdn.ampproject.org/v0.js"></script>
-<script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
+<script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>${META_PIXEL_ID ? `
+<script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>` : ""}
 <style amp-custom>${CSS}</style>
 </head>
 <body>
 <amp-story standalone title="${esc(story.title)}" publisher="${esc(PUBLISHER)}" publisher-logo-src="${LOGO}" poster-portrait-src="${esc(story.poster)}">
-${pages}
+${pages}${metaPixel}
 </amp-story>
 </body>
 </html>`;
