@@ -11,7 +11,6 @@ import {
   BarChart3,
   Bell,
   IndianRupee,
-  ChevronRight,
   PenSquare, // <-- NEW
   Music2,
   MessageSquare,
@@ -133,7 +132,7 @@ const AdminSidebar = () => {
   const renderGroup = (label: string, items: NavItem[]) => (
     <SidebarGroup className="px-0 py-1">
       {!collapsed && (
-        <SidebarGroupLabel className="h-7 px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
+        <SidebarGroupLabel className="h-7 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">
           {label}
         </SidebarGroupLabel>
       )}
@@ -147,26 +146,20 @@ const AdminSidebar = () => {
                   <Link
                     href={item.url}
                     onClick={() => isMobile && setOpenMobile(false)}
-                    className={`flex h-auto items-center gap-3 rounded-[10px] px-2 py-1.5 text-[14px] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center ${
+                    className={`relative flex h-auto items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center ${
                       active
-                        ? collapsed
-                          ? "!bg-transparent hover:!bg-transparent font-semibold"
-                          : "!bg-[#007AFF] !text-white font-semibold"
-                        : "text-[#1C1C1E] hover:!bg-black/[0.05]"
+                        ? "!bg-[#EEF3FF] !text-[#1D4ED8] font-semibold hover:!bg-[#EEF3FF]"
+                        : "text-[#475467] hover:!bg-[#F2F4F7] hover:!text-[#101828]"
                     }`}
                   >
-                    <span
-                      className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.08)]"
-                      style={{
-                        background: active && !collapsed ? "rgba(255,255,255,0.22)" : item.color,
-                        // Collapsed sidebar: keep the coloured tile and ring it, instead of a blue pill with a pale square inside.
-                        boxShadow: active && collapsed ? "inset 0 0 0 1.5px #fff, 0 0 0 2px #007AFF" : undefined,
-                      }}
-                    >
-                      <item.icon className="h-[15px] w-[15px] text-white" strokeWidth={2.2} />
-                    </span>
+                    {active && !collapsed && (
+                      <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#2563EB]" />
+                    )}
+                    <item.icon
+                      className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#2563EB]" : "text-[#667085]"}`}
+                      strokeWidth={1.75}
+                    />
                     {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
-                    {!collapsed && !active && <ChevronRight className="h-3.5 w-3.5 text-[#C7C7CC]" />}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -178,11 +171,11 @@ const AdminSidebar = () => {
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-black/[0.06]">
-      <SidebarContent className="gap-1 bg-[#F7F7FA]/95 px-2 pb-2 pt-4 backdrop-blur-xl">
+    <Sidebar collapsible="icon" className="border-r border-[#EAECF0]">
+      <SidebarContent className="gap-1 bg-white px-2 pb-2 pt-4">
         {!collapsed && (
           <div className="mb-3 flex items-center gap-2.5 px-2">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] border border-[#EAECF0] bg-white">
               <NextImage
                 src="/assets/logo.png"
                 alt="HKM"
@@ -195,8 +188,8 @@ const AdminSidebar = () => {
               />
             </div>
             <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-tight text-[#1C1C1E]">HKM Vizag</div>
-              <div className="text-[11px] text-[#8E8E93]">Admin Panel</div>
+              <div className="text-[15px] font-semibold tracking-tight text-[#101828]">HKM Vizag</div>
+              <div className="text-[11px] text-[#667085]">Admin Panel</div>
             </div>
           </div>
         )}
@@ -221,22 +214,22 @@ const AdminSidebar = () => {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-black/[0.06] bg-[#F7F7FA]/95 p-2">
+      <SidebarFooter className="border-t border-[#EAECF0] bg-white p-2">
         {!collapsed && user && (
-          <div className="mb-1 flex items-center gap-2.5 rounded-[12px] bg-white px-2.5 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#8E8E93] to-[#636366] text-[13px] font-semibold text-white">
+          <div className="mb-1 flex items-center gap-2.5 rounded-[10px] border border-[#EAECF0] bg-[#F9FAFB] px-2.5 py-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E0EAFF] text-[13px] font-semibold text-[#1D4ED8]">
               {initialsOf(user.name, user.email)}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold text-[#1C1C1E]">{user.name || user.email}</div>
-              <div className="truncate text-[11px] text-[#8E8E93]">{ROLE_LABEL[user.role] || user.role}</div>
+              <div className="truncate text-[13px] font-semibold text-[#101828]">{user.name || user.email}</div>
+              <div className="truncate text-[11px] text-[#667085]">{ROLE_LABEL[user.role] || user.role}</div>
             </div>
           </div>
         )}
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start rounded-[10px] text-[13px] font-medium text-[#FF3B30] hover:bg-[#FF3B30]/10 hover:text-[#FF3B30]"
+          className="w-full justify-start rounded-lg text-[13px] font-medium text-[#B42318] hover:bg-[#FEF3F2] hover:text-[#B42318]"
           onClick={logout}
         >
           <LogOut className="mr-2 h-4 w-4" />
