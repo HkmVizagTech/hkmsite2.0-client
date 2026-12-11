@@ -124,7 +124,7 @@ function Countdown({ targetDate }: { targetDate: string }) {
   }, [targetDate]);
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 sm:gap-3">
       {[
         [left.days, "Days"],
         [left.hours, "Hrs"],
@@ -133,12 +133,12 @@ function Countdown({ targetDate }: { targetDate: string }) {
       ].map(([val, label]) => (
         <span
           key={label as string}
-          className="rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-center backdrop-blur-sm"
+          className="min-w-[64px] rounded-2xl bg-vk-800 px-3 py-2.5 text-center shadow-md sm:min-w-[72px]"
         >
-          <span className="block text-lg font-extrabold leading-none text-white tabular-nums">
+          <span className="block text-2xl font-extrabold leading-none text-white tabular-nums sm:text-[26px]">
             {String(val).padStart(2, "0")}
           </span>
-          <span className="mt-1 block text-[9px] uppercase tracking-[0.12em] text-white/65">
+          <span className="mt-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
             {label as string}
           </span>
         </span>
@@ -337,73 +337,61 @@ export default function FestivalsPage() {
                 return (
                   <div
                     key={elementId(featured)}
-                    className="relative grid overflow-hidden rounded-3xl bg-gradient-to-br from-vk-800 via-vk-700 to-vk-900 shadow-[0_24px_60px_-28px_rgba(10,18,51,0.6)] md:grid-cols-12"
+                    className="grid overflow-hidden rounded-[28px] border border-vk-100 bg-white shadow-[0_24px_60px_-30px_rgba(10,18,51,0.45)] md:grid-cols-12"
                   >
-                    <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-vk-500/30 blur-3xl" />
-
-                    <div className="relative md:col-span-5">
+                    {/* Picture: full height of the card, no padding. */}
+                    <div className="relative aspect-[4/3] md:col-span-5 md:aspect-auto md:min-h-[460px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imageOf(featured)}
                         alt={featured.title}
-                        className="block h-auto w-full md:h-full md:object-cover"
+                        className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
                       />
+                      <div className="absolute left-4 top-4">
+                        <StatusChip status={featured.status} featured />
+                      </div>
                     </div>
 
-                    <div className="relative z-10 flex flex-col justify-center gap-4 p-6 text-white md:col-span-7 md:p-10">
-                      <span className="vk-pill-light w-fit max-w-full">
-                        {featured.subtitle || (featured.featured ? "Featured Festival" : "Festival")}
+                    <div className="flex flex-col justify-center gap-5 p-6 sm:p-8 md:col-span-7 md:p-12">
+                      <span className="inline-flex w-fit max-w-full items-center gap-2 rounded-full bg-vk-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-vk-700">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {featured.subtitle || "Featured Festival"}
                       </span>
-                      <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-white md:text-[2.1rem]">
+
+                      <h3 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-ink md:text-5xl">
                         {featured.title}
                       </h3>
-                      <div className="flex flex-col gap-2 text-[14px] text-white/85 sm:flex-row sm:flex-wrap sm:gap-5">
+
+                      <div className="flex flex-wrap gap-2.5 text-[13.5px] font-medium text-vk-800">
                         {asDate(featured.eventDate) && (
-                          <span className="inline-flex items-center gap-2">
-                            <CalendarDays className="h-4 w-4 shrink-0 text-vk-300" />
+                          <span className="inline-flex items-center gap-2 rounded-full bg-vk-50 px-3.5 py-2">
+                            <CalendarDays className="h-4 w-4 shrink-0 text-vk-500" />
                             {fmtLong(featured.eventDate)}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-2">
-                          <MapPin className="h-4 w-4 shrink-0 text-vk-300" />
+                        <span className="inline-flex items-center gap-2 rounded-full bg-vk-50 px-3.5 py-2">
+                          <MapPin className="h-4 w-4 shrink-0 text-vk-500" />
                           {featured.location || DEFAULT_FESTIVAL_LOCATION}
                         </span>
                       </div>
+
                       {featured.description && (
-                        <p className="line-clamp-3 text-sm leading-relaxed text-white/80">
+                        <p className="line-clamp-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
                           {featured.description}
                         </p>
                       )}
+
                       {featuredUpcoming && (
-                        <div className="mt-1 space-y-2">
-                          <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-vk-300">
+                        <div className="space-y-2.5">
+                          <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-vk-500">
                             Celebrating in
                           </span>
                           <Countdown targetDate={featured.eventDate!} />
                         </div>
                       )}
-                      <div className="flex flex-wrap gap-2">
-                        {!!featured.gallery?.length && (
-                          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/85">
-                            {featured.gallery.length} photos
-                          </span>
-                        )}
-                        {!!featured.schedule?.length && (
-                          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/85">
-                            Event schedule
-                          </span>
-                        )}
-                        {!!featured.testimonials?.length && (
-                          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/85">
-                            Devotee reviews
-                          </span>
-                        )}
-                      </div>
+
                       <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                        <CTALink
-                          href={hrefOf(featured)}
-                          className="vk-btn min-h-[44px] bg-white text-vk-800 shadow-lg hover:-translate-y-0.5 hover:bg-vk-50"
-                        >
+                        <CTALink href={hrefOf(featured)} className="vk-btn-primary min-h-[48px]">
                           Explore Festival
                           <ArrowRight className="h-4 w-4" />
                         </CTALink>
@@ -412,7 +400,7 @@ export default function FestivalsPage() {
                             href={featured.ctaHref}
                             target="_blank"
                             rel="noreferrer"
-                            className="vk-btn-gold min-h-[44px]"
+                            className="vk-btn-gold min-h-[48px]"
                           >
                             {featured.ctaLabel || "Donate"}
                           </a>
