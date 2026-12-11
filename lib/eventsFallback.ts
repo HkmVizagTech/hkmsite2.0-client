@@ -103,7 +103,7 @@ const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   ["pushya abhisheka", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796980166593-tmp-krishna-pushya-abhisheka.webp"],
   ["janmashtami", "/assets/home-event-janmashtami.webp"],
   ["radhashtami", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789042158008-1789042157361-fest-radha-banner.webp"],
-  ["gita jayanti", "/assets/home-event-gita-jayanti.webp"],
+  ["gita jayanti", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796985093225-tmp-gita-jayanti.webp"],
   ["govardhan", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789476038584-1789476037499-govardhan-desk.webp"],
   ["annakut", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789476038584-1789476037499-govardhan-desk.webp"],
   ["rath yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796985067799-tmp-ratha-yatra.webp"],
