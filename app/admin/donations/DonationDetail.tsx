@@ -37,7 +37,7 @@ function CopyValue({ text, mono }: { text: string; mono?: boolean }) {
       title="Copy"
     >
       <span className="break-all">{text}</span>
-      {done ? <Check className="h-3.5 w-3.5 shrink-0 text-[#248A3D]" /> : <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />}
+      {done ? <Check className="h-3.5 w-3.5 shrink-0 text-[#027A48]" /> : <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />}
     </button>
   );
 }
@@ -45,8 +45,8 @@ function CopyValue({ text, mono }: { text: string; mono?: boolean }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">{title}</h3>
-      <div className="ios-detail-list">{children}</div>
+      <h3 className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#667085]">{title}</h3>
+      <div className="detail-list">{children}</div>
     </section>
   );
 }
@@ -54,7 +54,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Row({ label, children, show = true }: { label: string; children: React.ReactNode; show?: boolean }) {
   if (!show) return null;
   return (
-    <div className="ios-detail-row">
+    <div className="detail-row">
       <span>{label}</span>
       <span>{children}</span>
     </div>
@@ -62,7 +62,7 @@ function Row({ label, children, show = true }: { label: string; children: React.
 }
 
 const statusTone = (s: string) =>
-  s === "completed" || s === "paid" ? "bg-[#34C759]/15 text-[#248A3D]" : s === "pending" ? "bg-[#FF9500]/15 text-[#C93400]" : "bg-[#FF3B30]/12 text-[#D70015]";
+  s === "completed" || s === "paid" ? "bg-[#12B76A]/15 text-[#027A48]" : s === "pending" ? "bg-[#F79009]/15 text-[#B54708]" : "bg-[#F04438]/12 text-[#B42318]";
 
 export default function DonationDetail({ donation, onClose, onChange }: { donation: any; onClose: () => void; onChange: (d: any) => void }) {
   const d = donation;
@@ -128,12 +128,12 @@ export default function DonationDetail({ donation, onClose, onChange }: { donati
           {(wa || d.donorMobile || d.donorEmail) && (
             <div className="flex flex-wrap gap-2">
               {wa && (
-                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#34C759]/15 px-3.5 py-1.5 text-sm font-medium text-[#248A3D] hover:bg-[#34C759]/25">
+                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#12B76A]/15 px-3.5 py-1.5 text-sm font-medium text-[#027A48] hover:bg-[#12B76A]/25">
                   <MessageCircle className="h-4 w-4" /> WhatsApp
                 </a>
               )}
               {d.donorMobile && (
-                <a href={`tel:${d.donorMobile}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#007AFF]/12 px-3.5 py-1.5 text-sm font-medium text-[#0A6CDC] hover:bg-[#007AFF]/20">
+                <a href={`tel:${d.donorMobile}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5]/12 px-3.5 py-1.5 text-sm font-medium text-[#4338CA] hover:bg-[#4F46E5]/20">
                   <Phone className="h-4 w-4" /> Call
                 </a>
               )}
@@ -168,15 +168,15 @@ export default function DonationDetail({ donation, onClose, onChange }: { donati
           </Group>
 
           <Group title="Receipt & delivery">
-            <Row label="Receipt no.">{d.receiptNumber ? <CopyValue mono text={d.receiptNumber} /> : <span className="text-[#C93400]">Not issued yet</span>}</Row>
+            <Row label="Receipt no.">{d.receiptNumber ? <CopyValue mono text={d.receiptNumber} /> : <span className="text-[#B54708]">Not issued yet</span>}</Row>
             <Row label="DCC sync">
-              <span className={d.dccSyncStatus === "failed" ? "text-[#D70015]" : d.dccSyncStatus === "synced" ? "text-[#248A3D]" : ""}>{d.dccSyncStatus || "—"}</span>
+              <span className={d.dccSyncStatus === "failed" ? "text-[#B42318]" : d.dccSyncStatus === "synced" ? "text-[#027A48]" : ""}>{d.dccSyncStatus || "—"}</span>
             </Row>
             <Row label="WhatsApp receipt">
               {d.whatsappReceiptSentAt ? (
-                <span className="text-[#248A3D]">Sent {when(d.whatsappReceiptSentAt)}</span>
+                <span className="text-[#027A48]">Sent {when(d.whatsappReceiptSentAt)}</span>
               ) : d.whatsappReceiptError ? (
-                <span className="text-[#D70015]">Failed</span>
+                <span className="text-[#B42318]">Failed</span>
               ) : (
                 "Not sent"
               )}
@@ -184,7 +184,7 @@ export default function DonationDetail({ donation, onClose, onChange }: { donati
           </Group>
 
           {needsReceiptNo && (
-            <div className="rounded-[14px] bg-[#FF9500]/10 p-4">
+            <div className="rounded-[14px] bg-[#F79009]/10 p-4">
               <p className="mb-2 text-xs font-medium text-[#8A4B00]">If DCC already has this transaction, find its receipt number in DCC and enter it here:</p>
               <div className="flex gap-2">
                 <input

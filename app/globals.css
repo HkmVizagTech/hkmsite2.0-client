@@ -1561,250 +1561,256 @@ html:not([lang="en"]) .home-theme .vk-h1, html:not([lang="en"]) .home-theme .vk-
 /* Indian scripts: wide letter-spacing (tracking-*) splits conjunct letters apart, so drop it on non-English pages. */
 html:not([lang="en"]) [class*="tracking-["], html:not([lang="en"]) .tracking-wide, html:not([lang="en"]) .tracking-wider, html:not([lang="en"]) .tracking-widest { letter-spacing: normal; }
 
-/* ───────────────────────── Admin panel: iOS-style theme ─────────────────────────
+/* ───────────────────────── Admin panel theme ─────────────────────────
    Set on <body> by components/admin/AdminLayout.tsx while an /admin page is open,
    so it reaches dialogs, menus and toasts too. The public site is untouched.
-   Grouped background, white rounded cards, system blue, segmented controls. */
-body.ios-admin {
-  --background: 240 24% 96%;          /* #F2F2F7 */
-  --foreground: 240 6% 11%;           /* #1C1C1E */
+   Flat, high-contrast console: ink sidebar, light grey canvas, hairline-bordered
+   white cards, indigo as the one action colour, underline tabs, compact tables. */
+body.admin-ui {
+  --background: 220 17% 96%;          /* #F5F6F8 canvas */
+  --foreground: 220 43% 11%;          /* #101828 */
   --card: 0 0% 100%;
-  --card-foreground: 240 6% 11%;
+  --card-foreground: 220 43% 11%;
   --popover: 0 0% 100%;
-  --popover-foreground: 240 6% 11%;
-  --primary: 211 100% 50%;            /* #007AFF */
+  --popover-foreground: 220 43% 11%;
+  --primary: 243 75% 59%;             /* #4F46E5 indigo */
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 11% 95%;
-  --secondary-foreground: 240 6% 11%;
-  --muted: 240 11% 95%;
-  --muted-foreground: 240 2% 46%;     /* #737378 */
-  --accent: 211 100% 96%;
-  --accent-foreground: 211 100% 42%;
-  --destructive: 3 100% 59%;          /* #FF3B30 */
-  --border: 240 6% 90%;               /* #E5E5EA */
-  --input: 240 6% 88%;
-  --ring: 211 100% 50%;
-  --radius: 0.875rem;
-  --sidebar-background: 240 20% 97%;
-  --sidebar-accent: 240 6% 92%;
-  --sidebar-border: 240 6% 90%;
-  background: #F2F2F7;
-  color: #1C1C1E;
+  --secondary: 220 14% 95%;
+  --secondary-foreground: 220 43% 11%;
+  --muted: 220 14% 95%;
+  --muted-foreground: 218 15% 44%;    /* #667085 */
+  --accent: 226 100% 97%;
+  --accent-foreground: 243 55% 47%;
+  --destructive: 4 86% 58%;           /* #F04438 */
+  --border: 216 20% 90%;              /* #E4E7EC */
+  --input: 216 16% 84%;               /* #D0D5DD */
+  --ring: 243 75% 59%;
+  --radius: 0.625rem;
+  --sidebar-background: 222 47% 11%;  /* #0F172A ink */
+  --sidebar-foreground: 215 20% 80%;
+  --sidebar-accent: 217 33% 17%;
+  --sidebar-border: 217 33% 20%;
+  background: #F5F6F8;
+  color: #101828;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body.ios-admin main h1,
-body.ios-admin main h2,
-body.ios-admin main h3 { letter-spacing: -0.015em; }
+body.admin-ui main h1,
+body.admin-ui main h2,
+body.admin-ui main h3 { letter-spacing: -0.01em; }
 
-/* Cards: white, borderless, soft shadow, large radius */
-body.ios-admin main .bg-card,
-body.ios-admin main .rounded-lg.border,
-body.ios-admin main .rounded-xl.border {
-  border-color: rgba(0, 0, 0, 0.05);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+/* Cards: white, hairline border, small radius, no shadow */
+body.admin-ui main .bg-card,
+body.admin-ui main .rounded-lg.border,
+body.admin-ui main .rounded-xl.border {
+  border-color: #E4E7EC;
+  border-radius: 12px;
+  box-shadow: none;
 }
-body.ios-admin main .bg-card { background: #fff; }
+body.admin-ui main .bg-card { background: #fff; }
 
-/* Buttons: tactile press, rounded */
-body.ios-admin button,
-body.ios-admin a[class*="bg-primary"] { -webkit-tap-highlight-color: transparent; }
-body.ios-admin main button:not([role="tab"]):not([role="switch"]):not([role="checkbox"]):not(.rounded-full) {
-  border-radius: 10px;
-  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+/* Buttons: square-ish, flat, no press-scale */
+body.admin-ui button,
+body.admin-ui a[class*="bg-primary"] { -webkit-tap-highlight-color: transparent; }
+body.admin-ui main button:not([role="tab"]):not([role="switch"]):not([role="checkbox"]):not(.rounded-full) {
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-body.ios-admin main button:not(:disabled):active { transform: scale(0.97); }
 
-/* Inputs: filled iOS fields */
-body.ios-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-body.ios-admin textarea,
-body.ios-admin select,
-body.ios-admin button[role="combobox"] {
-  border-radius: 10px;
-  border-color: transparent;
-  background-color: rgba(118, 118, 128, 0.12);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
-}
-body.ios-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
-body.ios-admin textarea:focus,
-body.ios-admin select:focus {
+/* Inputs: white, visible 1px border, indigo focus ring */
+body.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+body.admin-ui textarea,
+body.admin-ui select,
+body.admin-ui button[role="combobox"] {
+  border-radius: 8px;
+  border: 1px solid #D0D5DD;
   background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+body.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover,
+body.admin-ui textarea:hover,
+body.admin-ui select:hover { border-color: #98A2B3; }
+body.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+body.admin-ui textarea:focus,
+body.admin-ui select:focus {
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
   outline: none;
-  border-color: rgba(0, 122, 255, 0.6);
-}
-body.ios-admin .bg-card input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-body.ios-admin [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
-  background-color: rgba(118, 118, 128, 0.1);
+  border-color: #4F46E5;
 }
 
-/* Tabs → segmented control */
-body.ios-admin [role="tablist"] {
-  background: rgba(118, 118, 128, 0.12);
-  border-radius: 13px;
-  padding: 4px;
+/* Tabs: underline style (not a segmented pill) */
+body.admin-ui [role="tablist"] {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid #E4E7EC;
+  padding: 0;
   height: auto;
-  gap: 2px;
+  gap: 4px;
   flex-wrap: wrap;
+  box-shadow: none;
 }
-body.ios-admin [role="tablist"] > [role="tab"] {
-  border-radius: 10px;
-  border-color: transparent;
-  font-size: 15px;
+body.admin-ui [role="tablist"] > [role="tab"] {
+  position: relative;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14.5px;
   font-weight: 500;
-  color: #3C3C43;
-  min-height: 40px;
-  padding: 9px 20px;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  color: #667085;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  box-shadow: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
-body.ios-admin [role="tablist"] > [role="tab"]:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.35); }
-body.ios-admin [role="tablist"] > [role="tab"][data-state="active"] {
-  background: #fff;
-  border-color: transparent;
-  color: #1C1C1E;
+body.admin-ui [role="tablist"] > [role="tab"]:hover { color: #101828; background: #F9FAFB; }
+body.admin-ui [role="tablist"] > [role="tab"]:focus-visible { outline: 2px solid rgba(79, 70, 229, 0.5); outline-offset: -2px; }
+body.admin-ui [role="tablist"] > [role="tab"][data-state="active"] {
+  background: transparent;
+  color: #4338CA;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+  border-bottom-color: #4F46E5;
+  box-shadow: none;
 }
-@media (max-width: 640px) { body.ios-admin [role="tablist"] > [role="tab"] { font-size: 14px; padding: 8px 14px; } }
+@media (max-width: 640px) { body.admin-ui [role="tablist"] > [role="tab"] { font-size: 13.5px; padding: 9px 12px; } }
 
-/* Tables: grouped-list look */
-body.ios-admin main table thead th {
+/* Tables */
+body.admin-ui main table thead th {
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #8E8E93;
-  background: transparent;
+  letter-spacing: 0.05em;
+  color: #667085;
+  background: #F9FAFB;
 }
-body.ios-admin main table tbody tr { border-color: rgba(60, 60, 67, 0.12); }
-body.ios-admin main table tbody tr:hover { background: rgba(0, 122, 255, 0.04); }
+body.admin-ui main table tbody tr { border-color: #EAECF0; }
+body.admin-ui main table tbody tr:hover { background: #F9FAFB; }
 
-/* Badges → pills */
-body.ios-admin .inline-flex.rounded-full.border,
-body.ios-admin .inline-flex.rounded-md.border.px-2\.5 { border-radius: 999px; }
+/* Badges */
+body.admin-ui .inline-flex.rounded-full.border,
+body.admin-ui .inline-flex.rounded-md.border.px-2\.5 { border-radius: 6px; }
 
-/* Dialogs and sheets: big radius, frosted backdrop */
-body.ios-admin [role="dialog"]:not([data-mobile="true"]):not([class*="inset-y-0"]),
-body.ios-admin [role="alertdialog"] {
-  border-radius: 22px;
-  border: 0;
+/* Dialogs and sheets: white, hairline border, soft lift */
+body.admin-ui [role="dialog"]:not([data-mobile="true"]):not([class*="inset-y-0"]),
+body.admin-ui [role="alertdialog"] {
+  border-radius: 14px;
+  border: 1px solid #E4E7EC;
   background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 30px 80px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.22), 0 4px 12px rgba(16, 24, 40, 0.08);
 }
-/* Dialog close button: small grey circle, like iOS */
-body.ios-admin [role="dialog"] > button[class*="absolute"] {
-  top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 999px; opacity: 1;
+body.admin-ui [role="dialog"] > button[class*="absolute"] {
+  top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 8px; opacity: 1;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(118, 118, 128, 0.14); color: #6C6C70;
+  background: transparent; color: #667085;
 }
-body.ios-admin [role="dialog"] > button[class*="absolute"]:hover { background: rgba(118, 118, 128, 0.24); }
+body.admin-ui [role="dialog"] > button[class*="absolute"]:hover { background: #F2F4F7; color: #101828; }
 
-/* Dim layer behind any dialog, side panel or hand-made popup: a soft grey, not black.
+/* Dim layer behind any dialog, side panel or hand-made popup.
    (The lightbox viewers that use bg-foreground/95 stay dark.) */
-body.ios-admin .fixed.inset-0[class*="bg-black/"],
-body.ios-admin .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) {
-  /* A plain dim, no blur: backdrop blur left a light strip along the top edge of the screen. */
-  background: rgba(28, 28, 30, 0.4);
-  animation: ios-scrim-in 0.2s ease-out;
+body.admin-ui .fixed.inset-0[class*="bg-black/"],
+body.admin-ui .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) {
+  background: rgba(16, 24, 40, 0.5);
+  animation: admin-scrim-in 0.18s ease-out;
 }
 /* A popup placed inside a "space-y-*" page container inherited that container's top margin, which pushed the
-   dim layer 24px down and left a light strip along the top of the screen. */
-body.ios-admin .fixed.inset-0 { margin: 0 !important; }
+   dim layer down and left a light strip along the top of the screen. */
+body.admin-ui .fixed.inset-0 { margin: 0 !important; }
 /* The card of a hand-made popup (the first box inside that layer) */
-body.ios-admin .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) > div,
-body.ios-admin .fixed.inset-0[class*="bg-black/"]:not([role]) > div {
+body.admin-ui .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) > div,
+body.admin-ui .fixed.inset-0[class*="bg-black/"]:not([role]) > div {
   background: #fff;
-  border: 0;
-  border-radius: 22px;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 30px 80px rgba(0, 0, 0, 0.22);
-  animation: ios-pop-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  border: 1px solid #E4E7EC;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.22), 0 4px 12px rgba(16, 24, 40, 0.08);
+  animation: admin-pop-in 0.2s ease-out;
 }
-@keyframes ios-scrim-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ios-pop-in { from { opacity: 0; transform: scale(0.94) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes admin-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes admin-pop-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
 
-/* Popup contents: titles, grouped detail lists */
-body.ios-admin .fixed.inset-0 h2 { letter-spacing: -0.015em; }
-body.ios-admin [role="dialog"] h2,
-body.ios-admin [role="dialog"] [class*="DialogTitle"] { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; }
-.ios-detail-list { border-radius: 14px; background: #F2F2F7; overflow: hidden; }
-.ios-detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 14px; font-size: 14px; }
-.ios-detail-row + .ios-detail-row { border-top: 1px solid rgba(60, 60, 67, 0.1); }
-.ios-detail-row > :first-child { color: #6C6C70; flex-shrink: 0; }
-.ios-detail-row > :last-child { text-align: right; font-weight: 500; color: #1C1C1E; overflow-wrap: anywhere; }
+/* Popup contents: titles, detail lists */
+body.admin-ui .fixed.inset-0 h2 { letter-spacing: -0.01em; }
+body.admin-ui [role="dialog"] h2,
+body.admin-ui [role="dialog"] [class*="DialogTitle"] { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; }
+.detail-list { border-radius: 10px; background: #fff; border: 1px solid #E4E7EC; overflow: hidden; }
+.detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 14px; font-size: 14px; }
+.detail-row + .detail-row { border-top: 1px solid #EAECF0; }
+.detail-row > :first-child { color: #667085; flex-shrink: 0; }
+.detail-row > :last-child { text-align: right; font-weight: 500; color: #101828; overflow-wrap: anywhere; }
 
 /* Menus and popovers */
-body.ios-admin [role="menu"],
-body.ios-admin [role="listbox"],
-body.ios-admin [data-radix-popper-content-wrapper] > div {
-  border-radius: 14px;
-  border-color: rgba(0, 0, 0, 0.06);
-  box-shadow: 0 10px 38px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+body.admin-ui [role="menu"],
+body.admin-ui [role="listbox"],
+body.admin-ui [data-radix-popper-content-wrapper] > div {
+  border-radius: 10px;
+  border-color: #E4E7EC;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
 }
 
-/* Switches in system green */
-body.ios-admin button[role="switch"][data-state="checked"] { background-color: #34C759; }
+/* Switches in the action colour */
+body.admin-ui button[role="switch"][data-state="checked"] { background-color: #4F46E5; }
 
 /* Thin scrollbars */
-body.ios-admin ::-webkit-scrollbar { width: 8px; height: 8px; }
-body.ios-admin ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
-body.ios-admin ::-webkit-scrollbar-track { background: transparent; }
+body.admin-ui ::-webkit-scrollbar { width: 8px; height: 8px; }
+body.admin-ui ::-webkit-scrollbar-thumb { background: rgba(16, 24, 40, 0.2); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+body.admin-ui ::-webkit-scrollbar-track { background: transparent; }
 
-/* ───────── Admin panel: layout consistency and finish (builds on the iOS theme above) ───────── */
+/* ───────── Admin panel: layout consistency and finish ───────── */
 
-/* White surfaces. "bg-background" is the grey page colour inside the admin, so dialogs, sheets and
+/* White surfaces. "bg-background" is the grey canvas inside the admin, so dialogs, sheets and
    outline buttons that use it would turn grey. */
-body.ios-admin [role="dialog"],
-body.ios-admin [role="alertdialog"],
-body.ios-admin .bg-background { background-color: #fff; }
-body.ios-admin main .bg-background { background-color: #fff; }
+body.admin-ui [role="dialog"],
+body.admin-ui [role="alertdialog"],
+body.admin-ui .bg-background { background-color: #fff; }
+body.admin-ui main .bg-background { background-color: #fff; }
 
-/* Cards in a grid line up: same height per row, and a wrapper (animation div) around a card does not
-   stop the card from filling its cell. */
-body.ios-admin main .grid { align-items: stretch; }
-body.ios-admin main .grid > * { min-width: 0; }
-body.ios-admin main .grid > div:has(> [class*="bg-card"]:only-child) > [class*="bg-card"] { height: 100%; }
+/* Cards in a grid line up: same height per row. */
+body.admin-ui main .grid { align-items: stretch; }
+body.admin-ui main .grid > * { min-width: 0; }
+body.admin-ui main .grid > div:has(> [class*="bg-card"]:only-child) > [class*="bg-card"] { height: 100%; }
 
 /* Figures never wrap or break onto two lines */
-body.ios-admin main .tabular-nums,
-body.ios-admin main td { font-variant-numeric: tabular-nums; }
+body.admin-ui main .tabular-nums,
+body.admin-ui main td { font-variant-numeric: tabular-nums; }
 
 /* Page titles and intro text: one consistent scale */
-body.ios-admin main h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }
-body.ios-admin main h1 + p { font-size: 0.875rem; color: #6C6C70; margin-top: 0.125rem; }
-body.ios-admin main .text-lg.font-semibold,
-body.ios-admin main [class*="CardTitle"],
-body.ios-admin main h3.text-lg { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+body.admin-ui main h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }
+body.admin-ui main h1 + p { font-size: 0.875rem; color: #667085; margin-top: 0.125rem; }
+body.admin-ui main .text-lg.font-semibold,
+body.admin-ui main [class*="CardTitle"],
+body.admin-ui main h3.text-lg { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
 
-/* Tables: clean grouped-list rows inside a card, sticky head, comfortable cells */
-body.ios-admin main table { border-collapse: separate; border-spacing: 0; }
-body.ios-admin main table thead th {
+/* Tables: header band, hairline rows, comfortable cells */
+body.admin-ui main table { border-collapse: separate; border-spacing: 0; }
+body.admin-ui main table thead th {
   padding: 10px 14px;
-  background: #FAFAFC;
-  border-bottom: 1px solid rgba(60, 60, 67, 0.12);
+  border-bottom: 1px solid #E4E7EC;
   white-space: nowrap;
 }
-body.ios-admin main table thead th:first-child { border-top-left-radius: 12px; }
-body.ios-admin main table thead th:last-child { border-top-right-radius: 12px; }
-body.ios-admin main table tbody td { padding: 12px 14px; border-bottom: 1px solid rgba(60, 60, 67, 0.08); }
-body.ios-admin main table tbody tr:last-child td { border-bottom: 0; }
-body.ios-admin main .overflow-x-auto,
-body.ios-admin main .overflow-auto:has(> table) { border-radius: 14px; }
+body.admin-ui main table tbody td { padding: 12px 14px; border-bottom: 1px solid #EAECF0; }
+body.admin-ui main table tbody tr:last-child td { border-bottom: 0; }
+body.admin-ui main .overflow-x-auto,
+body.admin-ui main .overflow-auto:has(> table) { border-radius: 10px; }
 
 /* Buttons: sizes and finish */
-body.ios-admin main button[class*="bg-primary"]:not([role="tab"]):not([role="switch"]) { font-weight: 600; box-shadow: 0 1px 2px rgba(0, 122, 255, 0.25); }
-body.ios-admin main button[class*="border-input"] { background-color: #fff; border-color: rgba(60, 60, 67, 0.18); }
-body.ios-admin main button[class*="border-input"]:hover { background-color: #F2F2F7; }
-body.ios-admin main button:focus-visible,
-body.ios-admin main a:focus-visible { outline: 2px solid rgba(0, 122, 255, 0.6); outline-offset: 2px; }
+body.admin-ui main button[class*="bg-primary"]:not([role="tab"]):not([role="switch"]) { font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12); }
+body.admin-ui main button[class*="bg-primary"]:not([role="tab"]):not([role="switch"]):hover { background-color: #4338CA; }
+body.admin-ui main button[class*="border-input"] { background-color: #fff; border-color: #D0D5DD; color: #344054; }
+body.admin-ui main button[class*="border-input"]:hover { background-color: #F9FAFB; }
+body.admin-ui main button:focus-visible,
+body.admin-ui main a:focus-visible { outline: 2px solid rgba(79, 70, 229, 0.6); outline-offset: 2px; }
 
-/* Status pills (Badge): softer, smaller, rounded */
-body.ios-admin main .inline-flex.items-center.rounded-full,
-body.ios-admin main .inline-flex.items-center.rounded-md.px-2\.5 { font-size: 0.6875rem; font-weight: 600; padding: 2px 9px; line-height: 1.3; }
+/* Status pills (Badge): small, square-ish */
+body.admin-ui main .inline-flex.items-center.rounded-full,
+body.admin-ui main .inline-flex.items-center.rounded-md.px-2\.5 { font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; line-height: 1.3; }
 
 /* Phones: tighter page padding, tables scroll sideways inside their card */
 @media (max-width: 640px) {
-  body.ios-admin main { padding: 12px; }
-  body.ios-admin main h1 { font-size: 1.375rem; }
+  body.admin-ui main { padding: 12px; }
+  body.admin-ui main h1 { font-size: 1.375rem; }
 }
+
+/* Underline tabs span the content width so the baseline runs across the page. */
+body.admin-ui main > [role="tablist"], body.admin-ui main [role="tablist"] { width: 100%; }

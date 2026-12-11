@@ -108,7 +108,7 @@ function CopyId({ text }: { text: string }) {
       className="group inline-flex max-w-[150px] items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
     >
       <span className="truncate">{text}</span>
-      {done ? <Check className="h-3.5 w-3.5 shrink-0 text-[#248A3D]" /> : <Copy className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />}
+      {done ? <Check className="h-3.5 w-3.5 shrink-0 text-[#027A48]" /> : <Copy className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />}
     </button>
   );
 }
@@ -116,10 +116,10 @@ function CopyId({ text }: { text: string }) {
 /** Whether the receipt and the WhatsApp message went out: the two things an admin chases. */
 function DeliveryCell({ d }: { d: any }) {
   if (d.status !== "completed" && d.status !== "paid") return <span className="text-muted-foreground">—</span>;
-  const wa = d.whatsappReceiptSentAt ? ["WhatsApp sent", "text-[#248A3D]"] : d.whatsappReceiptError ? ["WhatsApp failed", "text-[#D70015]"] : ["WhatsApp not sent", "text-muted-foreground"];
+  const wa = d.whatsappReceiptSentAt ? ["WhatsApp sent", "text-[#027A48]"] : d.whatsappReceiptError ? ["WhatsApp failed", "text-[#B42318]"] : ["WhatsApp not sent", "text-muted-foreground"];
   return (
     <div className="flex flex-col gap-0.5 whitespace-nowrap text-xs font-medium">
-      <span className={d.receiptNumber ? "text-[#248A3D]" : "text-[#C93400]"}>● {d.receiptNumber ? "Receipt issued" : "Receipt pending"}</span>
+      <span className={d.receiptNumber ? "text-[#027A48]" : "text-[#B54708]"}>● {d.receiptNumber ? "Receipt issued" : "Receipt pending"}</span>
       <span className={wa[1]}>● {wa[0]}</span>
     </div>
   );
@@ -531,7 +531,7 @@ export default function AdminDonations() {
                 >
                   {c.label}
                   {attention > 0 && (
-                    <span className={`rounded-full px-1.5 text-xs font-semibold ${on ? "bg-white/25 text-white" : "bg-[#FF3B30]/12 text-[#D70015]"}`}>{attention}</span>
+                    <span className={`rounded-full px-1.5 text-xs font-semibold ${on ? "bg-white/25 text-white" : "bg-[#F04438]/12 text-[#B42318]"}`}>{attention}</span>
                   )}
                 </button>
               );
@@ -654,7 +654,7 @@ export default function AdminDonations() {
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                           {wa && (
-                            <a href={wa} target="_blank" rel="noreferrer" title="Message on WhatsApp" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white text-[#248A3D] hover:bg-muted">
+                            <a href={wa} target="_blank" rel="noreferrer" title="Message on WhatsApp" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white text-[#027A48] hover:bg-muted">
                               <MessageCircle className="h-4 w-4" />
                             </a>
                           )}

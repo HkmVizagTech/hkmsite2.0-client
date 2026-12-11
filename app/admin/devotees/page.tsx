@@ -45,7 +45,7 @@ function DevoteeCell({ d }: { d: Devotee }) {
   const label = d.devoteeCode || `ID ${d.devoteeId}`;
   return (
     <div className="flex flex-col items-start gap-0.5" title={`DCC enrolledBy id ${d.devoteeId}${d.devoteeName ? ` · ${d.devoteeName}` : ""}`}>
-      <span className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${d.devoteeCode ? "bg-[#007AFF]/10 text-[#0A6CDC]" : "bg-black/[0.06] text-muted-foreground"}`}>
+      <span className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${d.devoteeCode ? "bg-[#4F46E5]/10 text-[#4338CA]" : "bg-black/[0.06] text-muted-foreground"}`}>
         {label}
       </span>
       {d.devoteeName && <span className="max-w-[150px] truncate text-xs text-muted-foreground">{d.devoteeName}</span>}

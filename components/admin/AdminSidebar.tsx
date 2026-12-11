@@ -132,7 +132,7 @@ const AdminSidebar = () => {
   const renderGroup = (label: string, items: NavItem[]) => (
     <SidebarGroup className="px-0 py-1">
       {!collapsed && (
-        <SidebarGroupLabel className="h-7 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">
+        <SidebarGroupLabel className="h-7 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
           {label}
         </SidebarGroupLabel>
       )}
@@ -148,15 +148,15 @@ const AdminSidebar = () => {
                     onClick={() => isMobile && setOpenMobile(false)}
                     className={`relative flex h-auto items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center ${
                       active
-                        ? "!bg-[#EEF3FF] !text-[#1D4ED8] font-semibold hover:!bg-[#EEF3FF]"
-                        : "text-[#475467] hover:!bg-[#F2F4F7] hover:!text-[#101828]"
+                        ? "!bg-white/10 !text-white font-semibold hover:!bg-white/10"
+                        : "text-[#CBD5E1] hover:!bg-white/5 hover:!text-white"
                     }`}
                   >
                     {active && !collapsed && (
-                      <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#2563EB]" />
+                      <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#F59E0B]" />
                     )}
                     <item.icon
-                      className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#2563EB]" : "text-[#667085]"}`}
+                      className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#FBBF24]" : "text-[#94A3B8]"}`}
                       strokeWidth={1.75}
                     />
                     {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
@@ -171,8 +171,8 @@ const AdminSidebar = () => {
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-[#EAECF0]">
-      <SidebarContent className="gap-1 bg-white px-2 pb-2 pt-4">
+    <Sidebar collapsible="icon" className="border-r border-[#1E293B]">
+      <SidebarContent className="gap-1 bg-[#0F172A] px-2 pb-2 pt-4">
         {!collapsed && (
           <div className="mb-3 flex items-center gap-2.5 px-2">
             <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] border border-[#EAECF0] bg-white">
@@ -188,8 +188,8 @@ const AdminSidebar = () => {
               />
             </div>
             <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-tight text-[#101828]">HKM Vizag</div>
-              <div className="text-[11px] text-[#667085]">Admin Panel</div>
+              <div className="text-[15px] font-semibold tracking-tight text-white">HKM Vizag</div>
+              <div className="text-[11px] text-[#94A3B8]">Admin Panel</div>
             </div>
           </div>
         )}
@@ -214,22 +214,22 @@ const AdminSidebar = () => {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-[#EAECF0] bg-white p-2">
+      <SidebarFooter className="border-t border-[#1E293B] bg-[#0F172A] p-2">
         {!collapsed && user && (
-          <div className="mb-1 flex items-center gap-2.5 rounded-[10px] border border-[#EAECF0] bg-[#F9FAFB] px-2.5 py-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E0EAFF] text-[13px] font-semibold text-[#1D4ED8]">
+          <div className="mb-1 flex items-center gap-2.5 rounded-[10px] border border-white/10 bg-white/5 px-2.5 py-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F59E0B] text-[13px] font-semibold text-[#1C1917]">
               {initialsOf(user.name, user.email)}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold text-[#101828]">{user.name || user.email}</div>
-              <div className="truncate text-[11px] text-[#667085]">{ROLE_LABEL[user.role] || user.role}</div>
+              <div className="truncate text-[13px] font-semibold text-white">{user.name || user.email}</div>
+              <div className="truncate text-[11px] text-[#94A3B8]">{ROLE_LABEL[user.role] || user.role}</div>
             </div>
           </div>
         )}
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start rounded-lg text-[13px] font-medium text-[#B42318] hover:bg-[#FEF3F2] hover:text-[#B42318]"
+          className="w-full justify-start rounded-lg text-[13px] font-medium text-[#FDA29B] hover:bg-white/5 hover:text-[#FECDCA]"
           onClick={logout}
         >
           <LogOut className="mr-2 h-4 w-4" />

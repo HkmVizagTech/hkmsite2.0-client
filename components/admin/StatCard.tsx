@@ -11,16 +11,16 @@ import { Card } from "@/components/ui/card";
 
 type Tone = "green" | "blue" | "purple" | "orange" | "red" | "pink" | "teal" | "gray";
 
-// iOS system colours: [icon tile background, icon colour]
+// Icon tile colours: [tile background, icon colour]
 const TONES: Record<Tone, [string, string]> = {
-  green: ["rgba(52,199,89,0.14)", "#248A3D"],
-  blue: ["rgba(0,122,255,0.12)", "#0A6CDC"],
-  purple: ["rgba(175,82,222,0.13)", "#8944AB"],
-  orange: ["rgba(255,149,0,0.14)", "#C93400"],
-  red: ["rgba(255,59,48,0.12)", "#D70015"],
-  pink: ["rgba(255,45,85,0.12)", "#D30F45"],
-  teal: ["rgba(48,176,199,0.14)", "#0E7F91"],
-  gray: ["rgba(142,142,147,0.16)", "#636366"],
+  green: ["#ECFDF3", "#027A48"],
+  blue: ["#EEF2FF", "#4338CA"],
+  purple: ["#F4EBFF", "#6941C6"],
+  orange: ["#FFF6ED", "#B54708"],
+  red: ["#FEF3F2", "#B42318"],
+  pink: ["#FDF2FA", "#C11574"],
+  teal: ["#F0FDF9", "#0E7090"],
+  gray: ["#F2F4F7", "#475467"],
 };
 
 export type StatCardProps = {
@@ -42,7 +42,7 @@ export function StatCard({ label, value, icon: Icon, sub, tone = "blue", change,
   const clickable = !!onClick;
   return (
     <Card
-      className={`h-full min-w-0 ${clickable ? "cursor-pointer transition-shadow hover:shadow-md active:scale-[0.99]" : ""}`}
+      className={`h-full min-w-0 ${clickable ? "cursor-pointer transition-colors hover:border-[#C7D2FE]" : ""}`}
       onClick={onClick}
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -53,7 +53,7 @@ export function StatCard({ label, value, icon: Icon, sub, tone = "blue", change,
           <p className="truncate text-[13px] font-medium leading-5 text-muted-foreground" title={label}>
             {label}
           </p>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: bg, color: fg }}>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: bg, color: fg }}>
             <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} />
           </span>
         </div>
@@ -61,7 +61,7 @@ export function StatCard({ label, value, icon: Icon, sub, tone = "blue", change,
           <p className="whitespace-nowrap text-[26px] font-bold leading-none tracking-tight tabular-nums text-foreground">{value}</p>
           {caption && (
             <p
-              className={`mt-2 flex items-center gap-1 truncate text-xs ${change ? (positive ? "text-[#248A3D]" : "text-[#D70015]") : "text-muted-foreground"}`}
+              className={`mt-2 flex items-center gap-1 truncate text-xs ${change ? (positive ? "text-[#027A48]" : "text-[#B42318]") : "text-muted-foreground"}`}
               title={caption}
             >
               {change && (positive ? <TrendingUp className="h-3 w-3 shrink-0" /> : <TrendingDown className="h-3 w-3 shrink-0" />)}
