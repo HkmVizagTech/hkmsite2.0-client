@@ -60,7 +60,7 @@ const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   ["odana shashthi", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984858587-tmp-odana-shashthi.webp"],
   ["snana yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984859163-tmp-snana-yatra.webp"],
   ["vishvarupa", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984861697-tmp-vishvarupa.webp"],
-  ["hanuman", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984130308-tmp-hanuman-jayanti.webp"],
+  ["hanuman", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984945055-tmp-hanuman-lanka.webp"],
   ["parashurama", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984131505-tmp-parashurama-jayanti.webp"],
   ["kurma", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984132414-tmp-kurma-jayanti.webp"],
   ["buddha", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984133438-tmp-buddha-purnima.webp"],
