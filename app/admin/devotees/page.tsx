@@ -12,7 +12,7 @@ import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Users, Mail, Phone, MapPin, Eye, Download, Crown, UserPlus, X } from "lucide-react";
+import { Search, Users, Mail, Phone, MapPin, Eye, Download, Crown, UserPlus, X, IndianRupee } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
@@ -33,6 +33,8 @@ interface Devotee {
   devoteeCode?: string;
   devoteeName?: string;
 }
+
+type Summary = { donors: number; amount: number; donations: number; patrons: number; newDonors: number };
 
 type DevoteeFilter = { key: string; code: string; id: number; name: string; donors: number };
 
@@ -57,6 +59,7 @@ export default function AdminDevotees() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [devoteeFilter, setDevoteeFilter] = useState("all");
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [devoteeOptions, setDevoteeOptions] = useState<DevoteeFilter[]>([]);
   const [selectedDevotee, setSelectedDevotee] = useState<Devotee | null>(null);
 
@@ -74,6 +77,7 @@ export default function AdminDevotees() {
         setDevotees(data.devotees || []);
         setTotal(data.total || 0);
         setDevoteeOptions(data.devoteeFilters || []);
+        setSummary(data.summary || null);
       }
     } catch {}
     setLoading(false);
@@ -104,11 +108,16 @@ export default function AdminDevotees() {
     URL.revokeObjectURL(url);
   };
 
-  const patrons = devotees.filter((d) => d.status === "patron").length;
-  const newThisMonth = devotees.filter((d) => {
-    const days = (Date.now() - new Date(d.firstDonation).getTime()) / 86400000;
-    return days <= 30;
-  }).length;
+  // Totals for everything the filters match (the server adds them up, so they cover every page, not just the rows shown).
+  const patrons = summary?.patrons ?? devotees.filter((d) => d.status === "patron").length;
+  const newThisMonth = summary?.newDonors ?? devotees.filter((d) => d.status === "new").length;
+  const totalAmount = summary?.amount ?? devotees.reduce((t, d) => t + d.totalAmount, 0);
+  const filtersOn = !!(search || statusFilter !== "all" || devoteeFilter !== "all");
+  const filterLabel = [
+    devoteeFilter !== "all" ? devoteeOptions.find((o) => o.key === devoteeFilter)?.code || devoteeFilter : "",
+    statusFilter !== "all" ? statusFilter : "",
+    search ? `"${search}"` : "",
+  ].filter(Boolean).join(" · ");
 
   const initials = (name: string) => name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 
@@ -126,10 +135,17 @@ export default function AdminDevotees() {
         </Button>
       </div>
 
-      <StatGrid>
-        <StatCard label="Total Donors" value={total} icon={Users} tone="blue" />
-        <StatCard label="Patrons" value={patrons} icon={Crown} tone="orange" />
-        <StatCard label="New (Last 30 Days)" value={newThisMonth} icon={UserPlus} tone="green" />
+      <StatGrid cols={4}>
+        <StatCard label={filtersOn ? "Donors (filtered)" : "Total Donors"} value={total} icon={Users} tone="blue" sub={filtersOn ? filterLabel : undefined} />
+        <StatCard
+          label={filtersOn ? "Amount (filtered)" : "Total Amount"}
+          value={`₹${totalAmount.toLocaleString("en-IN")}`}
+          icon={IndianRupee}
+          tone="green"
+          sub={`${(summary?.donations ?? 0).toLocaleString("en-IN")} donation${summary?.donations === 1 ? "" : "s"} by these donors`}
+        />
+        <StatCard label="Patrons" value={patrons} icon={Crown} tone="orange" sub="₹1,00,000 and above" />
+        <StatCard label="New (Last 30 Days)" value={newThisMonth} icon={UserPlus} tone="teal" />
       </StatGrid>
 
       <div className="flex flex-col sm:flex-row gap-3">
