@@ -106,8 +106,8 @@ const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   ["gita jayanti", "/assets/home-event-gita-jayanti.webp"],
   ["govardhan", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789476038584-1789476037499-govardhan-desk.webp"],
   ["annakut", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789476038584-1789476037499-govardhan-desk.webp"],
-  ["rath yatra", "/assets/home-banner-jagannatha-rath-yatra.webp"],
-  ["ratha yatra", "/assets/home-banner-jagannatha-rath-yatra.webp"],
+  ["rath yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796985067799-tmp-ratha-yatra.webp"],
+  ["ratha yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796985067799-tmp-ratha-yatra.webp"],
   ["ekadashi", "/assets/gallery-darshan-1.jpg"],
 ];
 
