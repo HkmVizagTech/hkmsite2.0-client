@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 
 import { useState } from "react";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,26 +75,11 @@ export default function AdminNotifications() {
 
       {
 }
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Total Sent</p>
-            <p className="text-2xl font-bold mt-1">{notifications.filter(n => n.status === "sent").length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Scheduled</p>
-            <p className="text-2xl font-bold mt-1">{notifications.filter(n => n.status === "scheduled").length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Drafts</p>
-            <p className="text-2xl font-bold mt-1">{notifications.filter(n => n.status === "draft").length}</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatGrid>
+        <StatCard label="Total Sent" value={notifications.filter(n => n.status === "sent").length} icon={Send} tone="green" />
+        <StatCard label="Scheduled" value={notifications.filter(n => n.status === "scheduled").length} icon={Clock} tone="blue" />
+        <StatCard label="Drafts" value={notifications.filter(n => n.status === "draft").length} icon={Bell} tone="gray" />
+      </StatGrid>
 
       {
 }

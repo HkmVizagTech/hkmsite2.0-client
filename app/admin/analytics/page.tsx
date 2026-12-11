@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 import { authFetch } from "@/lib/authClient";
 
 import { useEffect, useState } from "react";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -71,35 +72,11 @@ export default function AdminAnalytics() {
         <p className="py-16 text-center text-muted-foreground">Loading…</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-green-500/10 text-green-600"><IndianRupee className="w-5 h-5" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Successful Payments</p>
-                  <p className="text-xl font-bold">{totalCompleted}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-blue-500/10 text-blue-600"><TrendingUp className="w-5 h-5" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Payment Success Rate</p>
-                  <p className="text-xl font-bold">{successRate !== null ? `${successRate}%` : "—"}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-pink-500/10 text-pink-600"><Users className="w-5 h-5" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Donation Attempts</p>
-                  <p className="text-xl font-bold">{totalAttempted}</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <StatGrid>
+            <StatCard label="Successful Payments" value={totalCompleted} icon={IndianRupee} tone="green" />
+            <StatCard label="Payment Success Rate" value={successRate !== null ? `${successRate}%` : "—"} icon={TrendingUp} tone="blue" />
+            <StatCard label="Total Donation Attempts" value={totalAttempted} icon={Users} tone="pink" />
+          </StatGrid>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <Card className="lg:col-span-2">

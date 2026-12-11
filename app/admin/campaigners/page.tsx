@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 import { authFetch } from "@/lib/authClient";
 
 import { useState, useEffect } from "react";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -216,30 +217,12 @@ export default function AdminCampaigners() {
       </div>
 
       {/* Totals */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card><CardContent className="p-4 text-center">
-          <p className="text-2xl font-bold">{campaigners.length}</p>
-          <p className="text-xs text-muted-foreground">Campaigners{pendingCount > 0 ? ` · ${pendingCount} pending` : ""}</p>
-        </CardContent></Card>
-        <Card><CardContent className="p-4 text-center">
-          <p className="flex items-center justify-center gap-1 text-2xl font-bold">
-            <IndianRupee className="h-5 w-5" />{totals.raised.toLocaleString("en-IN")}
-          </p>
-          <p className="text-xs text-muted-foreground">Raised via campaigners</p>
-        </CardContent></Card>
-        <Card><CardContent className="p-4 text-center">
-          <p className="flex items-center justify-center gap-1 text-2xl font-bold">
-            <Ruler className="h-5 w-5" />{totals.sqft.toLocaleString("en-IN")}
-          </p>
-          <p className="text-xs text-muted-foreground">Sq ft attributed</p>
-        </CardContent></Card>
-        <Card><CardContent className="p-4 text-center">
-          <p className="flex items-center justify-center gap-1 text-2xl font-bold">
-            <Users className="h-5 w-5" />{totals.donors.toLocaleString("en-IN")}
-          </p>
-          <p className="text-xs text-muted-foreground">Donations via links</p>
-        </CardContent></Card>
-      </div>
+      <StatGrid cols={4}>
+        <StatCard label="Campaigners" value={campaigners.length} icon={Megaphone} tone="orange" sub={pendingCount > 0 ? `${pendingCount} pending` : "All approved"} />
+        <StatCard label="Raised via campaigners" value={`₹${totals.raised.toLocaleString("en-IN")}`} icon={IndianRupee} tone="green" />
+        <StatCard label="Sq ft attributed" value={totals.sqft.toLocaleString("en-IN")} icon={Ruler} tone="blue" />
+        <StatCard label="Donations via links" value={totals.donors.toLocaleString("en-IN")} icon={Users} tone="purple" />
+      </StatGrid>
 
       {/* Type filter */}
       <div className="flex gap-2">

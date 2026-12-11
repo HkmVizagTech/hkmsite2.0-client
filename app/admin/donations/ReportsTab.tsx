@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react";
 import { authFetch } from "@/lib/authClient";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,9 +100,6 @@ export default function ReportsTab() {
     URL.revokeObjectURL(url);
   };
 
-  const trend = data?.summary.percentChange;
-  const TrendIcon = trend == null ? Minus : trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : Minus;
-  const trendColor = trend == null ? "text-muted-foreground" : trend > 0 ? "text-green-600" : trend < 0 ? "text-red-600" : "text-muted-foreground";
 
   return (
     <div className="space-y-6">
@@ -156,47 +154,18 @@ export default function ReportsTab() {
           </div>
 
           {/* Summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Raised</p>
-                    <p className="text-2xl font-bold mt-1">₹{data.summary.totalAmount.toLocaleString("en-IN")}</p>
-                    {data.summary.percentChange !== null && (
-                      <span className={`flex items-center gap-1 text-xs mt-1 ${trendColor}`}>
-                        <TrendIcon className="h-3.5 w-3.5" />
-                        {Math.abs(data.summary.percentChange)}% vs previous period
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-muted text-green-600"><IndianRupee className="w-5 h-5" /></div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Donations</p>
-                    <p className="text-2xl font-bold mt-1">{data.summary.count}</p>
-                    <span className="text-xs text-muted-foreground">
-                      previous period: {data.summary.previousPeriod.count}
-                    </span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-muted text-blue-500"><Receipt className="w-5 h-5" /></div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5">
-                <div>
-                  <p className="text-sm text-muted-foreground">Average Donation</p>
-                  <p className="text-2xl font-bold mt-1">₹{data.summary.avgDonation.toLocaleString("en-IN")}</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <StatGrid>
+            <StatCard
+              label="Total Raised"
+              value={`₹${data.summary.totalAmount.toLocaleString("en-IN")}`}
+              icon={IndianRupee}
+              tone="green"
+              change={data.summary.percentChange !== null ? `${Math.abs(data.summary.percentChange)}% vs previous period` : undefined}
+              positive={(data.summary.percentChange ?? 0) >= 0}
+            />
+            <StatCard label="Donations" value={data.summary.count} icon={Receipt} tone="blue" sub={`Previous period: ${data.summary.previousPeriod.count}`} />
+            <StatCard label="Average Donation" value={`₹${data.summary.avgDonation.toLocaleString("en-IN")}`} icon={TrendingUp} tone="purple" />
+          </StatGrid>
 
           {/* Trend chart */}
           {data.series.length > 1 && (

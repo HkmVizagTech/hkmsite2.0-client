@@ -21,6 +21,7 @@ import {
 } from "recharts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UtmBuilderTab from "@/app/donations/admin/UtmBuilderTab";
+import { StatCard, StatGrid, type StatCardProps } from "@/components/admin/StatCard";
 import SiteUtmAnalyticsTab from "./SiteUtmAnalyticsTab";
 import ManualEntryTab from "./ManualEntryTab";
 import ReportsTab from "./ReportsTab";
@@ -330,33 +331,20 @@ export default function AdminDonations() {
         </div>
       ) : stats ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-            {[
-              { label: "Total Collected", value: `₹${stats.totalCollected.toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.totalCompletedCount} completed`, color: "text-green-600" },
-              { label: "Today", value: `₹${(stats.today?.value || 0).toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.today?.count || 0} completed today`, color: "text-green-600" },
-              { label: "This Month", value: `₹${stats.thisMonth.value.toLocaleString("en-IN")}`, icon: TrendingUp, sub: stats.thisMonth.changePct !== null ? `${stats.thisMonth.changePct >= 0 ? "+" : ""}${stats.thisMonth.changePct}% vs last month` : stats.thisMonth.label, color: "text-primary" },
-              { label: "Total Donors", value: stats.totalDonors.toLocaleString("en-IN"), icon: Users, sub: "Unique donors", color: "text-blue-500" },
-              { label: "Transactions", value: stats.totalTransactions.toLocaleString("en-IN"), icon: Calendar, sub: "All records", color: "text-purple-500" },
-              { label: "Needs Attention", value: String(stats.needsAttentionCount || 0), icon: AlertTriangle, sub: "Receipt / WhatsApp issues", color: stats.needsAttentionCount > 0 ? "text-red-500" : "text-green-600", onClick: stats.needsAttentionCount > 0 ? () => { setStatusFilter("needs_attention"); setPage(1); } : undefined },
-            ].map((stat, i) => (
-              <motion.div key={stat.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                <Card className={stat.onClick ? "cursor-pointer hover:ring-2 hover:ring-primary/30 transition-shadow" : ""} onClick={stat.onClick}>
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">{stat.label}</p>
-                        <p className="text-2xl font-bold mt-1">{stat.value}</p>
-                        <span className="text-xs text-muted-foreground">{stat.sub}</span>
-                      </div>
-                      <div className={`p-2.5 rounded-xl bg-muted ${stat.color}`}>
-                        <stat.icon className="w-5 h-5" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+          <StatGrid cols={6}>
+            {([
+              { label: "Total Collected", value: `₹${stats.totalCollected.toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.totalCompletedCount} completed`, tone: "green" },
+              { label: "Today", value: `₹${(stats.today?.value || 0).toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.today?.count || 0} completed today`, tone: "green" },
+              { label: "This Month", value: `₹${stats.thisMonth.value.toLocaleString("en-IN")}`, icon: TrendingUp, sub: stats.thisMonth.changePct !== null ? `${stats.thisMonth.changePct >= 0 ? "+" : ""}${stats.thisMonth.changePct}% vs last month` : stats.thisMonth.label, tone: "blue" },
+              { label: "Total Donors", value: stats.totalDonors.toLocaleString("en-IN"), icon: Users, sub: "Unique donors", tone: "teal" },
+              { label: "Transactions", value: stats.totalTransactions.toLocaleString("en-IN"), icon: Calendar, sub: "All records", tone: "purple" },
+              { label: "Needs Attention", value: String(stats.needsAttentionCount || 0), icon: AlertTriangle, sub: stats.needsAttentionCount > 0 ? "Tap to review" : "All clear", tone: stats.needsAttentionCount > 0 ? "red" : "green", onClick: stats.needsAttentionCount > 0 ? () => { setStatusFilter("needs_attention"); setPage(1); } : undefined },
+            ] as StatCardProps[]).map((stat, i) => (
+              <motion.div key={stat.label} className="h-full" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                <StatCard {...stat} />
               </motion.div>
             ))}
-          </div>
+          </StatGrid>
 
           {/* Charts — real data */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

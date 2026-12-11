@@ -16,6 +16,7 @@ import {
   LineChart, Line, PieChart, Pie, Cell,
 } from "recharts";
 import { useAuth } from "@/contexts/AuthContext";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
 const COLORS = ["hsl(30,85%,50%)", "hsl(350,45%,35%)", "hsl(42,90%,55%)", "hsl(200,70%,50%)", "hsl(150,60%,40%)", "hsl(270,50%,55%)"];
@@ -70,20 +71,20 @@ export default function AdminDashboard() {
           change: stats.donationChangePct !== null ? `${stats.donationChangePct >= 0 ? "+" : ""}${stats.donationChangePct}%` : null,
           positive: (stats.donationChangePct ?? 0) >= 0,
           icon: IndianRupee,
-          color: "text-green-600",
+          tone: "green" as const,
         },
-        { label: "Events This Month", value: String(stats.eventsThisMonth), icon: CalendarDays, color: "text-primary" },
+        { label: "Events This Month", value: String(stats.eventsThisMonth), icon: CalendarDays, tone: "blue" as const },
         {
           label: "Gallery Images",
           value: String(stats.galleryImages),
           change: stats.galleryNewThisMonth > 0 ? `+${stats.galleryNewThisMonth}` : null,
           positive: true,
           icon: Image,
-          color: "text-purple-500",
+          tone: "purple" as const,
         },
-        { label: "Donors", value: String(stats.devoteesCount), icon: Users, color: "text-pink-500" },
-        { label: "Published Blogs", value: String(stats.publishedBlogs), icon: FileText, color: "text-amber-500" },
-        { label: "New Messages", value: String(stats.newMessages), icon: Mail, color: "text-blue-500" },
+        { label: "Donors", value: String(stats.devoteesCount), icon: Users, tone: "pink" as const },
+        { label: "Published Blogs", value: String(stats.publishedBlogs), icon: FileText, tone: "orange" as const },
+        { label: "New Messages", value: String(stats.newMessages), icon: Mail, tone: "teal" as const },
       ]
     : [];
 
@@ -100,30 +101,13 @@ export default function AdminDashboard() {
         <p className="py-16 text-center text-muted-foreground">Couldn't load dashboard stats.</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <StatGrid>
             {statCards.map((stat, i) => (
-              <motion.div key={stat.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                <Card>
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">{stat.label}</p>
-                        <p className="text-2xl font-bold mt-1">{stat.value}</p>
-                        {stat.change && (
-                          <span className={`text-xs flex items-center gap-1 mt-1 ${stat.positive ? "text-green-600" : "text-red-500"}`}>
-                            {stat.positive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />} {stat.change}
-                          </span>
-                        )}
-                      </div>
-                      <div className={`p-2.5 rounded-xl bg-muted ${stat.color}`}>
-                        <stat.icon className="w-5 h-5" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+              <motion.div key={stat.label} className="h-full" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                <StatCard label={stat.label} value={stat.value} icon={stat.icon} tone={stat.tone} change={stat.change ?? undefined} positive={stat.positive} />
               </motion.div>
             ))}
-          </div>
+          </StatGrid>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <Card className="lg:col-span-2">

@@ -8,12 +8,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { authFetch } from "@/lib/authClient";
 import { useAuth } from "@/contexts/AuthContext";
+import { StatCard, StatGrid } from "@/components/admin/StatCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, Eye, Megaphone, FileText, CalendarRange } from "lucide-react";
+import { Loader2, Eye, Megaphone, FileText, CalendarRange, IndianRupee, HandHeart, Layers } from "lucide-react";
 
 const apiUrl = () => (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
 
@@ -164,20 +165,11 @@ export default function SiteUtmAnalyticsTab() {
         </div>
       ) : (
       <>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Card><CardContent className="p-4 text-center">
-          <p className="text-2xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</p>
-          <p className="text-xs text-muted-foreground">{limited ? "Raised by these links" : "Total raised"}{dateFrom || dateTo ? " (selected range)" : limited ? "" : " (all campaigns)"}</p>
-        </CardContent></Card>
-        <Card><CardContent className="p-4 text-center">
-          <p className="text-2xl font-bold">{totalCount}</p>
-          <p className="text-xs text-muted-foreground">Total completed donations</p>
-        </CardContent></Card>
-        <Card><CardContent className="p-4 text-center">
-          <p className="text-2xl font-bold">{stats.length}</p>
-          <p className="text-xs text-muted-foreground">Distinct campaign/source combos</p>
-        </CardContent></Card>
-      </div>
+      <StatGrid>
+        <StatCard label={`${limited ? "Raised by these links" : "Total raised"}${dateFrom || dateTo ? " (selected range)" : limited ? "" : " (all campaigns)"}`} value={`₹${totalAmount.toLocaleString("en-IN")}`} icon={IndianRupee} tone="green" />
+        <StatCard label="Completed donations" value={`${totalCount}`} icon={HandHeart} tone="blue" />
+        <StatCard label="Campaign combos" value={`${stats.length}`} icon={Layers} tone="purple" />
+      </StatGrid>
 
       {/* By campaign */}
       <div className="space-y-2">
