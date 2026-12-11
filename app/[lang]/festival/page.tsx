@@ -440,7 +440,7 @@ export default function FestivalsPage() {
           />
 
           {loading && (
-            <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((k) => (
                 <div key={k} className="vk-card h-[320px] animate-pulse bg-white/70" />
               ))}
@@ -467,7 +467,7 @@ export default function FestivalsPage() {
               <h3 className="vk-bar-title mb-5 flex items-center gap-2 text-lg text-ink">
                 <Sparkles className="h-4 w-4 text-vk-500" /> Upcoming Festivals
               </h3>
-              <div className="grid items-start gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
                 {upcomingGrid.map((f, i) => festivalCard(f, i))}
               </div>
             </div>
@@ -478,7 +478,7 @@ export default function FestivalsPage() {
               <h3 className="vk-bar-title mb-5 flex items-center gap-2 text-lg text-ink/70">
                 <CalendarDays className="h-4 w-4 text-vk-500" /> Completed Festivals
               </h3>
-              <div className="grid items-start gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
                 {pastGrid.map((f, i) => festivalCard(f, i))}
               </div>
             </div>
@@ -504,64 +504,60 @@ function festivalCard(f: FestivalCardItem, i: number) {
       viewport={{ once: true, margin: "-40px" }}
       transition={{ delay: Math.min(i, 5) * 0.06, duration: 0.45 }}
     >
-      <div className="vk-card vk-card-hover group flex h-full flex-col overflow-hidden">
-        <CTALink href={hrefOf(f)} className="relative block overflow-hidden bg-vk-100">
-          {/* Full picture, edge to edge, natural proportions: nothing cropped, no padding. */}
-          <img
-            src={imageOf(f)}
-            alt={f.title}
-            loading="lazy"
-            className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
-          />
+      <div className="group relative isolate aspect-[3/4] overflow-hidden rounded-3xl bg-vk-900 shadow-[0_18px_40px_-22px_rgba(10,18,51,0.55)] transition-shadow duration-300 hover:shadow-[0_26px_50px_-20px_rgba(10,18,51,0.7)]">
+        {/* Picture fills the whole card — no padding, no frame. */}
+        <img
+          src={imageOf(f)}
+          alt={f.title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-[center_22%] transition-transform duration-700 group-hover:scale-[1.05]"
+        />
+        {/* Soft shade only behind the text so it stays readable. */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/90 via-black/60 to-transparent" />
+
+        {/* Whole card is clickable. */}
+        <CTALink href={hrefOf(f)} className="absolute inset-0 z-10">
+          <span className="sr-only">{f.title}</span>
         </CTALink>
 
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <StatusChip status={f.status} featured={f.featured} />
-            {d && (
-              <span className="text-xs font-semibold text-vk-700">
-                {d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-              </span>
-            )}
-          </div>
-          <CTALink href={hrefOf(f)}>
-            <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-ink transition-colors hover:text-vk-700 group-hover:text-vk-700">
-              {f.title}
-            </h3>
-          </CTALink>
-          {f.subtitle && (
-            <p className="text-[11.5px] font-semibold uppercase tracking-wider text-vk-500">
-              {f.subtitle}
-            </p>
+        <div className="absolute left-4 top-4 z-20 pointer-events-none">
+          <StatusChip status={f.status} featured={f.featured} />
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 p-5 text-white">
+          {d && (
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/90">
+              <CalendarDays className="h-4 w-4 text-vk-200" />
+              {d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+            </span>
           )}
+          <h3 className="line-clamp-2 text-xl font-extrabold leading-snug text-white">
+            {f.title}
+          </h3>
           {f.description && (
-            <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
+            <p className="line-clamp-2 text-[13px] leading-relaxed text-white/80">
               {f.description}
             </p>
           )}
-          <div className="mt-auto flex items-center justify-between gap-3 border-t border-vk-100 pt-3.5">
-            <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-vk-500" />
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-white/75">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{f.location || DEFAULT_FESTIVAL_LOCATION}</span>
             </span>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="pointer-events-auto flex shrink-0 items-center gap-2">
               {donateOn(f) && (
                 <a
                   href={f.ctaHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="vk-btn-gold min-h-[36px] !px-3 !py-1.5 text-xs"
+                  className="vk-btn-gold relative z-30 min-h-[36px] !px-3 !py-1.5 text-xs"
                 >
                   {f.ctaLabel || "Donate"}
                 </a>
               )}
-              <CTALink
-                href={hrefOf(f)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-vk-100 text-vk-700 transition-colors group-hover:bg-vk-700 group-hover:text-white"
-              >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur transition-colors group-hover:bg-white group-hover:text-vk-800">
                 <ArrowRight className="h-4 w-4" />
-                <span className="sr-only">{f.title}</span>
-              </CTALink>
+              </span>
             </div>
           </div>
         </div>
