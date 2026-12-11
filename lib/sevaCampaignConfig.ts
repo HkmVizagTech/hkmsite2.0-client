@@ -526,13 +526,13 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   slug: "gita-daan-seva",
   path: "/gita-daan-seva",
   pageTitle: "Gita Daan Seva",
-  metaTitle: "Gita Daan Seva | Hare Krishna Vaikuntham Temple, Visakhapatnam",
+  metaTitle: "Gita Daan Seva: Donate Bhagavad-gita As It Is | Hare Krishna Vaikuntham, Visakhapatnam",
   metaDesc:
     "Gift the wisdom of the Bhagavad Gita to a seeker. Sponsor copies of Bhagavad-Gita As It Is for students, prisoners and spiritual seekers — the greatest gift of all.",
-  ogTitle: "Gita Daan Seva — Hare Krishna Vaikuntham Temple",
+  ogTitle: "Gita Daan Seva: Gift the Bhagavad-gita | Hare Krishna Vaikuntham",
   ogDesc:
     "There is no greater gift than transcendental knowledge. Gift Bhagavad-Gita As It Is to a seeker and plant a seed that can transform a life forever.",
-  ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",
+  ogImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796988388031-1796988382909-GitaDaanUpdatedPhotoDesktop1920x700.png",
 
   theme: "editorial",
   readMoreHeading: "Learn more about the Bhagavad-gita",
@@ -566,12 +566,12 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   heroDesc:
     "There is no greater gift than transcendental knowledge. Sponsor copies of Bhagavad-Gita As It Is for distribution to students, prisoners and spiritual seekers — planting a seed that can transform a life forever.",
   heroImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",
-  bannerImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1786195248602-1786195247509-gita-hero-desk.webp",
-  bannerImageMobile: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1786195247954-1786195247200-gita-hero-mob.webp",
-  bannerWidth: 2032,
-  bannerHeight: 774,
-  bannerMobileWidth: 962,
-  bannerMobileHeight: 1635,
+  bannerImage: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796988388031-1796988382909-GitaDaanUpdatedPhotoDesktop1920x700.png",
+  bannerImageMobile: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796988389177-1796988386098-GitaDaanUpdatedPhotoMobile1080x1350.png",
+  bannerWidth: 1920,
+  bannerHeight: 700,
+  bannerMobileWidth: 1080,
+  bannerMobileHeight: 1350,
 
   minCustomAmount: 101,
   pricePerUnit: 250,
