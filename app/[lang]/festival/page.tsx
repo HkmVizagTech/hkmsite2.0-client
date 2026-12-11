@@ -345,8 +345,14 @@ export default function FestivalsPage() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imageOf(featured)}
+                        alt=""
+                        aria-hidden
+                        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl saturate-150"
+                      />
+                      <img
+                        src={imageOf(featured)}
                         alt={featured.title}
-                        className="absolute inset-0 h-full w-full object-cover"
+                        className="absolute inset-0 h-full w-full object-contain"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-vk-900/85 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-vk-800/90" />
                     </div>
@@ -507,11 +513,19 @@ function festivalCard(f: FestivalCardItem, i: number) {
     >
       <div className="vk-card vk-card-hover group flex h-full flex-col overflow-hidden">
         <CTALink href={hrefOf(f)} className="relative m-2 mb-0 block aspect-[16/10] overflow-hidden rounded-xl bg-vk-100">
+          {/* Blurred copy fills the frame; the full painting sits on top uncropped. */}
+          <img
+            src={imageOf(f)}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl saturate-150"
+          />
           <img
             src={imageOf(f)}
             alt={f.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+            className="relative h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.04]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-vk-900/40 via-transparent to-transparent" />
           <div className="absolute left-3 top-3">
