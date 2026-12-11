@@ -51,6 +51,10 @@ export type FallbackImportantDate = {
  */
 const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   // KC Paintings / KC Images (media library, R2) matched to their festivals
+  ["hanuman", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984130308-tmp-hanuman-jayanti.webp"],
+  ["parashurama", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984131505-tmp-parashurama-jayanti.webp"],
+  ["kurma", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984132414-tmp-kurma-jayanti.webp"],
+  ["buddha", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984133438-tmp-buddha-purnima.webp"],
   ["makara sankranti", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796981733759-tmp-makara-sankranti-river.webp"],
   ["vasanta panchami", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796981736655-tmp-vasanta-panchami-spring.webp"],
   ["bhishmashtami", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796981738643-tmp-bhishmashtami-chariot.webp"],
