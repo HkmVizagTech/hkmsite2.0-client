@@ -88,7 +88,7 @@ export async function fetchFestivalShowcase(slug: string): Promise<FestivalShowc
 }
 
 export const showFallbackImage =
-  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789035782586-1789035781981-event-radhashtami.webp";
+  "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1789042158008-1789042157361-fest-radha-banner.webp";
 
 export const festivalStatusLabel: Record<string, string> = {
   upcoming: "Upcoming",
