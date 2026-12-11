@@ -69,7 +69,7 @@ export function sevaMotif(config: SevaCampaignConfig): SevaMotif {
       ],
     };
   }
-  if (config.slug === "gita-daan-seva") {
+  if (config.slug === "gita-daan") {
     return {
       icon: BookOpen,
       journeyTitle: "The journey of a Gita",

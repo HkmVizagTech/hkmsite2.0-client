@@ -43,7 +43,7 @@ export const OTHER_DONATIONS: DonationCard[] = [
       "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1790154837849-1790154837122-brick.webp",
   },
   {
-    href: "/gita-daan-seva",
+    href: "/gita-daan",
     title: "Gita Daan Seva",
     tagline: "Share the Song of God",
     blurb: "Place the Bhagavad Gita into the hands of a seeker and share timeless wisdom.",

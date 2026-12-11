@@ -121,7 +121,9 @@ const nextConfig: NextConfig = {
       // unchanged, as are preacher codes after the path (/brick-seva-campaign/ABRD).
       { source: "/brick-seva-campaign/:path*", destination: "/brickseva/:path*", permanent: true },
       { source: "/:lang(te|hi|ta|kn|ml|or|bn|mr|gu)/brick-seva-campaign/:path*", destination: "/:lang/brickseva/:path*", permanent: true },
-      { source: "/donate/gita-daan-seva", destination: "/gita-daan-seva", permanent: true },
+      { source: "/donate/gita-daan", destination: "/gita-daan", permanent: true },
+      { source: "/donate/gita-daan-seva", destination: "/gita-daan", permanent: true },
+      { source: "/gita-daan-seva", destination: "/gita-daan", permanent: true },
       { source: "/donate/vastra-seva", destination: "/alankara-vastra-seva", permanent: true },
       // Old addresses that Google still crawls (they were 404 in Search Console).
       { source: "/terms", destination: "/terms-and-conditions", permanent: true },

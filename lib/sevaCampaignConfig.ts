@@ -523,8 +523,8 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   type: "BD",
   category: "BD",
   account: "default",
-  slug: "gita-daan-seva",
-  path: "/gita-daan-seva",
+  slug: "gita-daan",
+  path: "/gita-daan",
   pageTitle: "Gita Daan Seva",
   metaTitle: "Gita Daan Seva: Donate Bhagavad-gita As It Is | Hare Krishna Vaikuntham, Visakhapatnam",
   metaDesc:

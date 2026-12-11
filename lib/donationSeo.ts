@@ -67,8 +67,8 @@ export const DONATION_SEO = {
     intro: [GAU_CAMPAIGN.metaDesc, ...GAU_CAMPAIGN.about.paragraphs.slice(0, 2), BENEFIT],
     sevas: [{ name: "Gau Seva", amounts: tiers(GAU_CAMPAIGN.tiers), note: "₹1,500 feeds 10 cows for a day" }],
   },
-  "gita-daan-seva": {
-    path: "/gita-daan-seva",
+  "gita-daan": {
+    path: "/gita-daan",
     title: "Gita Daan Seva: Donate Bhagavad-gita As It Is",
     description:
       "Sponsor Bhagavad-gita As It Is for students, prisoners and seekers in Visakhapatnam. Gita Daan Seva at ISKCON Gambheeram from ₹300 a copy, online, with 80G tax benefit.",

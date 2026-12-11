@@ -322,7 +322,7 @@ export default async function BlogPostPage({
             {/* A reading about the Gita also points to Gita Daan, the seva that matches it */}
             {isGitaPost && (
               <Link
-                href={`/gita-daan-seva?utm_source=blog&utm_medium=post-cta&utm_campaign=${blog.slug}`}
+                href={`/gita-daan?utm_source=blog&utm_medium=post-cta&utm_campaign=${blog.slug}`}
                 className={`group mt-12 flex items-center justify-between gap-4 rounded-2xl border ${LINE} bg-white/80 p-5 transition-colors hover:border-vk-600/40 md:p-6`}
               >
                 <div>
@@ -483,7 +483,7 @@ export default async function BlogPostPage({
                     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783677157979-1783677157883-Screenshot2026-07-10152227.png",
                   },
                   {
-                    href: `/gita-daan-seva?utm_source=blog&utm_medium=sidebar&utm_campaign=${blog.slug}`,
+                    href: `/gita-daan?utm_source=blog&utm_medium=sidebar&utm_campaign=${blog.slug}`,
                     title: "Gita Daan Seva",
                     sub: "Spread the wisdom of Krishna",
                     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",

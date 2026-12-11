@@ -18,7 +18,7 @@ const values = [
 ];
 
 const activities: { icon: typeof BookOpen; image?: string; title: string; desc: string; href?: string }[] = [
-  { icon: BookOpen, title: "Gita Classes", desc: "Regular sessions on Bhagavad-gita and spiritual living", href: "/gita-daan-seva" },
+  { icon: BookOpen, title: "Gita Classes", desc: "Regular sessions on Bhagavad-gita and spiritual living", href: "/gita-daan" },
   { icon: Utensils, title: "Annadaan Seva", desc: "Distributing prasadam and helping those in need", href: "/anna-daan-seva" },
   { icon: Milk, image: "/assets/about-cow.png", title: "Cow Care", desc: "Dedicated Gau Seva and compassionate care", href: "/gau-seva" },
   { icon: PartyPopper, title: "Festivals", desc: "Celebrating devotion through festivals and kirtan", href: "/festivals" },

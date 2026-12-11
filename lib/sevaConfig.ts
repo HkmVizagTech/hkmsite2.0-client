@@ -136,7 +136,7 @@ export const sevas: Seva[] = [
     externalHref: "/gau-seva",
   },
   {
-    slug: "gita-daan-seva",
+    slug: "gita-daan",
     title: "Gita Daan Seva",
     shortTitle: "Gita Daan",
     image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783672760162-1783672758959-ChatGPTImageJul92026043444PM.png",
@@ -153,7 +153,7 @@ export const sevas: Seva[] = [
     account: "default",
     icon: "📖",
     unit: { price: 300, singular: "Gita", plural: "Gitas" },
-    externalHref: "/gita-daan-seva",
+    externalHref: "/gita-daan",
   },
   {
     slug: "vastra-seva",

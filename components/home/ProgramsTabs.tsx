@@ -56,7 +56,7 @@ const programs: Program[] = [
     icon: BookOpen,
     title: "Bhagavad-gita & Value Education",
     text: "Bhagavad-gita classes, Srimad-Bhagavatam discourses and value-education programmes bring the timeless wisdom of the Vedas to students, families and professionals. Gita Daan places the Gita in thousands of hands.",
-    href: "/gita-daan-seva",
+    href: "/gita-daan",
     cta: "Sponsor Gita Daan",
     images: [
       { src: `${MEDIA}/1789641526855-1789641525984-GlimpsesfromthemostexcitingVanabhojanameventconductedatourHareKrishnaVaikunthamte1.jpg`, caption: "Spiritual discourse" },

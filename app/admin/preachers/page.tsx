@@ -27,7 +27,7 @@ const SEVA_LINKS: { group: string; items: { label: string; path: string }[] }[] 
       { label: "Gau Seva", path: "gau-seva" },
       { label: "Square Foot Seva", path: "sqft-seva-campaign" },
       { label: "Brick Seva", path: "brickseva" },
-      { label: "Gita Daan", path: "gita-daan-seva" },
+      { label: "Gita Daan", path: "gita-daan" },
       { label: "Alankara Vastra", path: "alankara-vastra-seva" },
       { label: "Subhojanam", path: "subhojanam" },
       { label: "Patron", path: "patron" },
