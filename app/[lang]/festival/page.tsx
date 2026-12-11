@@ -341,20 +341,13 @@ export default function FestivalsPage() {
                   >
                     <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-vk-500/30 blur-3xl" />
 
-                    <div className="relative min-h-[220px] md:col-span-5 md:min-h-[380px]">
+                    <div className="relative min-h-[260px] bg-[#F7F2E9] p-4 md:col-span-5 md:min-h-[420px] md:p-6">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imageOf(featured)}
-                        alt=""
-                        aria-hidden
-                        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl saturate-150"
-                      />
-                      <img
-                        src={imageOf(featured)}
                         alt={featured.title}
-                        className="absolute inset-0 h-full w-full object-contain"
+                        className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-lg object-contain drop-shadow-md md:inset-6 md:h-[calc(100%-3rem)] md:w-[calc(100%-3rem)]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-vk-900/85 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-vk-800/90" />
                     </div>
 
                     <div className="relative z-10 flex flex-col justify-center gap-4 p-6 text-white md:col-span-7 md:p-10">
@@ -512,38 +505,25 @@ function festivalCard(f: FestivalCardItem, i: number) {
       transition={{ delay: Math.min(i, 5) * 0.06, duration: 0.45 }}
     >
       <div className="vk-card vk-card-hover group flex h-full flex-col overflow-hidden">
-        <CTALink href={hrefOf(f)} className="relative m-2 mb-0 block aspect-[16/10] overflow-hidden rounded-xl bg-vk-100">
-          {/* Blurred copy fills the frame; the full painting sits on top uncropped. */}
-          <img
-            src={imageOf(f)}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl saturate-150"
-          />
+        <CTALink href={hrefOf(f)} className="relative block aspect-[4/3] overflow-hidden border-b border-vk-100 bg-[#F7F2E9] p-3">
+          {/* Whole picture, never cropped, framed on a plain mat. */}
           <img
             src={imageOf(f)}
             alt={f.title}
             loading="lazy"
-            className="relative h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.04]"
+            className="h-full w-full rounded-lg object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-vk-900/40 via-transparent to-transparent" />
-          <div className="absolute left-3 top-3">
-            <StatusChip status={f.status} featured={f.featured} />
-          </div>
-          {d && (
-            <div className="absolute right-3 top-3 min-w-[52px] rounded-2xl bg-white/95 px-2.5 py-1.5 text-center leading-none shadow-md">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-vk-500">
-                {d.toLocaleDateString("en-IN", { month: "short" })}
-              </span>
-              <span className="mt-0.5 block text-lg font-extrabold text-vk-800">
-                {d.getDate()}
-              </span>
-            </div>
-          )}
         </CTALink>
 
         <div className="flex flex-1 flex-col gap-2 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <StatusChip status={f.status} featured={f.featured} />
+            {d && (
+              <span className="text-xs font-semibold text-vk-700">
+                {d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+              </span>
+            )}
+          </div>
           <CTALink href={hrefOf(f)}>
             <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-ink transition-colors hover:text-vk-700 group-hover:text-vk-700">
               {f.title}
@@ -555,7 +535,7 @@ function festivalCard(f: FestivalCardItem, i: number) {
             </p>
           )}
           {f.description && (
-            <p className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+            <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
               {f.description}
             </p>
           )}
