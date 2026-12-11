@@ -1643,25 +1643,31 @@ body.ios-admin [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):
 /* Tabs → segmented control */
 body.ios-admin [role="tablist"] {
   background: rgba(118, 118, 128, 0.12);
-  border-radius: 10px;
-  padding: 2px;
+  border-radius: 13px;
+  padding: 4px;
   height: auto;
   gap: 2px;
   flex-wrap: wrap;
 }
 body.ios-admin [role="tablist"] > [role="tab"] {
-  border-radius: 8px;
+  border-radius: 10px;
+  border-color: transparent;
+  font-size: 15px;
   font-weight: 500;
   color: #3C3C43;
-  padding: 6px 14px;
+  min-height: 40px;
+  padding: 9px 20px;
   transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
+body.ios-admin [role="tablist"] > [role="tab"]:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.35); }
 body.ios-admin [role="tablist"] > [role="tab"][data-state="active"] {
   background: #fff;
+  border-color: transparent;
   color: #1C1C1E;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
 }
+@media (max-width: 640px) { body.ios-admin [role="tablist"] > [role="tab"] { font-size: 14px; padding: 8px 14px; } }
 
 /* Tables: grouped-list look */
 body.ios-admin main table thead th {

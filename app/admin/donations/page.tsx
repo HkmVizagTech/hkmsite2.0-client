@@ -7,14 +7,16 @@ export const dynamic = "force-dynamic";
 
 import { authFetch } from "@/lib/authClient";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  IndianRupee, Search, Download, Eye, TrendingUp, Users, Calendar, CreditCard, Smartphone, Banknote, X, Loader2, AlertTriangle, CalendarRange,
+  IndianRupee, Search, Download, Eye, TrendingUp, Users, Calendar, CreditCard, Smartphone, Banknote, Loader2, AlertTriangle,
+  LayoutDashboard, Repeat, Receipt, PenLine, BarChart3, RefreshCw, FilterX, MessageCircle, Check, Copy, ChevronLeft, ChevronRight,
+  type LucideIcon,
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -31,6 +33,7 @@ import PrasadamTab from "@/components/admin/PrasadamTab";
 import UpiMatchTab from "./UpiMatchTab";
 import PaymentFailuresTab from "./PaymentFailuresTab";
 import MonthlySevaTab from "./MonthlySevaTab";
+import DonationDetail, { whatsappLink } from "./DonationDetail";
 
 const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:3003";
 
@@ -52,6 +55,75 @@ const methodIcons: Record<string, typeof CreditCard> = {
   Cheque: Banknote,
   "Bank Transfer": Banknote,
 };
+
+// ── Dates are IST calendar days, the way the server reads From/To (the browser's UTC date is a day behind before 5:30 am).
+const ymd = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const addDays = (s: string, n: number) => {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+};
+const DATE_PRESETS: { key: string; label: string; range: () => [string, string] }[] = [
+  { key: "today", label: "Today", range: () => { const t = ymd(new Date()); return [t, t]; } },
+  { key: "yesterday", label: "Yesterday", range: () => { const y = addDays(ymd(new Date()), -1); return [y, y]; } },
+  { key: "7d", label: "Last 7 days", range: () => { const t = ymd(new Date()); return [addDays(t, -6), t]; } },
+  { key: "30d", label: "Last 30 days", range: () => { const t = ymd(new Date()); return [addDays(t, -29), t]; } },
+  { key: "month", label: "This month", range: () => { const t = ymd(new Date()); return [`${t.slice(0, 7)}-01`, t]; } },
+  {
+    key: "lastmonth",
+    label: "Last month",
+    range: () => {
+      const first = `${ymd(new Date()).slice(0, 7)}-01`;
+      const last = addDays(first, -1);
+      return [`${last.slice(0, 7)}-01`, last];
+    },
+  },
+];
+
+const STATUS_CHIPS = [
+  { value: "all", label: "All" },
+  { value: "completed", label: "Completed" },
+  { value: "pending", label: "Pending" },
+  { value: "failed", label: "Failed" },
+  { value: "needs_attention", label: "Needs attention" },
+];
+
+const TOP_TABS: { value: string; label: string; icon: LucideIcon }[] = [
+  { value: "overview", label: "Overview", icon: LayoutDashboard },
+  { value: "monthly-seva", label: "Monthly Seva", icon: Repeat },
+  { value: "receipts", label: "Receipts", icon: Receipt },
+  { value: "payment-issues", label: "Payment issues", icon: AlertTriangle },
+  { value: "entry-prasadam", label: "Manual Entry & Prasadam", icon: PenLine },
+  { value: "reports", label: "Reports", icon: BarChart3 },
+];
+
+/** A transaction id that copies on click and says so. */
+function CopyId({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  if (!text) return <span className="text-muted-foreground">—</span>;
+  return (
+    <button
+      type="button"
+      title="Click to copy"
+      onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400); }}
+      className="group inline-flex max-w-[150px] items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+    >
+      <span className="truncate">{text}</span>
+      {done ? <Check className="h-3.5 w-3.5 shrink-0 text-[#248A3D]" /> : <Copy className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />}
+    </button>
+  );
+}
+
+/** Whether the receipt and the WhatsApp message went out: the two things an admin chases. */
+function DeliveryCell({ d }: { d: any }) {
+  if (d.status !== "completed" && d.status !== "paid") return <span className="text-muted-foreground">—</span>;
+  const wa = d.whatsappReceiptSentAt ? ["WhatsApp sent", "text-[#248A3D]"] : d.whatsappReceiptError ? ["WhatsApp failed", "text-[#D70015]"] : ["WhatsApp not sent", "text-muted-foreground"];
+  return (
+    <div className="flex flex-col gap-0.5 whitespace-nowrap text-xs font-medium">
+      <span className={d.receiptNumber ? "text-[#248A3D]" : "text-[#C93400]"}>● {d.receiptNumber ? "Receipt issued" : "Receipt pending"}</span>
+      <span className={wa[1]}>● {wa[0]}</span>
+    </div>
+  );
+}
 
 interface Stats {
   totalCollected: number;
@@ -152,13 +224,9 @@ function SevaSplit({ groups }: { groups?: { all: SevaGroup[]; month: SevaGroup[]
 function SubTabs({ items }: { items: { value: string; label: string; content: React.ReactNode }[] }) {
   return (
     <Tabs defaultValue={items[0].value}>
-      <TabsList className="h-auto max-w-full flex-wrap justify-start gap-2 bg-transparent p-0">
+      <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1 p-1">
         {items.map((i) => (
-          <TabsTrigger
-            key={i.value}
-            value={i.value}
-            className="rounded-full border border-border px-3 py-1.5 text-sm data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
-          >
+          <TabsTrigger key={i.value} value={i.value} className="px-5 py-2.5 text-[15px]">
             {i.label}
           </TabsTrigger>
         ))}
@@ -188,16 +256,44 @@ export default function AdminDonations() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [rangeTotalAmount, setRangeTotalAmount] = useState(0);
+  const [tab, setTab] = useState("overview");
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // The open tab lives in the address (?tab=reports): a refresh, or a link sent to a colleague, lands on the same tab.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && TOP_TABS.some((x) => x.value === t)) setTab(t);
+  }, []);
+  const changeTab = (v: string) => {
+    setTab(v);
+    const u = new URL(window.location.href);
+    u.searchParams.set("tab", v);
+    window.history.replaceState(null, "", u);
+  };
+
+  // "/" jumps to the search box, like most admin tools.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || el?.closest("input, textarea, select, [contenteditable]")) return;
+      if (!searchRef.current) return;
+      e.preventDefault();
+      searchRef.current.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Fetch real aggregated stats from the server
-  useEffect(() => {
-    setStatsLoading(true);
-    authFetch(`${apiUrl}/donations/stats`, { credentials: "include" })
+  const loadStats = useCallback(() => {
+    return authFetch(`${apiUrl}/donations/stats`, { credentials: "include" })
       .then((res) => res.json())
       .then((data) => { if (data.success) setStats(data.stats); })
       .catch(() => {})
       .finally(() => setStatsLoading(false));
   }, []);
+  useEffect(() => { loadStats(); }, [loadStats]);
 
   const fetchDonations = useCallback(async () => {
     setLoading(true);
@@ -214,6 +310,7 @@ export default function AdminDonations() {
       setDonations(data.donations || []);
       setTotal(data.total || 0);
       setRangeTotalAmount(data.totalAmount || 0);
+      setUpdatedAt(new Date());
     } catch (err) {
       console.error(err);
     }
@@ -297,29 +394,48 @@ export default function AdminDonations() {
   };
 
   const sevaOptions = stats?.sevaWise?.map((s) => s.name) || [];
+  const filtersActive = !!(search || sevaFilter !== "all" || statusFilter !== "all" || dateFrom || dateTo);
+  const activePreset = DATE_PRESETS.find((p) => { const [f, t] = p.range(); return f === dateFrom && t === dateTo; })?.key;
+  const goToTable = () => setTimeout(() => document.getElementById("donations-table")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  const applyRange = (key: string) => {
+    const [f, t] = DATE_PRESETS.find((p) => p.key === key)!.range();
+    setDateFrom(f); setDateTo(t); setPage(1);
+  };
+  const clearFilters = () => { setSearch(""); setSevaFilter("all"); setStatusFilter("all"); setDateFrom(""); setDateTo(""); setPage(1); };
+  const refresh = () => { loadStats(); fetchDonations(); };
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl font-bold">Donations & Payments</h1>
-          <p className="text-muted-foreground">Track all seva donations and payment details</p>
+          <p className="text-muted-foreground">Track every donation, receipt and payment in one place</p>
         </div>
-        <Button className="gap-2 bg-transparent border border-border text-foreground hover:bg-muted" onClick={exportCsv} disabled={exporting}>
-          <Download className="w-4 h-4" /> {exporting ? "Exporting…" : "Export CSV"}
-        </Button>
+        <div className="flex items-center gap-2">
+          {updatedAt && (
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              Updated {updatedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+            </span>
+          )}
+          <Button variant="outline" className="gap-2" onClick={refresh} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </Button>
+          <Button className="gap-2" onClick={exportCsv} disabled={exporting} title="Exports every row that matches the filters below">
+            <Download className="w-4 h-4" /> {exporting ? "Exporting…" : "Export CSV"}
+          </Button>
+        </div>
       </div>
 
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={changeTab}>
         {/* Six groups instead of eleven tabs; related screens sit together as
             sub-tabs (SubTabs below), so nothing is more than one extra click. */}
-        <TabsList className="max-w-full justify-start overflow-x-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="monthly-seva">Monthly Seva</TabsTrigger>
-          <TabsTrigger value="receipts">Receipts</TabsTrigger>
-          <TabsTrigger value="payment-issues">Payment issues</TabsTrigger>
-          <TabsTrigger value="entry-prasadam">Manual Entry &amp; Prasadam</TabsTrigger>
-          <TabsTrigger value="reports">Reports</TabsTrigger>
+        <TabsList className="h-auto w-full max-w-full justify-start gap-1 overflow-x-auto p-1">
+          {TOP_TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value} className="gap-2 px-5 py-2.5 text-[15px]">
+              <t.icon className="h-4 w-4" /> {t.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         <TabsContent value="overview" className="mt-6 space-y-6">
@@ -333,12 +449,12 @@ export default function AdminDonations() {
         <>
           <StatGrid cols={6}>
             {([
-              { label: "Total Collected", value: `₹${stats.totalCollected.toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.totalCompletedCount} completed`, tone: "green" },
-              { label: "Today", value: `₹${(stats.today?.value || 0).toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.today?.count || 0} completed today`, tone: "green" },
-              { label: "This Month", value: `₹${stats.thisMonth.value.toLocaleString("en-IN")}`, icon: TrendingUp, sub: stats.thisMonth.changePct !== null ? `${stats.thisMonth.changePct >= 0 ? "+" : ""}${stats.thisMonth.changePct}% vs last month` : stats.thisMonth.label, tone: "blue" },
+              { label: "Total Collected", value: `₹${stats.totalCollected.toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.totalCompletedCount} completed`, tone: "green", onClick: () => { setStatusFilter("completed"); setDateFrom(""); setDateTo(""); setPage(1); goToTable(); } },
+              { label: "Today", value: `₹${(stats.today?.value || 0).toLocaleString("en-IN")}`, icon: IndianRupee, sub: `${stats.today?.count || 0} completed today`, tone: "green", onClick: () => { setStatusFilter("completed"); applyRange("today"); goToTable(); } },
+              { label: "This Month", value: `₹${stats.thisMonth.value.toLocaleString("en-IN")}`, icon: TrendingUp, sub: stats.thisMonth.changePct !== null ? `${stats.thisMonth.changePct >= 0 ? "+" : ""}${stats.thisMonth.changePct}% vs last month` : stats.thisMonth.label, tone: "blue", onClick: () => { setStatusFilter("completed"); applyRange("month"); goToTable(); } },
               { label: "Total Donors", value: stats.totalDonors.toLocaleString("en-IN"), icon: Users, sub: "Unique donors", tone: "teal" },
               { label: "Transactions", value: stats.totalTransactions.toLocaleString("en-IN"), icon: Calendar, sub: "All records", tone: "purple" },
-              { label: "Needs Attention", value: String(stats.needsAttentionCount || 0), icon: AlertTriangle, sub: stats.needsAttentionCount > 0 ? "Tap to review" : "All clear", tone: stats.needsAttentionCount > 0 ? "red" : "green", onClick: stats.needsAttentionCount > 0 ? () => { setStatusFilter("needs_attention"); setPage(1); } : undefined },
+              { label: "Needs Attention", value: String(stats.needsAttentionCount || 0), icon: AlertTriangle, sub: stats.needsAttentionCount > 0 ? "Tap to review" : "All clear", tone: stats.needsAttentionCount > 0 ? "red" : "green", onClick: stats.needsAttentionCount > 0 ? () => { setStatusFilter("needs_attention"); setDateFrom(""); setDateTo(""); setPage(1); goToTable(); } : undefined },
             ] as StatCardProps[]).map((stat, i) => (
               <motion.div key={stat.label} className="h-full" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <StatCard {...stat} />
@@ -373,104 +489,92 @@ export default function AdminDonations() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input placeholder="Search by name, email or TXN ID" value={search} onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
-        </div>
-        <select
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          value={sevaFilter}
-          onChange={(e) => { setSevaFilter(e.target.value); setPage(1); }}
-        >
-          <option value="all">All Sevas</option>
-          {sevaOptions.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-        <select
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-        >
-          <option value="all">All Statuses</option>
-          <option value="completed">Completed</option>
-          <option value="pending">Pending</option>
-          <option value="failed">Failed</option>
-          <option value="needs_attention">Needs Attention</option>
-        </select>
-      </div>
-
-      {/* Date range filter */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <CalendarRange className="h-4 w-4" /> From
-          </label>
-          <Input
-            type="date"
-            value={dateFrom}
-            max={dateTo || undefined}
-            onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
-            className="w-auto"
-          />
-          <label className="text-sm text-muted-foreground">To</label>
-          <Input
-            type="date"
-            value={dateTo}
-            min={dateFrom || undefined}
-            onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
-            className="w-auto"
-          />
-          {(dateFrom || dateTo) && (
-            <Button
-              className="h-9 px-2 text-xs bg-transparent border border-border text-foreground hover:bg-muted"
-              onClick={() => { setDateFrom(""); setDateTo(""); setPage(1); }}
+      <Card>
+        <CardContent className="space-y-4 p-4">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                ref={searchRef}
+                placeholder="Search by name, email, phone or TXN ID   ( press / )"
+                value={search}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); setPage(1); }}
+                className="pl-10"
+              />
+            </div>
+            <select
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm lg:w-56"
+              value={sevaFilter}
+              onChange={(e) => { setSevaFilter(e.target.value); setPage(1); }}
             >
-              Clear
-            </Button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { label: "Today", days: 0 },
-            { label: "Last 7 days", days: 7 },
-            { label: "Last 30 days", days: 30 },
-            { label: "This month", days: -1 },
-          ].map((preset) => (
-            <Button
-              key={preset.label}
-              className="h-8 px-3 text-xs bg-transparent border border-border text-foreground hover:bg-muted"
-              onClick={() => {
-                const today = new Date();
-                const toStr = today.toISOString().slice(0, 10);
-                let fromStr = toStr;
-                if (preset.days === -1) {
-                  fromStr = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10);
-                } else if (preset.days > 0) {
-                  const d = new Date(today);
-                  d.setDate(d.getDate() - preset.days);
-                  fromStr = d.toISOString().slice(0, 10);
-                }
-                setDateFrom(fromStr);
-                setDateTo(toStr);
-                setPage(1);
-              }}
-            >
-              {preset.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+              <option value="all">All sevas</option>
+              {sevaOptions.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
 
-      {(dateFrom || dateTo) && !loading && (
+          {/* Status */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-14 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</span>
+            {STATUS_CHIPS.map((c) => {
+              const on = statusFilter === c.value;
+              const attention = c.value === "needs_attention" ? stats?.needsAttentionCount || 0 : 0;
+              return (
+                <button
+                  key={c.value}
+                  onClick={() => { setStatusFilter(c.value); setPage(1); }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-muted"}`}
+                >
+                  {c.label}
+                  {attention > 0 && (
+                    <span className={`rounded-full px-1.5 text-xs font-semibold ${on ? "bg-white/25 text-white" : "bg-[#FF3B30]/12 text-[#D70015]"}`}>{attention}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Dates */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-14 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</span>
+            {DATE_PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => (activePreset === p.key ? (setDateFrom(""), setDateTo(""), setPage(1)) : applyRange(p.key))}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${activePreset === p.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-muted"}`}
+              >
+                {p.label}
+              </button>
+            ))}
+            <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
+            <Input type="date" value={dateFrom} max={dateTo || undefined} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className="h-9 w-auto" aria-label="From date" />
+            <span className="text-sm text-muted-foreground">to</span>
+            <Input type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className="h-9 w-auto" aria-label="To date" />
+            {filtersActive && (
+              <Button variant="ghost" className="ml-auto gap-1.5 text-muted-foreground" onClick={clearFilters}>
+                <FilterX className="h-4 w-4" /> Clear all filters
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* What the filters add up to */}
+      <div id="donations-table" className="flex scroll-mt-20 flex-wrap items-baseline justify-between gap-2 px-1">
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{total}</span> record{total === 1 ? "" : "s"} · {" "}
-          <span className="font-semibold text-foreground">₹{rangeTotalAmount.toLocaleString("en-IN")}</span> total
-          {statusFilter === "all" ? " across all statuses (includes pending/failed)" : ` (${statusFilter})`}
-          {dateFrom && dateTo ? ` between ${dateFrom} and ${dateTo}` : dateFrom ? ` from ${dateFrom} onward` : ` up to ${dateTo}`}
+          {loading ? "Loading…" : (
+            <>
+              <span className="font-semibold text-foreground">{total.toLocaleString("en-IN")}</span> record{total === 1 ? "" : "s"}
+              {" · "}
+              <span className="font-semibold text-foreground">₹{rangeTotalAmount.toLocaleString("en-IN")}</span>{" "}
+              {statusFilter === "all" ? "across all statuses (includes pending and failed)" : statusFilter === "needs_attention" ? "needing attention" : statusFilter}
+              {dateFrom && dateTo ? ` · ${dateFrom} to ${dateTo}` : dateFrom ? ` · from ${dateFrom}` : dateTo ? ` · up to ${dateTo}` : ""}
+            </>
+          )}
         </p>
-      )}
+        <p className="hidden text-xs text-muted-foreground sm:block">Click a row for the full details and receipt actions</p>
+      </div>
 
       {/* Transactions Table */}
       <Card>
@@ -482,37 +586,45 @@ export default function AdminDonations() {
                   <th className="px-4 py-3 text-left font-medium">S.No</th>
                   <th className="px-4 py-3 text-left font-medium">TXN / Order</th>
                   <th className="px-4 py-3 text-left font-medium">Donor</th>
-                  <th className="px-4 py-3 text-left font-medium">Phone</th>
                   <th className="px-4 py-3 text-left font-medium">Seva</th>
                   <th className="px-4 py-3 text-left font-medium">Amount</th>
                   <th className="px-4 py-3 text-left font-medium">Method</th>
                   <th className="px-4 py-3 text-left font-medium">Status</th>
+                  <th className="px-4 py-3 text-left font-medium">Receipt</th>
                   <th className="px-4 py-3 text-left font-medium">Date &amp; Time</th>
-                  <th className="px-4 py-3 text-left font-medium">Actions</th>
+                  <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={10} className="text-center py-8 text-muted-foreground"><Loader2 className="inline mr-2 h-4 w-4 animate-spin" />Loading...</td></tr>
+                  <tr><td colSpan={10} className="py-10 text-center text-muted-foreground"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Loading…</td></tr>
                 ) : donations.length === 0 ? (
-                  <tr><td colSpan={10} className="text-center py-6 text-muted-foreground">No donations found.</td></tr>
+                  <tr>
+                    <td colSpan={10} className="py-12 text-center">
+                      <p className="text-muted-foreground">No donations match these filters.</p>
+                      {filtersActive && <Button variant="outline" className="mt-3 gap-1.5" onClick={clearFilters}><FilterX className="h-4 w-4" /> Clear filters</Button>}
+                    </td>
+                  </tr>
                 ) : donations.map((d, i) => {
                   const MethodIcon = methodIcons[paidBy(d)] || IndianRupee;
                   const rowKey = d._id || d.id || d.transactionId || d.razorpayOrderId || `don-${i}`;
+                  const wa = whatsappLink(d.donorMobile);
                   return (
-                    <tr key={rowKey} className="border-b hover:bg-muted/30">
+                    <tr key={rowKey} className="cursor-pointer border-b hover:bg-muted/30" onClick={() => setSelectedDonation(d)}>
                       <td className="px-4 py-3 text-muted-foreground">{d.serialNo ?? "—"}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{paymentRef(d) || d.razorpayOrderId || d._id}</td>
+                      <td className="px-4 py-3"><CopyId text={paymentRef(d) || d.razorpayOrderId || d._id} /></td>
                       <td className="px-4 py-3">
                         <div className="font-medium">{d.donorName || "Anonymous"}</div>
-                        <div className="text-xs text-muted-foreground">{d.donorEmail || "-"}</div>
+                        <div className="text-xs text-muted-foreground">{d.donorMobile || d.donorEmail || "—"}</div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">{d.donorMobile || "-"}</td>
-                      <td className="px-4 py-3">{d.sevaName || d.type || "-"}</td>
-                      <td className="px-4 py-3 font-semibold">₹{(d.amount || 0).toLocaleString("en-IN")}</td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5">
-                          <MethodIcon className="w-4 h-4 text-muted-foreground" />
+                        <div>{d.sevaName || d.type || "-"}</div>
+                        {d.sourcePage && <div className="max-w-[170px] truncate text-xs text-muted-foreground" title={d.sourcePage}>{d.sourcePage}</div>}
+                      </td>
+                      <td className="px-4 py-3 font-semibold tabular-nums">₹{(d.amount || 0).toLocaleString("en-IN")}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          <MethodIcon className="h-4 w-4 text-muted-foreground" />
                           <span>{paidBy(d)}</span>
                         </div>
                       </td>
@@ -521,7 +633,8 @@ export default function AdminDonations() {
                           {d.status}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs">
+                      <td className="px-4 py-3"><DeliveryCell d={d} /></td>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs">
                         {/* the payment date (what the From/To filter uses); manual entries also say when they were entered */}
                         {new Date(d.date || d.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
                         <br />
@@ -535,11 +648,17 @@ export default function AdminDonations() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 flex gap-2">
-                        <Button className="p-2 h-auto bg-transparent border border-border text-foreground hover:bg-muted" onClick={() => setSelectedDonation(d)}>
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button className="p-2 h-auto bg-transparent border border-border text-foreground hover:bg-muted" onClick={() => navigator.clipboard.writeText(d.razorpayOrderId || d.transactionId || "")}>Copy</Button>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          {wa && (
+                            <a href={wa} target="_blank" rel="noreferrer" title="Message on WhatsApp" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white text-[#248A3D] hover:bg-muted">
+                              <MessageCircle className="h-4 w-4" />
+                            </a>
+                          )}
+                          <Button variant="outline" className="h-8 w-8 p-0" title="View details" onClick={() => setSelectedDonation(d)}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -551,20 +670,20 @@ export default function AdminDonations() {
       </Card>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground">
-          {total > 0 ? `Showing ${(page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total}` : "No results"}
+          {total > 0 ? `Showing ${(page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total.toLocaleString("en-IN")}` : "No results"}
         </div>
         <div className="flex items-center gap-2">
-          <Button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
-          <span className="text-sm px-2">Page {page}</span>
-          <select value={String(limit)} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }} className="rounded-md border border-input bg-background px-2 py-1 text-sm">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
+          <Button variant="outline" className="gap-1" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /> Previous</Button>
+          <span className="px-2 text-sm tabular-nums">Page {page} of {totalPages}</span>
+          <Button variant="outline" className="gap-1" disabled={page * limit >= total} onClick={() => setPage((p) => p + 1)}>Next <ChevronRight className="h-4 w-4" /></Button>
+          <select value={String(limit)} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }} className="h-10 rounded-md border border-input bg-background px-2 text-sm" aria-label="Rows per page">
+            <option value="10">10 / page</option>
+            <option value="20">20 / page</option>
+            <option value="50">50 / page</option>
+            <option value="100">100 / page</option>
           </select>
-          <Button disabled={page * limit >= total} onClick={() => setPage((p) => p + 1)}>Next</Button>
         </div>
       </div>
 
@@ -614,114 +733,11 @@ export default function AdminDonations() {
 
       {/* Donation Detail Modal */}
       {selectedDonation && (
-        <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4" onClick={() => setSelectedDonation(null)}>
-          <div className="bg-background rounded-2xl p-6 w-full max-w-md shadow-elevated max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="font-heading text-xl font-bold">Donation Details</h2>
-              <button onClick={() => setSelectedDonation(null)}><X className="w-5 h-5" /></button>
-            </div>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">TXN ID</span><span className="font-mono">{selectedDonation.transactionId || selectedDonation.razorpayPaymentId || selectedDonation._id || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Donor</span><span>{selectedDonation.donorName || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Email</span><span>{selectedDonation.donorEmail || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Seva</span><span>{selectedDonation.sevaName || selectedDonation.type || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Phone</span><span>{selectedDonation.donorMobile || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Amount</span><span className="font-semibold">₹{(selectedDonation.amount || 0).toLocaleString("en-IN")}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">{selectedDonation.manualEntry ? "Payment date" : "Donated On"}</span><span>{selectedDonation.date || selectedDonation.createdAt ? new Date(selectedDonation.date || selectedDonation.createdAt).toLocaleString("en-IN", selectedDonation.manualEntry ? { dateStyle: "medium", timeZone: "Asia/Kolkata" } : { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "-"}</span></div>
-              {selectedDonation.manualEntry && selectedDonation.createdAt && (
-                <div className="flex justify-between"><span className="text-muted-foreground">Entered in admin</span><span>{new Date(selectedDonation.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</span></div>
-              )}
-              <div className="flex justify-between"><span className="text-muted-foreground">Source Page</span><span className="text-right max-w-[60%] break-words">{selectedDonation.sourcePage || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">UTM Source</span><span>{selectedDonation.utm?.source || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">UTM Medium</span><span>{selectedDonation.utm?.medium || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">UTM Campaign</span><span>{selectedDonation.utm?.campaign || "-"}</span></div>
-              {selectedDonation.utm?.content && (
-                <div className="flex justify-between"><span className="text-muted-foreground">UTM Content</span><span>{selectedDonation.utm.content}</span></div>
-              )}
-              {selectedDonation.utm?.term && (
-                <div className="flex justify-between"><span className="text-muted-foreground">UTM Term</span><span>{selectedDonation.utm.term}</span></div>
-              )}
-              <div className="flex justify-between"><span className="text-muted-foreground">Order ID</span><span className="font-mono text-xs break-all">{selectedDonation.razorpayOrderId || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Paid by</span><span>{paidBy(selectedDonation)}</span></div>
-              {selectedDonation.utrNumber && (
-                <div className="flex justify-between"><span className="text-muted-foreground">{selectedDonation.manualPaymentMode === "cheque" ? "Cheque No." : selectedDonation.manualPaymentMode === "cash" ? "Reference" : "Transaction ID (UTR)"}</span><span className="font-mono text-xs break-all">{selectedDonation.utrNumber}</span></div>
-              )}
-              <div className="flex justify-between"><span className="text-muted-foreground">Payment ID</span><span className="font-mono text-xs break-all">{selectedDonation.razorpayPaymentId || selectedDonation.transactionId || "-"}</span></div>
-              {selectedDonation.manualEntryNote && (
-                <div className="flex justify-between gap-4"><span className="text-muted-foreground">Note</span><span className="text-right text-xs">{selectedDonation.manualEntryNote}</span></div>
-              )}
-              <div className="flex justify-between"><span className="text-muted-foreground">Receipt</span><span>{selectedDonation.receiptNumber || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">DCC Sync</span><span>{selectedDonation.dccSyncStatus || "-"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">WhatsApp Receipt</span><span>{selectedDonation.whatsappReceiptSentAt ? `Sent ${new Date(selectedDonation.whatsappReceiptSentAt).toLocaleString("en-IN")}` : (selectedDonation.whatsappReceiptError ? "Failed" : "Not sent")}</span></div>
-              {selectedDonation.wantPrasadam && selectedDonation.prasadamAddress && (
-                <div className="border-t pt-3">
-                  <div className="text-sm text-muted-foreground mb-2">Maha Prasadam Delivery</div>
-                  <div className="text-xs">
-                    {[selectedDonation.prasadamAddress.doorNo, selectedDonation.prasadamAddress.house, selectedDonation.prasadamAddress.street, selectedDonation.prasadamAddress.area]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </div>
-                  <div className="text-xs">
-                    {[selectedDonation.prasadamAddress.city, selectedDonation.prasadamAddress.state].filter(Boolean).join(", ")}
-                    {selectedDonation.prasadamAddress.pincode ? ` - ${selectedDonation.prasadamAddress.pincode}` : ""}
-                  </div>
-                </div>
-              )}
-              <div className="pt-3 flex flex-wrap gap-2">
-                <Button onClick={async () => {
-                  try {
-                    const r = await authFetch(`${apiUrl}/donations/${selectedDonation._id}/resend-receipt`, { method: "POST", credentials: "include" });
-                    const j = await r.json().catch(() => ({}));
-                    if (r.ok) {
-                      alert(j.message || "Receipt resync triggered");
-                    } else {
-                      // Show the actual DCC error so admin knows why it failed
-                      const detail = j.error ? `\n\nDCC said: "${j.error}"` : "";
-                      alert(`${j.message || "Failed to resend receipt"}${detail}`);
-                    }
-                  } catch (err) { console.error(err); alert("Failed"); }
-                }}>Resend Receipt</Button>
-                <Button variant="outline" onClick={async () => {
-                  try {
-                    const r = await authFetch(`${apiUrl}/donations/${selectedDonation._id}/resend-whatsapp`, { method: "POST", credentials: "include" });
-                    const j = await r.json().catch(() => ({}));
-                    alert(j.message || (r.ok ? "WhatsApp receipt sent" : "Failed to send WhatsApp receipt"));
-                  } catch (err) { console.error(err); alert("Failed"); }
-                }}>Resend WhatsApp</Button>
-                <Button variant="outline" onClick={() => { navigator.clipboard.writeText(JSON.stringify(selectedDonation, null, 2)); alert("Copied"); }}>Copy JSON</Button>
-              </div>
-              {(selectedDonation.dccSyncStatus === "failed" || (!selectedDonation.receiptNumber && selectedDonation.status === "completed")) && (
-                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                  <p className="mb-2 text-xs font-medium text-amber-800">
-                    If DCC already has this transaction, find the receipt number in DCC and enter it here:
-                  </p>
-                  <div className="flex gap-2">
-                    <input
-                      id="manual-receipt-input"
-                      type="text"
-                      placeholder="e.g. HKMI|2026|D/VSP|5413"
-                      className="flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary"
-                    />
-                    <Button size="sm" onClick={async () => {
-                      const input = document.getElementById("manual-receipt-input") as HTMLInputElement;
-                      const val = input?.value?.trim();
-                      if (!val) { alert("Please enter the receipt number first."); return; }
-                      try {
-                        const r = await authFetch(`${apiUrl}/donations/${selectedDonation._id}/receipt-number`, {
-                          method: "PUT", headers: { "Content-Type": "application/json" }, credentials: "include",
-                          body: JSON.stringify({ receiptNumber: val }),
-                        });
-                        const j = await r.json().catch(() => ({}));
-                        alert(j.message || (r.ok ? "Receipt number saved" : "Failed to save"));
-                        if (r.ok) setSelectedDonation({ ...selectedDonation, receiptNumber: val, dccSyncStatus: "synced" });
-                      } catch (err) { console.error(err); alert("Failed"); }
-                    }}>Save</Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <DonationDetail
+          donation={selectedDonation}
+          onClose={() => setSelectedDonation(null)}
+          onChange={(d) => { setSelectedDonation(d); setDonations((rows) => rows.map((r) => (r._id === d._id ? { ...r, ...d } : r))); }}
+        />
       )}
     </div>
   );

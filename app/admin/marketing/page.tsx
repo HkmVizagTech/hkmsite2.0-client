@@ -21,7 +21,7 @@ export default function MarketingUtmPage() {
         <h1 className="text-2xl font-bold tracking-tight">Marketing</h1>
         <p className="text-sm text-muted-foreground">Make campaign links and see how your social media links perform.</p>
       </div>
-      <div role="tablist" className="inline-flex rounded-[10px] bg-black/[0.06] p-0.5">
+      <div role="tablist" className="inline-flex rounded-[12px] bg-black/[0.06] p-1">
         {VIEWS.map((v) => (
           <button
             key={v.value}
@@ -29,7 +29,7 @@ export default function MarketingUtmPage() {
             aria-selected={view === v.value}
             data-state={view === v.value ? "active" : "inactive"}
             onClick={() => setView(v.value)}
-            className={`rounded-[8px] px-4 py-1.5 text-sm font-medium transition-all ${
+            className={`rounded-[9px] px-5 py-2.5 text-[15px] font-medium transition-all ${
               view === v.value ? "bg-white text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-muted-foreground hover:text-foreground"
             }`}
           >

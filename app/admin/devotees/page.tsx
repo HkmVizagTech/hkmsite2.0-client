@@ -28,6 +28,26 @@ interface Devotee {
   firstDonation: string;
   lastDonation: string;
   status: "active" | "patron" | "new";
+  // The temple devotee whose DCC id was sent as "enrolledBy" with this donor's latest donation (whose donor this is)
+  devoteeId?: number;
+  devoteeCode?: string;
+  devoteeName?: string;
+}
+
+type DevoteeFilter = { key: string; code: string; id: number; name: string; donors: number };
+
+/** "ABRD" for a devotee on the temple list; "ID 36" when that devotee has no code on the list yet. */
+function DevoteeCell({ d }: { d: Devotee }) {
+  if (d.devoteeId == null) return <span className="text-muted-foreground">—</span>;
+  const label = d.devoteeCode || `ID ${d.devoteeId}`;
+  return (
+    <div className="flex flex-col items-start gap-0.5" title={`DCC enrolledBy id ${d.devoteeId}${d.devoteeName ? ` · ${d.devoteeName}` : ""}`}>
+      <span className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${d.devoteeCode ? "bg-[#007AFF]/10 text-[#0A6CDC]" : "bg-black/[0.06] text-muted-foreground"}`}>
+        {label}
+      </span>
+      {d.devoteeName && <span className="max-w-[150px] truncate text-xs text-muted-foreground">{d.devoteeName}</span>}
+    </div>
+  );
 }
 
 export default function AdminDevotees() {
@@ -36,6 +56,8 @@ export default function AdminDevotees() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [devoteeFilter, setDevoteeFilter] = useState("all");
+  const [devoteeOptions, setDevoteeOptions] = useState<DevoteeFilter[]>([]);
   const [selectedDevotee, setSelectedDevotee] = useState<Devotee | null>(null);
 
   const fetchDevotees = useCallback(async () => {
@@ -44,16 +66,18 @@ export default function AdminDevotees() {
       const params = new URLSearchParams();
       if (search) params.set("q", search);
       if (statusFilter !== "all") params.set("status", statusFilter);
+      if (devoteeFilter !== "all") params.set("devotee", devoteeFilter);
       params.set("limit", "200");
       const res = await authFetch(`${API_URL}/devotees?${params.toString()}`, { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
         setDevotees(data.devotees || []);
         setTotal(data.total || 0);
+        setDevoteeOptions(data.devoteeFilters || []);
       }
     } catch {}
     setLoading(false);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, devoteeFilter]);
 
   useEffect(() => {
     const t = setTimeout(fetchDevotees, 300); // debounce search
@@ -62,9 +86,10 @@ export default function AdminDevotees() {
 
   const handleExport = () => {
     const rows = [
-      ["Name", "Email", "Phone", "City", "Donations", "Total Amount", "Status", "First Donation"],
+      ["Name", "Email", "Phone", "City", "Devotee code", "Devotee", "DCC id", "Donations", "Total Amount", "Status", "First Donation"],
       ...devotees.map((d) => [
         d.name, d.email || "", d.phone || "", d.city || "",
+        d.devoteeCode || "", d.devoteeName || "", d.devoteeId != null ? String(d.devoteeId) : "",
         String(d.donations), String(d.totalAmount), d.status,
         new Date(d.firstDonation).toLocaleDateString("en-IN"),
       ]),
@@ -110,13 +135,21 @@ export default function AdminDevotees() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input placeholder="Search by name, email, or phone" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
+          <Input placeholder="Search by name, email, phone or devotee code" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
         </div>
         <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">All Status</option>
           <option value="active">Active</option>
           <option value="patron">Patron</option>
           <option value="new">New</option>
+        </select>
+        <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={devoteeFilter} onChange={(e) => setDevoteeFilter(e.target.value)} title="Whose donors">
+          <option value="all">All devotees</option>
+          {devoteeOptions.map((o) => (
+            <option key={o.key} value={o.key}>
+              {(o.code || `ID ${o.id}`)}{o.name ? ` · ${o.name}` : ""} ({o.donors})
+            </option>
+          ))}
         </select>
       </div>
 
@@ -136,6 +169,7 @@ export default function AdminDevotees() {
                   <tr>
                     <th className="px-4 py-3 text-left font-medium">Name</th>
                     <th className="px-4 py-3 text-left font-medium">Contact</th>
+                    <th className="px-4 py-3 text-left font-medium" title="The devotee whose DCC id is sent with this donor's donations">Devotee code</th>
                     <th className="px-4 py-3 text-left font-medium">City</th>
                     <th className="px-4 py-3 text-left font-medium">Donations</th>
                     <th className="px-4 py-3 text-left font-medium">Total</th>
@@ -165,6 +199,7 @@ export default function AdminDevotees() {
                           {d.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {d.phone}</span>}
                         </div>
                       </td>
+                      <td className="px-4 py-3"><DevoteeCell d={d} /></td>
                       <td className="px-4 py-3">
                         {d.city ? <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {d.city}</span> : <span className="text-muted-foreground">—</span>}
                       </td>
@@ -219,6 +254,9 @@ export default function AdminDevotees() {
                 <div className="ios-detail-row"><span>Email</span><span>{selectedDevotee.email || "—"}</span></div>
                 <div className="ios-detail-row"><span>Phone</span><span>{selectedDevotee.phone || "—"}</span></div>
                 <div className="ios-detail-row"><span>City</span><span>{selectedDevotee.city || "—"}</span></div>
+                <div className="ios-detail-row"><span>Devotee code</span><span>{selectedDevotee.devoteeCode || (selectedDevotee.devoteeId != null ? `ID ${selectedDevotee.devoteeId}` : "—")}</span></div>
+                <div className="ios-detail-row"><span>Devotee</span><span>{selectedDevotee.devoteeName || "—"}</span></div>
+                <div className="ios-detail-row"><span>DCC id sent</span><span>{selectedDevotee.devoteeId ?? "—"}</span></div>
                 <div className="ios-detail-row"><span>First donation</span><span>{new Date(selectedDevotee.firstDonation).toLocaleDateString("en-IN")}</span></div>
                 <div className="ios-detail-row"><span>Last donation</span><span>{new Date(selectedDevotee.lastDonation).toLocaleDateString("en-IN")}</span></div>
                 <div className="ios-detail-row"><span>Total donations</span><span>{selectedDevotee.donations}</span></div>
