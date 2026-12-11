@@ -1813,4 +1813,6 @@ body.admin-ui main .inline-flex.items-center.rounded-md.px-2\.5 { font-size: 0.6
 }
 
 /* Underline tabs span the content width so the baseline runs across the page. */
-body.admin-ui main > [role="tablist"], body.admin-ui main [role="tablist"] { width: 100%; }
+body.admin-ui main [role="tablist"] { width: 100% !important; max-width: none !important; justify-content: flex-start; }
+/* Page titles: no icon in front, so every page heading looks the same. */
+body.admin-ui main h1 > svg:first-child { display: none; }

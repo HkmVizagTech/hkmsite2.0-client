@@ -493,12 +493,6 @@ export default function AdminVolunteers() {
   // Main events view
   return (
     <div className="space-y-6">
-      {/* Stats */}
-      <StatGrid>
-        <StatCard label="Total Events" value={events.length} icon={Calendar} tone="blue" />
-        <StatCard label="Active Events" value={activeCount} icon={CheckCircle} tone="green" />
-        <StatCard label="Total Registrations" value={totalRegs} icon={Users} tone="purple" />
-      </StatGrid>
 
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -510,6 +504,13 @@ export default function AdminVolunteers() {
           <Plus className="h-4 w-4 mr-2" /> New Event
         </Button>
       </div>
+
+      {/* Stats */}
+      <StatGrid>
+        <StatCard label="Total Events" value={events.length} icon={Calendar} tone="blue" />
+        <StatCard label="Active Events" value={activeCount} icon={CheckCircle} tone="green" />
+        <StatCard label="Total Registrations" value={totalRegs} icon={Users} tone="purple" />
+      </StatGrid>
 
       {/* Search */}
       <div className="relative max-w-sm">

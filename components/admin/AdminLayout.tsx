@@ -65,7 +65,7 @@ const InnerAdmin = ({ children }: { children: ReactNode }) => {
               </div>
             )}
           </header>
-          <main className="mx-auto w-full max-w-[1400px] flex-1 overflow-auto p-4 sm:p-6">
+          <main className="w-full max-w-[1680px] flex-1 overflow-auto p-4 sm:p-6">
             {children}
           </main>
         </div>

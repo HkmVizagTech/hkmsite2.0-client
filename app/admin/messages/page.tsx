@@ -110,9 +110,9 @@ export default function AdminMessages() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <MessageSquare className="h-6 w-6 text-primary" /> Contact Messages
             {newCount > 0 && <Badge className="bg-blue-500 hover:bg-blue-500/90">{newCount} new</Badge>}

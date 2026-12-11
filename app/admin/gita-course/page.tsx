@@ -231,8 +231,8 @@ export default function AdminGitaCourse() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><BookOpen className="h-6 w-6 text-primary" /> Gita Course</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Batches and registrations for the free &quot;Understand Gita in 18 Days&quot; course. New registrations go to the earliest open batch for their age group and language.
