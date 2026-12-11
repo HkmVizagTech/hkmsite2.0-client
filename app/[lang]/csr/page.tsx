@@ -536,7 +536,7 @@ export default function CsrPage() {
                       knowledge that can transform a life forever.
                     </p>
                     <div className="mt-4 rounded-2xl border border-vk-100 bg-vk-50 p-4 text-[15px] leading-relaxed text-muted-foreground">
-                      <p><strong className="text-foreground">Cost:</strong> ₹250 places one full edition of Bhagavad-Gita As It Is in a seeker&apos;s hands. Corporates can sponsor Gita marathon drives across schools and colleges in Andhra Pradesh.</p>
+                      <p><strong className="text-foreground">Cost:</strong> ₹300 places one full edition of Bhagavad-Gita As It Is in a seeker&apos;s hands. Corporates can sponsor Gita marathon drives across schools and colleges in Andhra Pradesh.</p>
                     </div>
                   </div>
                 </article>

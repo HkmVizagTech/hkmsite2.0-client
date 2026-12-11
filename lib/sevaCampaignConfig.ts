@@ -557,7 +557,7 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   stats: [
     { value: "40M+", label: "lives touched" },
     { value: "89+", label: "languages" },
-    { value: "₹250", label: "per Gita" },
+    { value: "₹300", label: "per Gita" },
   ],
 
   heroTagline: "A seva initiative of Hare Krishna Movement Visakhapatnam",
@@ -574,16 +574,16 @@ export const GITA_DAAN_CAMPAIGN: SevaCampaignConfig = {
   bannerMobileHeight: 1350,
 
   minCustomAmount: 101,
-  pricePerUnit: 250,
+  pricePerUnit: 300,
   unitName: "Gita",
   unitNamePlural: "Gitas",
-  unit: { price: 250, singular: "Gita", plural: "Gitas" },
+  unit: { price: 300, singular: "Gita", plural: "Gitas" },
 
   tiers: [
-    { label: "1 Gita", amount: 250, description: "Place a Bhagavad Gita in one seeker's hands" },
-    { label: "5 Gitas", amount: 1250, description: "Share wisdom with five spiritual seekers" },
-    { label: "10 Gitas", amount: 2500, description: "A study group or classroom set" },
-    { label: "50 Gitas", amount: 12500, description: "Reach a whole community of seekers" },
+    { label: "1 Gita", amount: 300, description: "Place a Bhagavad Gita in one seeker's hands" },
+    { label: "5 Gitas", amount: 1500, description: "Share wisdom with five spiritual seekers" },
+    { label: "10 Gitas", amount: 3000, description: "A study group or classroom set" },
+    { label: "50 Gitas", amount: 15000, description: "Reach a whole community of seekers" },
   ],
 
   formHeading: "Offer Your Gita Daan",

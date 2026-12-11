@@ -71,7 +71,7 @@ export const DONATION_SEO = {
     path: "/gita-daan-seva",
     title: "Gita Daan Seva: Donate Bhagavad-gita As It Is",
     description:
-      "Sponsor Bhagavad-gita As It Is for students, prisoners and seekers in Visakhapatnam. Gita Daan Seva at ISKCON Gambheeram from ₹250 a copy, online, with 80G tax benefit.",
+      "Sponsor Bhagavad-gita As It Is for students, prisoners and seekers in Visakhapatnam. Gita Daan Seva at ISKCON Gambheeram from ₹300 a copy, online, with 80G tax benefit.",
     keywords: [
       "gita daan",
       "gita daan seva",
@@ -98,7 +98,7 @@ export const DONATION_SEO = {
     breadcrumb: "Gita Daan Seva",
     h1: "Gita Daan Seva: Gift the Bhagavad-gita As It Is",
     intro: [GITA_DAAN_CAMPAIGN.metaDesc, ...GITA_DAAN_CAMPAIGN.about.paragraphs.slice(0, 2), BENEFIT],
-    sevas: [{ name: "Gita Daan Seva", amounts: tiers(GITA_DAAN_CAMPAIGN.tiers), note: "₹250 sponsors one Bhagavad-gita" }],
+    sevas: [{ name: "Gita Daan Seva", amounts: tiers(GITA_DAAN_CAMPAIGN.tiers), note: "₹300 sponsors one Bhagavad-gita" }],
   },
   "pitru-paksha": {
     path: "/pitru-paksha",

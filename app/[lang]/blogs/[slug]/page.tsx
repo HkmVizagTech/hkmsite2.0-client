@@ -328,7 +328,7 @@ export default async function BlogPostPage({
                 <div>
                   <Eyebrow>Gita Daan Seva</Eyebrow>
                   <div className={`${SERIF} mt-1 text-[1.25rem] font-semibold leading-snug text-ink`}>
-                    Gift a Bhagavad-gita to a seeker from ₹250
+                    Gift a Bhagavad-gita to a seeker from ₹300
                   </div>
                   <p className="mt-1 text-sm text-ink/65">Place Bhagavad-gita As It Is in the hands of a student or seeker who may never find it alone.</p>
                 </div>

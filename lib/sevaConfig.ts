@@ -144,10 +144,10 @@ export const sevas: Seva[] = [
     description:
       "There is no greater gift than transcendental knowledge. Sponsor copies of Bhagavad-Gita As It Is for distribution to students, prisoners, and spiritual seekers — planting a seed that can transform a life forever.",
     tiers: [
-      { label: "Rs. 250 / 1 Gita", amount: 250 },
-      { label: "Rs. 1,250 / 5 Gitas", amount: 1250 },
-      { label: "Rs. 2,500 / 10 Gitas", amount: 2500 },
-      { label: "Rs. 12,500 / 50 Gitas", amount: 12500 },
+      { label: "Rs. 300 / 1 Gita", amount: 300 },
+      { label: "Rs. 1,500 / 5 Gitas", amount: 1500 },
+      { label: "Rs. 3,000 / 10 Gitas", amount: 3000 },
+      { label: "Rs. 15,000 / 50 Gitas", amount: 15000 },
     ],
     category: "BD",
     account: "default",
