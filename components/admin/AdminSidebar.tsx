@@ -147,7 +147,7 @@ const AdminSidebar = () => {
                   <Link
                     href={item.url}
                     onClick={() => isMobile && setOpenMobile(false)}
-                    className={`flex h-auto items-center gap-3 rounded-[10px] px-2 py-1.5 text-[14px] transition-colors group-data-[collapsible=icon]:!p-1 ${
+                    className={`flex h-auto items-center gap-3 rounded-[10px] px-2 py-1.5 text-[14px] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center ${
                       active
                         ? collapsed
                           ? "!bg-transparent hover:!bg-transparent font-semibold"
@@ -160,7 +160,7 @@ const AdminSidebar = () => {
                       style={{
                         background: active && !collapsed ? "rgba(255,255,255,0.22)" : item.color,
                         // Collapsed sidebar: keep the coloured tile and ring it, instead of a blue pill with a pale square inside.
-                        boxShadow: active && collapsed ? "0 0 0 2px #fff, 0 0 0 4px #007AFF" : undefined,
+                        boxShadow: active && collapsed ? "inset 0 0 0 1.5px #fff, 0 0 0 2px #007AFF" : undefined,
                       }}
                     >
                       <item.icon className="h-[15px] w-[15px] text-white" strokeWidth={2.2} />
