@@ -341,12 +341,12 @@ export default function FestivalsPage() {
                   >
                     <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-vk-500/30 blur-3xl" />
 
-                    <div className="relative min-h-[260px] bg-[#F7F2E9] p-4 md:col-span-5 md:min-h-[420px] md:p-6">
+                    <div className="relative md:col-span-5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imageOf(featured)}
                         alt={featured.title}
-                        className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-lg object-contain drop-shadow-md md:inset-6 md:h-[calc(100%-3rem)] md:w-[calc(100%-3rem)]"
+                        className="block h-auto w-full md:h-full md:object-cover"
                       />
                     </div>
 
@@ -440,7 +440,7 @@ export default function FestivalsPage() {
           />
 
           {loading && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((k) => (
                 <div key={k} className="vk-card h-[320px] animate-pulse bg-white/70" />
               ))}
@@ -467,7 +467,7 @@ export default function FestivalsPage() {
               <h3 className="vk-bar-title mb-5 flex items-center gap-2 text-lg text-ink">
                 <Sparkles className="h-4 w-4 text-vk-500" /> Upcoming Festivals
               </h3>
-              <div className="grid gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              <div className="grid items-start gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
                 {upcomingGrid.map((f, i) => festivalCard(f, i))}
               </div>
             </div>
@@ -478,7 +478,7 @@ export default function FestivalsPage() {
               <h3 className="vk-bar-title mb-5 flex items-center gap-2 text-lg text-ink/70">
                 <CalendarDays className="h-4 w-4 text-vk-500" /> Completed Festivals
               </h3>
-              <div className="grid gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              <div className="grid items-start gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
                 {pastGrid.map((f, i) => festivalCard(f, i))}
               </div>
             </div>
@@ -505,13 +505,13 @@ function festivalCard(f: FestivalCardItem, i: number) {
       transition={{ delay: Math.min(i, 5) * 0.06, duration: 0.45 }}
     >
       <div className="vk-card vk-card-hover group flex h-full flex-col overflow-hidden">
-        <CTALink href={hrefOf(f)} className="relative block aspect-[4/3] overflow-hidden border-b border-vk-100 bg-[#F7F2E9] p-3">
-          {/* Whole picture, never cropped, framed on a plain mat. */}
+        <CTALink href={hrefOf(f)} className="relative block overflow-hidden bg-vk-100">
+          {/* Full picture, edge to edge, natural proportions: nothing cropped, no padding. */}
           <img
             src={imageOf(f)}
             alt={f.title}
             loading="lazy"
-            className="h-full w-full rounded-lg object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-[1.03]"
+            className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
           />
         </CTALink>
 
