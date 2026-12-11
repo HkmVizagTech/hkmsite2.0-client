@@ -1564,7 +1564,7 @@ html:not([lang="en"]) [class*="tracking-["], html:not([lang="en"]) .tracking-wid
 /* ───────────────────────── Admin panel theme ─────────────────────────
    Set on <body> by components/admin/AdminLayout.tsx while an /admin page is open,
    so it reaches dialogs, menus and toasts too. The public site is untouched.
-   Flat, high-contrast console: ink sidebar, light grey canvas, hairline-bordered
+   Flat, high-contrast console: light sidebar, light grey canvas, hairline-bordered
    white cards, indigo as the one action colour, underline tabs, compact tables. */
 body.admin-ui {
   --background: 220 17% 96%;          /* #F5F6F8 canvas */
@@ -1586,10 +1586,10 @@ body.admin-ui {
   --input: 216 16% 84%;               /* #D0D5DD */
   --ring: 243 75% 59%;
   --radius: 0.625rem;
-  --sidebar-background: 222 47% 11%;  /* #0F172A ink */
-  --sidebar-foreground: 215 20% 80%;
-  --sidebar-accent: 217 33% 17%;
-  --sidebar-border: 217 33% 20%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 220 14% 30%;
+  --sidebar-accent: 220 14% 96%;
+  --sidebar-border: 216 20% 90%;
   background: #F5F6F8;
   color: #101828;
   -webkit-font-smoothing: antialiased;
