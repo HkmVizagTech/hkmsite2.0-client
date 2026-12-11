@@ -51,6 +51,15 @@ export type FallbackImportantDate = {
  */
 const IMAGE_BY_KEYWORD: Array<[string, string]> = [
   // KC Paintings / KC Images (media library, R2) matched to their festivals
+  ["radha ramana", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984847248-tmp-radha-ramana.webp"],
+  ["chandana yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984850137-tmp-chandana-yatra.webp"],
+  ["damanakaropana", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984852459-tmp-damanakaropana.webp"],
+  ["jagannatha mishra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984854819-tmp-jagannatha-mishra.webp"],
+  ["gundica marjana", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984855412-tmp-gundica-marjana.webp"],
+  ["hera panchami", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984857680-tmp-hera-panchami.webp"],
+  ["odana shashthi", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984858587-tmp-odana-shashthi.webp"],
+  ["snana yatra", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984859163-tmp-snana-yatra.webp"],
+  ["vishvarupa", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984861697-tmp-vishvarupa.webp"],
   ["hanuman", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984130308-tmp-hanuman-jayanti.webp"],
   ["parashurama", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984131505-tmp-parashurama-jayanti.webp"],
   ["kurma", "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1796984132414-tmp-kurma-jayanti.webp"],
