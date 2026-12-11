@@ -74,7 +74,7 @@ export default function AdminDevotees() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `devotees-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `donors-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -91,9 +91,9 @@ export default function AdminDevotees() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold">Devotees</h1>
+          <h1 className="font-heading text-3xl font-bold">Donors</h1>
           <p className="text-muted-foreground">
-            Real donors aggregated from completed donations — there's no separate registration; a devotee is anyone who has donated.
+            Real donors aggregated from completed donations — there's no separate registration; a donor is anyone who has donated.
           </p>
         </div>
         <Button onClick={handleExport} disabled={devotees.length === 0} className="gap-2 bg-transparent border border-border text-foreground hover:bg-muted">
@@ -102,7 +102,7 @@ export default function AdminDevotees() {
       </div>
 
       <StatGrid>
-        <StatCard label="Total Devotees" value={total} icon={Users} tone="blue" />
+        <StatCard label="Total Donors" value={total} icon={Users} tone="blue" />
         <StatCard label="Patrons" value={patrons} icon={Crown} tone="orange" />
         <StatCard label="New (Last 30 Days)" value={newThisMonth} icon={UserPlus} tone="green" />
       </StatGrid>

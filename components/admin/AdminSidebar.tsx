@@ -82,7 +82,7 @@ const shopItems: NavItem[] = [
 const systemItems: NavItem[] = [
   { title: "Messages", url: "/admin/messages", icon: MessageSquare, color: "#34C759" },
   { title: "Notifications", url: "/admin/notifications", icon: Bell, color: "#FF3B30" },
-  { title: "Devotees", url: "/admin/devotees", icon: Users, color: "#007AFF" },
+  { title: "Donors", url: "/admin/devotees", icon: Users, color: "#007AFF" },
   { title: "Preacher Dashboard", url: "/admin/preacher", icon: BookOpen, color: "#FF9500" },
   { title: "Volunteers", url: "/admin/volunteers", icon: HandHeart, color: "#FF2D55" },
   { title: "Volunteer Sign-ups", url: "/admin/volunteer-signups", icon: UserCheck, color: "#30B0C7" },
