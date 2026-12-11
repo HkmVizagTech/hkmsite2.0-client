@@ -1701,15 +1701,17 @@ body.ios-admin [role="dialog"] > button[class*="absolute"] {
 }
 body.ios-admin [role="dialog"] > button[class*="absolute"]:hover { background: rgba(118, 118, 128, 0.24); }
 
-/* Dim layer behind any dialog, side panel or hand-made popup: light, frosted, not black.
+/* Dim layer behind any dialog, side panel or hand-made popup: a soft grey, not black.
    (The lightbox viewers that use bg-foreground/95 stay dark.) */
 body.ios-admin .fixed.inset-0[class*="bg-black/"],
 body.ios-admin .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) {
-  background: rgba(28, 28, 30, 0.28);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
-  backdrop-filter: blur(10px) saturate(130%);
+  /* A plain dim, no blur: backdrop blur left a light strip along the top edge of the screen. */
+  background: rgba(28, 28, 30, 0.4);
   animation: ios-scrim-in 0.2s ease-out;
 }
+/* A popup placed inside a "space-y-*" page container inherited that container's top margin, which pushed the
+   dim layer 24px down and left a light strip along the top of the screen. */
+body.ios-admin .fixed.inset-0 { margin: 0 !important; }
 /* The card of a hand-made popup (the first box inside that layer) */
 body.ios-admin .fixed.inset-0[class*="bg-foreground/"]:not([class*="/95"]) > div,
 body.ios-admin .fixed.inset-0[class*="bg-black/"]:not([role]) > div {

@@ -694,7 +694,7 @@ export default function AdminFestivals() {
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">No image</div>
                   )}
-                  <span className="absolute left-2 top-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary shadow-md ring-1 ring-black/5">
                     Calendar
                   </span>
                 </div>

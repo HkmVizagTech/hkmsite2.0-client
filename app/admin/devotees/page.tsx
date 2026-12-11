@@ -9,10 +9,11 @@ import { authFetch } from "@/lib/authClient";
 
 import { useEffect, useState, useCallback } from "react";
 import { StatCard, StatGrid } from "@/components/admin/StatCard";
+import DonorDetail from "./DonorDetail";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Users, Mail, Phone, MapPin, Eye, Download, Crown, UserPlus, X, IndianRupee } from "lucide-react";
+import { Search, Users, Mail, Phone, MapPin, Eye, Download, Crown, UserPlus, IndianRupee } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "") || "http://localhost:8080";
@@ -244,44 +245,7 @@ export default function AdminDevotees() {
         </CardContent>
       </Card>
 
-      {selectedDevotee && (
-        <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4" onClick={() => setSelectedDevotee(null)}>
-          <div className="w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4 px-6 pt-6">
-              <div className="flex min-w-0 items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#5AC8FA] to-[#007AFF] text-lg font-semibold text-white shadow-sm">
-                  {initials(selectedDevotee.name || "?")}
-                </div>
-                <div className="min-w-0">
-                  <h2 className="truncate text-xl font-bold leading-tight">{selectedDevotee.name}</h2>
-                  <Badge className="mt-1 capitalize">{selectedDevotee.status}</Badge>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedDevotee(null)}
-                aria-label="Close"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.07] text-muted-foreground transition-colors hover:bg-black/[0.12] hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-6">
-              <div className="ios-detail-list">
-                <div className="ios-detail-row"><span>Email</span><span>{selectedDevotee.email || "—"}</span></div>
-                <div className="ios-detail-row"><span>Phone</span><span>{selectedDevotee.phone || "—"}</span></div>
-                <div className="ios-detail-row"><span>City</span><span>{selectedDevotee.city || "—"}</span></div>
-                <div className="ios-detail-row"><span>Devotee code</span><span>{selectedDevotee.devoteeCode || (selectedDevotee.devoteeId != null ? `ID ${selectedDevotee.devoteeId}` : "—")}</span></div>
-                <div className="ios-detail-row"><span>Devotee</span><span>{selectedDevotee.devoteeName || "—"}</span></div>
-                <div className="ios-detail-row"><span>DCC id sent</span><span>{selectedDevotee.devoteeId ?? "—"}</span></div>
-                <div className="ios-detail-row"><span>First donation</span><span>{new Date(selectedDevotee.firstDonation).toLocaleDateString("en-IN")}</span></div>
-                <div className="ios-detail-row"><span>Last donation</span><span>{new Date(selectedDevotee.lastDonation).toLocaleDateString("en-IN")}</span></div>
-                <div className="ios-detail-row"><span>Total donations</span><span>{selectedDevotee.donations}</span></div>
-                <div className="ios-detail-row"><span>Total amount</span><span className="font-semibold">₹{selectedDevotee.totalAmount.toLocaleString("en-IN")}</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedDevotee && <DonorDetail donor={selectedDevotee} onClose={() => setSelectedDevotee(null)} />}
     </div>
   );
 }

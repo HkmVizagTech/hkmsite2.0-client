@@ -262,8 +262,11 @@ export default function AdminDonations() {
 
   // The open tab lives in the address (?tab=reports): a refresh, or a link sent to a colleague, lands on the same tab.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
+    const qs = new URLSearchParams(window.location.search);
+    const t = qs.get("tab");
     if (t && TOP_TABS.some((x) => x.value === t)) setTab(t);
+    const q = qs.get("q"); // e.g. from a donor's "View all their donations"
+    if (q) setSearch(q);
   }, []);
   const changeTab = (v: string) => {
     setTab(v);
@@ -430,7 +433,7 @@ export default function AdminDonations() {
       <Tabs value={tab} onValueChange={changeTab}>
         {/* Six groups instead of eleven tabs; related screens sit together as
             sub-tabs (SubTabs below), so nothing is more than one extra click. */}
-        <TabsList className="h-auto w-full max-w-full justify-start gap-1 overflow-x-auto p-1">
+        <TabsList className="h-auto w-fit max-w-full justify-start gap-1 overflow-x-auto p-1">
           {TOP_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className="gap-2 px-5 py-2.5 text-[15px]">
               <t.icon className="h-4 w-4" /> {t.label}
