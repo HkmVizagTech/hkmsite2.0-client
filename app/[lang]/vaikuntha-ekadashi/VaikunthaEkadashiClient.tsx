@@ -43,13 +43,20 @@ export default function VaikunthaEkadashiClient() {
   const [inSevas, setInSevas] = useState(false);
   const scrolledRef = useRef(false);
 
-  // A ?seva= deep link (the pending-payment reminder) goes to that seva's card; everyone else stays at the top.
+  // A ?seva= deep link (the pending-payment reminder) goes to that seva's card; everyone else lands on the seva cards.
   useEffect(() => {
     if (scrolledRef.current) return;
     scrolledRef.current = true;
     const slug = new URLSearchParams(window.location.search).get("seva");
     const matched = slug && SEVAS.some((s) => s.slug === slug) ? slug : null;
-    if (!matched) return;
+    if (!matched) {
+      // Open straight on "Vaikuntha Ekadashi Sevas", unless the link already points somewhere (#hash) or the visitor has scrolled.
+      if (window.location.hash || window.scrollY > 40) return;
+      const go = window.setTimeout(() => {
+        if (window.scrollY <= 40) document.getElementById("offer-seva")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 700);
+      return () => window.clearTimeout(go);
+    }
     setHighlightedSlug(matched);
     const timer = window.setTimeout(() => document.getElementById(`seva-card-${matched}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 450);
     return () => window.clearTimeout(timer);
