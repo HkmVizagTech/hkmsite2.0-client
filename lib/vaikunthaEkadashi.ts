@@ -49,14 +49,14 @@ export const SEVAS: Seva[] = [
     ...base,
   },
   {
-    slug: "pushpalankara-seva",
-    title: "Pushpalankara Seva",
-    shortTitle: "Pushpalankara",
-    image: "/assets/janmashtami-sk2.webp",
-    tagline: "Offer the flower decoration for Their Lordships",
-    description: "Sponsor the fresh flower alankara for Sri Sri Radha Madan Mohan — garlands, floral canopy and the altar decoration.",
-    tiers: tiers([1100, 2100, 3100, 5100, 9000, 11111]),
-    icon: "🌺",
+    slug: "gita-daan",
+    title: "Gita Daan Seva",
+    shortTitle: "Gita Daan",
+    image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1786195248602-1786195247509-gita-hero-desk.webp",
+    tagline: "Gift the Bhagavad-gita on its own anniversary",
+    description: "Sponsor copies of Bhagavad-gita As It Is for students, prisoners and seekers. Vaikuntha Ekadashi is observed with Gita Jayanti, the day Sri Krishna spoke the Gita.",
+    tiers: tiers([300, 600, 1500, 3000, 6000, 15000]),
+    icon: "📖",
     ...base,
   },
 ];
@@ -70,6 +70,7 @@ export const IMPACTS: Record<string, Record<number, string>> = {
   "square-foot-seva": DIWALI_IMPACTS["square-foot-seva"],
   "annadana-seva": { 1100: "44 meals", 2100: "84 meals", 3100: "124 meals", 5555: "222 meals", 9000: "360 meals", 11000: "440 meals" },
   "gau-seva": { 1500: "10 cows · a day", 2500: "Medicines & care", 3500: "1 cow · a month", 5500: "Fodder & upkeep", 9500: "Green grass, all cows", 11500: "A month of full care" },
+  "gita-daan": { 300: "1 Bhagavad-gita", 600: "2 Gitas", 1500: "5 Gitas", 3000: "10 Gitas", 6000: "20 Gitas", 15000: "50 Gitas" },
 };
 
 export const FACTS = [
@@ -96,7 +97,7 @@ export const OBSERVANCE = [
   { n: "01", title: "Observe Ekadashi", text: "Devotees fast from grains and beans and spend the day remembering the Lord and chanting the Hare Krishna maha-mantra." },
   { n: "02", title: "Worship and hear", text: "The day is for darshan, prayers, kirtan and hearing about the Lord." },
   { n: "03", title: "Remember the Gita", text: "Moksada Ekadashi is observed together with Gita Jayanti, so devotees read and hear the Bhagavad-gita." },
-  { n: "04", title: "Give in His service", text: "Annadana, Gau Seva and flower alankara offerings let every devotee take part, whether or not they can be at the temple." },
+  { n: "04", title: "Give in His service", text: "Annadana, Gau Seva and Gita Daan offerings let every devotee take part, whether or not they can be at the temple." },
 ];
 
 export const WHY_GIVE = [
@@ -136,7 +137,7 @@ export const PRIVILEGE_CONFIG: CampaignConfig = {
   type: "SQFT",
   pageTitle: "Vaikuntha Ekadashi Seva",
   metaTitle: "Vaikuntha Ekadashi Seva | Hare Krishna Vaikuntham Temple, Visakhapatnam",
-  metaDesc: "Offer Annadana, Gau, Pushpalankara, Brick and Square Foot seva on Vaikuntha Ekadashi at ISKCON Gambheeram.",
+  metaDesc: "Offer Annadana, Gau, Gita Daan, Brick and Square Foot seva on Vaikuntha Ekadashi at ISKCON Gambheeram.",
   ogTitle: "Vaikuntha Ekadashi Seva",
   ogDesc: "Offer your seva on the sacred day of Vaikuntha Ekadashi.",
   ogImage: OG_IMAGE,

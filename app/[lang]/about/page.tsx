@@ -8,6 +8,7 @@ import Reveal from "@/components/site/Reveal";
 import Link from "next/link";
 import { Heart, BookOpen, Users, Flower2, GraduationCap, ExternalLink, Info, Flame, Utensils, Check, Landmark, Milk, PartyPopper } from "lucide-react";
 import Image from "next/image";
+import VisitTempleSection from "@/components/VisitTempleSection";
 import AssociatedTrustsImg from "@/assets/AssociatedTrusts.png";
 
 const values = [
@@ -442,6 +443,8 @@ export default function AboutPage() {
             </Reveal>
           </div>
         </section>
+
+        <VisitTempleSection />
 
         <WhatsAppCommunityCTA />
       </div>

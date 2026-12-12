@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Facebook, Instagram, Youtube, Phone, Mail, Heart, ArrowUp, Navigation, MapPin, Clock,
+  Facebook, Instagram, Youtube, Phone, Mail, Heart, ArrowUp, Navigation, MapPin, Clock, Star,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -52,6 +52,7 @@ const socials = [
 
 // Srila Prabhupada's ISKCON Visakhapatnam — directions link (the short link
 // resolves to the same Google Maps listing).
+import { GOOGLE_REVIEW_URL } from "@/lib/templeInfo";
 const MAPS_DIRECTIONS_URL = "https://maps.app.goo.gl/Yg2imkSEDxuY5u2K9?g_st=aw";
 
 // Cloudinary (ddmzeqpkc) now answers 401, so the image is served from R2 (same picture the Founder page uses).
@@ -130,6 +131,10 @@ const Footer = () => {
                 <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="vk-btn-ghost-light">
                   <Navigation className="h-4 w-4" />
                   {t("Get Directions")}
+                </a>
+                <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="vk-btn-ghost-light">
+                  <Star className="h-4 w-4" />
+                  {t("Rate Us on Google")}
                 </a>
                 <Link href="/donate" className="vk-btn-gold">
                   <Heart className="h-4 w-4 fill-current" />

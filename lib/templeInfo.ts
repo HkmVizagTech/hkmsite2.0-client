@@ -26,6 +26,9 @@ export const TEMPLE = {
 export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${TEMPLE.lat},${TEMPLE.lng}`;
 export const MAPS_EMBED_URL = `https://www.google.com/maps?q=${TEMPLE.lat},${TEMPLE.lng}&z=15&output=embed`;
 
+/** Opens the Google "write a review" box for the temple (Maps place id). */
+export const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJaTtzzUVZOToR3cgbqpZ0gpM";
+
 export const FULL_ADDRESS = `${TEMPLE.streetAddress}, ${TEMPLE.locality}, ${TEMPLE.region} ${TEMPLE.postalCode}`;
 
 /** Darshan windows (IST). The temple rests between them. */
