@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ShoppingBag, Package, Home, Search, X } from "lucide-react";
+import { ShoppingBag, Package, Home, Search, Star, X } from "lucide-react";
+import { GOOGLE_REVIEW_URL } from "@/lib/templeInfo";
 import { motion, AnimatePresence } from "framer-motion";
 import { quoteCart, formatINR } from "@/lib/shopApi";
 import { STORAGE_KEY as CART_STORAGE_KEY } from "@/contexts/CartContext";
@@ -274,6 +275,7 @@ function ShopFooter() {
               temple&apos;s daily sevas, annadanam and Go-seva.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-amber-300/10 px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/20"><Star className="h-4 w-4 fill-current" /> Rate Us on Google</a>
               <span className="vk-pill-light">
                 Blessed items
               </span>

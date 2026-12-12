@@ -5,7 +5,8 @@ import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, Clock, Copy, Facebook, FileCheck2, Heart, Instagram, MessageCircle, ShieldCheck, Youtube, UtensilsCrossed, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, Copy, Facebook, FileCheck2, Heart, Instagram, MessageCircle, ShieldCheck, Star, Youtube, UtensilsCrossed, X } from "lucide-react";
+import { GOOGLE_REVIEW_URL } from "@/lib/templeInfo";
 import { Input } from "@/components/ui/input";
 import DonorExtrasFields from "@/components/DonorExtrasFields";
 import { useDonorPrefill } from "@/lib/donorPrefill";
@@ -922,6 +923,9 @@ export default function JanmashtamiClient({ campaigner }: { campaigner?: Janmash
                     <s.icon className="h-4 w-4" />
                   </a>
                 ))}
+              </div>
+              <div className="mt-5">
+                <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-amber-300/10 px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/20"><Star className="h-4 w-4 fill-current" /> Rate Us on Google</a>
               </div>
             </div>
 

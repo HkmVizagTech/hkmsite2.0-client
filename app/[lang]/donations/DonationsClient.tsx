@@ -3,7 +3,8 @@
 import { cleanPan, isValidPan, PAN_INPUT_PROPS } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Building2, Heart, Milk, ShieldCheck, Utensils, X } from "lucide-react";
+import { Building2, Heart, Milk, ShieldCheck, Star, Utensils, X } from "lucide-react";
+import { GOOGLE_REVIEW_URL } from "@/lib/templeInfo";
 import { newEventId, getMetaBrowserData, trackPurchase } from "@/lib/metaPixel";
 import { captureTracking, getStoredTracking } from "@/lib/tracking";
 import DonorExtrasFields from "@/components/DonorExtrasFields";
@@ -622,6 +623,9 @@ export default function DonationsClient({ initialPage = null }: { initialPage?: 
                 <a href="https://www.facebook.com/hkm.vizag" target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-3.5 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/10">Facebook</a>
                 <a href="https://www.youtube.com/user/harekrishnavizag" target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-3.5 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/10">YouTube</a>
                 <a href="https://www.instagram.com/harekrishnavizag/" target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-3.5 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/10">Instagram</a>
+              </div>
+              <div className="mt-4">
+                <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-amber-300/10 px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/20"><Star className="h-4 w-4 fill-current" /> Rate Us on Google</a>
               </div>
             </div>
             <div>
