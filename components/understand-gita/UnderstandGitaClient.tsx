@@ -227,6 +227,7 @@ export default function UnderstandGitaClient({ fontClass = "" }: { fontClass?: s
                 </p>
                 <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <Link href="/shop" className="vk-btn-gold inline-flex h-11 items-center px-6 text-sm font-bold">{t("Visit the shop")}</Link>
+                  <Link href="/bhagavad-gita" className="inline-flex h-11 items-center rounded-full border border-[#F6C752]/40 px-6 text-sm font-semibold text-[#F6C752] hover:bg-white/5">{t("Gita chapter summaries")}</Link>
                   <Link href="/gita-daan" className="inline-flex h-11 items-center rounded-full border border-[#F6C752]/40 px-6 text-sm font-semibold text-[#F6C752] hover:bg-white/5">{t("Gita Daan Seva")}</Link>
                 </div>
               </Panel>

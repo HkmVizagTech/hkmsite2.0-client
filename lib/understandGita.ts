@@ -161,5 +161,9 @@ export const FAQS = [
   { q: "What if I miss a class?", a: "Live and recorded videos are available on the YouTube channel, so you can catch up whenever you like." },
   { q: "Can my children join?", a: "Yes. There are separate batches for kids, and for adults and youth." },
   { q: "Do I have to buy a book?", a: "No. You receive online study material. If you would like a hard copy of Bhagavad-gita As It Is, you can get one, but it is entirely optional." },
+  { q: "What is the Understand Gita in 18 Days course?", a: "It is a free online Bhagavad-gita course. Over 18 days you attend a live 60-minute class each day, one chapter at a time, based on Bhagavad-gita As It Is by Srila Prabhupada, with Q&A, recordings, study material and quizzes." },
+  { q: "Who can join the Bhagavad-gita course?", a: "Anyone. There are separate batches for adults (above 25), youth (16 to 25) and kids (15 and below), so every age group learns at the right level." },
+  { q: "How long is each Gita class?", a: "Each live class is 60 minutes, every day for 18 days, in Indian Standard Time. Choose a morning, afternoon, evening or night slot when you register." },
+  { q: "Can I learn the Bhagavad-gita in Telugu?", a: "Yes. Classes are held in both English and Telugu, and you pick your language when you register." },
   { q: "Which languages are the classes in?", a: "Classes are held in English and Telugu. Choose your language when you register, and we will add you to that batch." },
 ];
