@@ -35,6 +35,12 @@ interface Props {
   onSameNameChange?: (v: boolean) => void;
   names?: string[];
   onNamesChange?: (v: string[]) => void;
+  // Opt-in: the name is printed on the unit itself (Brick Seva: laser-engraved). Labels then say so, whatever occasion
+  // is picked. Without it the name reads as an honour ("In honour of").
+  printOnUnit?: string; // "brick"
+  // Opt-in: an optional Gotram field inside the dedication.
+  gotram?: string;
+  onGotramChange?: (v: string) => void;
 }
 
 const OCCASIONS = [
@@ -62,6 +68,9 @@ export default function DonorExtrasFields({
   onSameNameChange,
   names = [],
   onNamesChange,
+  printOnUnit,
+  gotram = "",
+  onGotramChange,
 }: Props) {
   const t = useT();
   const [expanded, setExpanded] = useState(!collapsible || Boolean(sevakName || dob || occasion));
@@ -123,6 +132,7 @@ export default function DonorExtrasFields({
               onOccasionNoteChange?.("");
               onNamesChange?.([]);
               onSameNameChange?.(true);
+              onGotramChange?.("");
             }
           }}
           role="switch"
@@ -149,14 +159,14 @@ export default function DonorExtrasFields({
             onChange={(e) => onSameNameChange?.(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 rounded accent-vk-700"
           />
-          <span>{t("Use the same name on all {n} {unit}s", { n: String(units), unit: unitLabel })}</span>
+          <span>{t(printOnUnit ? "Print the same name on all {n} {unit}s" : "Use the same name on all {n} {unit}s", { n: String(units), unit: unitLabel })}</span>
         </label>
       )}
 
       {/* The name is asked first and is always open: no need to pick an occasion before typing it. */}
       {multi && !sameName ? (
         <div>
-          <p className={labelCls}>{t("Name for each {unit}", { unit: unitLabel })}</p>
+          <p className={labelCls}>{t(printOnUnit ? "Name to be printed on each {unit}" : "Name for each {unit}", { unit: unitLabel })}</p>
           <div data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {Array.from({ length: nameRows }, (_, i) => (
               <div key={i} className={wrapperCls}>
@@ -180,19 +190,36 @@ export default function DonorExtrasFields({
         </div>
       ) : (
       <div>
-        <label htmlFor={`${uid}-sevak`} className={labelCls}>{t(picked?.name ?? "Name for the dedication")}</label>
+        <label htmlFor={`${uid}-sevak`} className={labelCls}>{t(printOnUnit ? (units > 1 && sameName ? "Name to be printed on every {unit}" : "Name to be printed on the {unit}") : (picked?.name ?? "In honour of"), { unit: printOnUnit || "" })}</label>
         <div className={wrapperCls}>
           <User className={iconCls} />
           <input
             id={`${uid}-sevak`}
             type="text"
-            placeholder={t(picked?.namePh ?? "Who is this seva for?")}
+            placeholder={t(printOnUnit ? "Name exactly as it should appear" : (picked?.namePh ?? "Name of the person or family"))}
             value={sevakName}
             onChange={(e) => onSevakNameChange(e.target.value)}
             className={inputCls}
           />
         </div>
       </div>
+      )}
+
+      {onGotramChange && (
+        <div className="mt-3">
+          <label htmlFor={`${uid}-gotram`} className={labelCls}>{t("Gotram")} <span className="font-normal text-ink/45">{t("(optional)")}</span></label>
+          <input
+            id={`${uid}-gotram`}
+            type="text"
+            maxLength={60}
+            placeholder={t("e.g. Bharadwaja, Kashyapa")}
+            value={gotram}
+            onChange={(e) => onGotramChange(e.target.value)}
+            className={`${inputCls} !pl-3.5`}
+            autoComplete="off"
+          />
+          <p className="mt-1 text-[12px] text-ink/55">{t("Used when the sankalpa is taken in your family's name.")}</p>
+        </div>
       )}
 
       <div className="mt-3">

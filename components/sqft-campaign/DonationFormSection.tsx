@@ -511,27 +511,8 @@ export default function DonationFormSection({
                 </div>
               </div>
 
-              {/* Gotram: optional, and only asked on offerings above ₹1,000 - the sankalpa is
-                  taken in the family's gotra. */}
-              {finalAmount > GOTRAM_MIN_AMOUNT && (
-                <div>
-                  <label htmlFor="donor-gotram" className="mb-1.5 block text-[13px] font-semibold text-ink/80">
-                    Gotram <span className="font-normal">(optional)</span>
-                  </label>
-                  <input
-                    id="donor-gotram"
-                    type="text"
-                    maxLength={60}
-                    placeholder="e.g. Bharadwaja, Kashyapa"
-                    value={form.gotram}
-                    onChange={(e) => setForm((f) => ({ ...f, gotram: e.target.value }))}
-                    className={`${inputClass} !pl-3.5`}
-                    autoComplete="off"
-                  />
-                  <p className="mt-1 text-xs text-muted-foreground">Used when the sankalpa is taken in your family&apos;s name.</p>
-                </div>
-              )}
-
+              {/* Gotram sits inside "Dedicate this seva" (optional), and is only offered above ₹1,000 -
+                  the sankalpa is taken in the family's gotra. Brick Seva only. */}
               <DonorExtrasFields
                 sevakName={form.sevakName}
                 dob={form.dob}
@@ -542,6 +523,9 @@ export default function DonationFormSection({
                 onOccasionChange={(v) => setForm((f) => ({ ...f, dedicationOccasion: v }))}
                 onOccasionNoteChange={(v) => setForm((f) => ({ ...f, dedicationNote: v }))}
                 collapsible
+                gotram={form.gotram}
+                onGotramChange={isBrickCampaign && finalAmount > GOTRAM_MIN_AMOUNT ? (v) => setForm((f) => ({ ...f, gotram: v })) : undefined}
+                printOnUnit={isBrickCampaign ? unitName.toLowerCase() : undefined}
                 units={isBrickCampaign ? Math.floor(price > 0 ? finalAmount / price : 0) : 1}
                 unitLabel={unitName.toLowerCase()}
                 sameName={form.sameName}
