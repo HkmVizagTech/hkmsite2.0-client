@@ -143,6 +143,9 @@ export default function SqftCampaignClient({
     dedicationOccasion: "",
     dedicationNote: "",
     gotram: "",
+    // Brick Seva with several bricks: one name on all of them, or a name for each.
+    sameName: true,
+    brickNames: [] as string[],
   });
   const [want80G, setWant80G] = useState(false);
   const [monthly, setMonthly] = useState(false);
@@ -326,7 +329,11 @@ export default function SqftCampaignClient({
         email: form.email.trim().toLowerCase(),
         mobile: form.mobile.trim(),
         amount: finalAmount,
-        sevakName: form.sevakName.trim() || undefined,
+        // Several bricks with a name each go out as one list: "Ramesh; Lakshmi; Suresh".
+        sevakName:
+          campaignType === "BRICK" && units > 1 && !form.sameName
+            ? form.brickNames.map((n) => n.trim()).filter(Boolean).join("; ").slice(0, 2000) || undefined
+            : form.sevakName.trim() || undefined,
         // `dob` stays a real date of birth only (DRM reads it as the donor's birthday);
         // the date for any other occasion travels as dedicationDate.
         dob: form.dedicationOccasion === "birthday" ? form.dob || undefined : undefined,

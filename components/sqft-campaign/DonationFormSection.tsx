@@ -29,6 +29,10 @@ export interface DonorForm {
   dedicationNote: string;
   /** Family gotra, asked (optionally) on offerings above ₹1,000. */
   gotram: string;
+  /** Several bricks: one name on all of them (true) or a name for each (false). */
+  sameName: boolean;
+  /** The per-brick names, used when sameName is false. */
+  brickNames: string[];
 }
 
 /** Gotram is asked on offerings above this amount (₹). */
@@ -122,6 +126,7 @@ export default function DonationFormSection({
   unitNamePlural,
 }: DonationFormSectionProps) {
   const isGolden = tier === "golden" && Boolean(goldenTier);
+  const isBrickCampaign = /brick/i.test(config.unitName);
   // Golden bricks are offered in ones and small multiples, not in 108s.
   const presets = isGolden && goldenTier ? goldenTier.presets : UNIT_PRESETS;
   // Brick campaigns only: the "your name goes on the brick" panel beside the
@@ -537,6 +542,12 @@ export default function DonationFormSection({
                 onOccasionChange={(v) => setForm((f) => ({ ...f, dedicationOccasion: v }))}
                 onOccasionNoteChange={(v) => setForm((f) => ({ ...f, dedicationNote: v }))}
                 collapsible
+                units={isBrickCampaign ? Math.floor(price > 0 ? finalAmount / price : 0) : 1}
+                unitLabel={unitName.toLowerCase()}
+                sameName={form.sameName}
+                onSameNameChange={(v) => setForm((f) => ({ ...f, sameName: v }))}
+                names={form.brickNames}
+                onNamesChange={(v) => setForm((f) => ({ ...f, brickNames: v }))}
               />
 
               {/* Maha Prasadam (one-time donations only) */}
