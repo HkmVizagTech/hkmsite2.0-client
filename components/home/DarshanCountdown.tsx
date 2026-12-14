@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { WholeImage } from "@/components/home/HomeMagic";
 import Link from "next/link";
 import { ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Clock, Moon, Sparkles, X } from "lucide-react";
@@ -122,6 +123,23 @@ export default function DarshanCountdown() {
   const [syncLabel, setSyncLabel] = useState("");
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
+
+  // While the photo is open: lock the page behind it, and Esc / arrow keys work.
+  useEffect(() => {
+    if (lightbox === null) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+      else if (e.key === "ArrowLeft") setLightbox((i) => (i !== null && i > 0 ? i - 1 : i));
+      else if (e.key === "ArrowRight") setLightbox((i) => (i !== null && i < photos.length - 1 ? i + 1 : i));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightbox, photos.length]);
   const [today, setToday] = useState<string | null>(null);
 
   useEffect(() => {
@@ -305,12 +323,14 @@ export default function DarshanCountdown() {
       </div>
 
       {/* Lightbox */}
-      {lightbox !== null && photos.length > 0 && (
+      {/* Rendered on <body>: inside the section, the page's reveal animation makes "fixed" sit relative to the
+          section, so the photo opened below the header, cut off and with the navbar showing through. */}
+      {lightbox !== null && photos.length > 0 && typeof document !== "undefined" && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={t("Darshan photo")}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-vk-900/95 p-4"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-vk-900/95 p-4"
           onClick={() => setLightbox(null)}
         >
           <button type="button" aria-label={t("Close")} className="absolute right-5 top-5 text-white/80 hover:text-white" onClick={() => setLightbox(null)}>
@@ -346,7 +366,8 @@ export default function DarshanCountdown() {
           >
             {t("Full gallery")} <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
