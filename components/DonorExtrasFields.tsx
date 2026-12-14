@@ -282,14 +282,14 @@ export default function DonorExtrasFields({
     <div className="grid gap-3 sm:grid-cols-2">
       <div>
         <label htmlFor={`${uid}-sevak`} className={labelCls}>
-          {t("Sevak Name")} <span className="font-normal">{t("(optional)")}</span>
+          {t("In honour of")} <span className="font-normal">{t("(optional)")}</span>
         </label>
         <div className={wrapperCls}>
           <User className={iconCls} />
           <input
             id={`${uid}-sevak`}
             type="text"
-            placeholder={t("Name for seva dedication")}
+            placeholder={t("Name of the person or family")}
             value={sevakName}
             onChange={(e) => onSevakNameChange(e.target.value)}
             className={inputCls}
