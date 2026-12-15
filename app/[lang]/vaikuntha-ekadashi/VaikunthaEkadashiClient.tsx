@@ -50,10 +50,10 @@ export default function VaikunthaEkadashiClient() {
     const slug = new URLSearchParams(window.location.search).get("seva");
     const matched = slug && SEVAS.some((s) => s.slug === slug) ? slug : null;
     if (!matched) {
-      // Open straight on "Vaikuntha Ekadashi Sevas", unless the link already points somewhere (#hash) or the visitor has scrolled.
+      // Open right at the seva cards (just under the section heading), unless the link already points somewhere (#hash) or the visitor has scrolled.
       if (window.location.hash || window.scrollY > 40) return;
       const go = window.setTimeout(() => {
-        if (window.scrollY <= 40) document.getElementById("offer-seva")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (window.scrollY <= 40) document.getElementById("seva-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 700);
       return () => window.clearTimeout(go);
     }
@@ -142,7 +142,9 @@ export default function VaikunthaEkadashiClient() {
                 subtitle={t("Tap an amount to offer that seva. Sankalpa is taken in your name and your receipt reaches you on WhatsApp.")}
               />
             </Reveal>
-            <FestivalSevaGrid featuredStyle="heaven" featuredBadge={false} featuredSlugs={SEVAS.map((x) => x.slug)} sevas={SEVAS} impacts={IMPACTS} highlightedSlug={highlightedSlug} onSelect={setSelected} />
+            <div id="seva-cards" className="scroll-mt-24">
+              <FestivalSevaGrid featuredStyle="heaven" featuredBadge={false} featuredSlugs={SEVAS.map((x) => x.slug)} sevas={SEVAS} impacts={IMPACTS} highlightedSlug={highlightedSlug} onSelect={setSelected} />
+            </div>
             <p className="mt-8 text-center text-xs text-muted-foreground">
               {t("Minimum donation Rs. 100 · 80G Tax Exemption available · Secured by Razorpay · Donations go to Hare Krishna Movement India, Visakhapatnam")}
             </p>
