@@ -65,6 +65,7 @@ const KNOWN_PAGES: { label: string; path: string }[] = [
   { label: "Special Occasion", path: "/special-occasion" },
   { label: "Janmashtami", path: "/janmashtami" },
   { label: "Ekadashi Seva", path: "/ekadashi" },
+  { label: "Vaikuntha Ekadashi", path: "/vaikuntha-ekadashi" },
   { label: "Vastra & Alankara Seva", path: "/alankara-vastra-seva" },
   // Per-seva donate pages, pulled live from sevaConfig
   ...sevas.map((s) => ({ label: `Donate — ${s.title}`, path: getSevaHref(s) })),
