@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/centers`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/founder`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/leadership`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/governance`, changeFrequency: "monthly", priority: 0.6 },
     ...COUNCIL.map((m) => ({ url: `${SITE_URL}/governance/${m.slug}`, changeFrequency: "yearly" as const, priority: 0.4 })),
     { url: `${SITE_URL}/acharyas`, changeFrequency: "monthly", priority: 0.6 },

@@ -3,7 +3,7 @@ import {
   Clock, Image, Calendar, Snowflake, BrickWall, Ruler,
   Heart, Utensils, Beef, BookOpen, Shirt, Gift,
   CalendarDays, PartyPopper, HandHeart, FileText, Flower2, Building2,
-  ShoppingBag, Package, Megaphone, MapPin, Landmark, Briefcase, Globe, Music2, ScrollText,
+  ShoppingBag, Package, Megaphone, MapPin, Landmark, Briefcase, Globe, Music2, ScrollText, Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -45,6 +45,7 @@ export const navEntries: NavEntry[] = [
       items: [
         { label: "About Us", href: "/about", description: "Our mission, history & values", icon: Info },
         { label: "Our Acharyas", href: "/acharyas", description: "The disciplic succession", icon: ScrollText },
+        { label: "Leadership", href: "/leadership", description: "Trustees & management devotees", icon: Users },
         { label: "Governance", href: "/governance", description: "The Governing Council", icon: Landmark },
         { label: "Our Centers", href: "/centers", description: "Hare Krishna Movement temples", icon: Globe },
         { label: "Contact Us", href: "/contact", description: "Visit, call, or write to us", icon: Phone },

@@ -5,7 +5,9 @@
 export type Contribution = { title: string; text: string };
 export type Video = { title: string; text: string; id: string };
 export type CouncilMember = {
-  slug: string; name: string; image: string; cutout: string; roles: string[]; honours: string[];
+  slug: string; name: string; image: string; cutout: string;
+  /** optional: a different portrait for the cards (the group photo in the header keeps `cutout`) */
+  portrait?: string; portraitPos?: string; portraitFit?: "contain"; roles: string[]; honours: string[];
   summary: string; years: number; vision: string; expertise: string[];
   contributions: Contribution[]; videos: Video[]; bio: string[];
 };
@@ -268,17 +270,19 @@ export const COUNCIL: CouncilMember[] = [
   },
   {
     "slug": "sri-amitasana-krishna-swami",
-    "name": "Sri Amitasana Krishna Swami",
-    "image": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/governance/sri-amitasana-dasa.webp",
+    "name": "His Holiness Amitasana Krishna Swami",
+    "image": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/amitasana-krishna-swami-full.webp",
     "cutout": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/governance/cutout-hd-sri-amitasana-dasa.webp",
+    "portrait": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/amitasana-krishna-swami-full.webp",
+    "portraitFit": "contain",
     "roles": [
       "President, Hare Krishna Movement Mumbai",
       "Governing Council Member, Hare Krishna Movement India"
     ],
     "honours": [],
-    "summary": "Sri Amitasana Krishna Swami is the President of the Hare Krishna Movement, Jaipur & Mumbai, and leads Akshaya Chaitanya, a mission feeding thousands of children and hospital patients across Mumbai every single day.",
+    "summary": "His Holiness Amitasana Krishna Swami is the President of the Hare Krishna Movement, Jaipur & Mumbai, and leads Akshaya Chaitanya, a mission feeding thousands of children and hospital patients across Mumbai every single day.",
     "years": 34,
-    "vision": "Sri Amitasana Krishna Swami completed his B.Tech in Computer Science from REC Kurukshetra and went on to work as a software engineer at Kirloskar Computer Services in Bengaluru. It was during this time that he came across the teachings of Srila Prabhupada, and in 1992 he left his corporate career to join Hare Krishna Movement as a full-time missionary.",
+    "vision": "His Holiness Amitasana Krishna Swami completed his B.Tech in Computer Science from REC Kurukshetra and went on to work as a software engineer at Kirloskar Computer Services in Bengaluru. It was during this time that he came across the teachings of Srila Prabhupada, and in 1992 he left his corporate career to join Hare Krishna Movement as a full-time missionary.",
     "expertise": [
       "Applied Spirituality",
       "Youth Mentorship",
@@ -451,9 +455,11 @@ export const COUNCIL: CouncilMember[] = [
   },
   {
     "slug": "sri-satya-gaura-chandra-swami",
-    "name": "Sri Satya Gaura Chandra Swami",
-    "image": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/governance/sri-satya-gaura-chandra-dasa.webp",
+    "name": "His Holiness Satya Gaura Chandra Swami",
+    "image": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/satya-gaura-chandra-swami-full.webp",
     "cutout": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/governance/cutout-hd-sri-satya-gaura-chandra-dasa.webp",
+    "portrait": "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/satya-gaura-chandra-swami-full.webp",
+    "portraitPos": "52% 70%",
     "roles": [
       "Zonal Secretary, Governing Body Committee",
       "President, Hare Krishna Movement Hyderabad",

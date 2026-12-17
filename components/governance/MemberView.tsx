@@ -162,7 +162,7 @@ export default function MemberView({ m }: { m: CouncilMember }) {
                   <circle cx="50" cy="34" r="37" fill="none" stroke="#F6C752" strokeOpacity=".18" strokeWidth=".25" strokeDasharray="1 2" />
                   <circle cx="50" cy="34" r="45" fill="none" stroke="#F6C752" strokeOpacity=".08" strokeWidth=".25" />
                 </svg>
-                <Image src={m.cutout} alt={m.name} fill priority quality={90} sizes="(min-width: 1024px) 560px, 90vw"
+                <Image src={m.portrait ?? m.cutout} alt={m.name} fill priority quality={90} sizes="(min-width: 1024px) 560px, 90vw"
                   className="object-contain object-bottom"
                   style={{ maskImage: "linear-gradient(to bottom,#000 86%,transparent), linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)", WebkitMaskImage: "linear-gradient(to bottom,#000 86%,transparent), linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)", maskComposite: "intersect", WebkitMaskComposite: "source-in" }} />
               </motion.div>
@@ -179,7 +179,7 @@ export default function MemberView({ m }: { m: CouncilMember }) {
                 <Eyebrow>{t("Biography")}</Eyebrow>
                 <h2 className="mt-4 font-heading text-3xl font-bold leading-tight text-[#0F1E4A] md:text-4xl">{t("His journey")}</h2>
                 <div className="relative mt-6 hidden aspect-[4/5] max-w-[300px] overflow-hidden rounded-[1.4rem] bg-[#0A1640] shadow-[0_30px_60px_-36px_rgba(15,30,74,.7)] md:block">
-                  <Image src={m.image} alt={m.name} fill sizes="300px" className="object-cover object-top" />
+                  <Image src={m.image} alt={m.name} fill sizes="300px" className={m.portrait ? "object-contain object-bottom" : "object-cover object-top"} />
                 </div>
               </Rise>
               <Rise delay={0.08}>

@@ -61,7 +61,7 @@ function CouncilCard({ m, i }: { m: CouncilMember; i: number }) {
           <span aria-hidden className="absolute left-1/2 top-[4%] h-[44%] w-[80%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(246,199,82,.22),rgba(90,130,240,.12)_55%,transparent)]" />
           <svg aria-hidden viewBox="0 0 120 160" className="absolute inset-0 h-full w-full"><circle cx="60" cy="40" r="34" fill="none" stroke="#F6C752" strokeOpacity=".28" strokeWidth=".4" /><circle cx="60" cy="40" r="41" fill="none" stroke="#F6C752" strokeOpacity=".14" strokeWidth=".3" strokeDasharray="1 2" /></svg>
           <div className="absolute -inset-x-[14%] -bottom-[2%] top-[3%] transition-transform duration-700 ease-out group-hover:scale-[1.04]" style={{ transformOrigin: "50% 30%" }}>
-            <Image src={m.cutout} alt={m.name} fill quality={90} sizes="(min-width: 1280px) 420px, (min-width: 768px) 42vw, 64vw" className="object-cover object-top drop-shadow-[0_14px_16px_rgba(5,10,30,.45)]" />
+            <Image src={m.portrait ?? m.cutout} alt={m.name} fill quality={90} sizes="(min-width: 1280px) 420px, (min-width: 768px) 42vw, 64vw" className={`${m.portraitFit === "contain" ? "object-contain object-bottom" : "object-cover object-top"} drop-shadow-[0_14px_16px_rgba(5,10,30,.45)]`} style={m.portraitPos ? { objectPosition: m.portraitPos } : undefined} />
           </div>
           <span className="absolute right-3 top-3 rounded-full bg-[#FBF7EE]/95 px-2.5 py-1 text-[10.5px] font-bold text-[#0F1E4A] shadow">
             {m.years}+ {t("yrs")}
