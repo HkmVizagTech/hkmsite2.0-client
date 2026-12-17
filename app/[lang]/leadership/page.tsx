@@ -1,6 +1,6 @@
 import LeadershipView from "@/components/leadership/LeadershipView";
 import JsonLd from "@/components/seo/JsonLd";
-import { TEAM_GROUPS, TRUSTEES } from "@/lib/leadership";
+import { TEAM, TRUSTEES } from "@/lib/leadership";
 import { pageSeo, SITE_URL } from "@/lib/seo";
 import { localized } from "@/lib/i18n/seo";
 
@@ -70,14 +70,14 @@ const jsonLd = {
     {
       "@type": "ItemList",
       name: "Temple management devotees of Hare Krishna Vaikuntham",
-      itemListElement: TEAM_GROUPS.flatMap((g) => g.members.map((m) => ({ g, m }))).map(({ g, m }, i) => ({
+      itemListElement: TEAM.map((m, i) => ({
         "@type": "ListItem",
         position: i + 1,
         item: {
           "@type": "Person",
           "@id": `${URL}#${slug(m.name)}`,
           name: m.name,
-          jobTitle: [g.title, m.role ?? g.note].filter(Boolean).join(", "),
+          jobTitle: [m.role, m.area].filter(Boolean).join(", "),
           ...(m.image ? { image: m.image } : {}),
           worksFor: ORG,
         },

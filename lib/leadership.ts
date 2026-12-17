@@ -110,44 +110,32 @@ export const TRUSTEES: Leader[] = [
   },
 ];
 
-/** A temple team member. `role` is shown under the name when the group is a title with different areas (Coordinators). */
-export type TeamMember = { name: string; role?: string; image?: string; pos?: string; zoom?: number };
-export type TeamGroup = { title: string; note?: string; members: TeamMember[] };
+/** A temple team member. `role` is the post; `area` the department it is held for. */
+export type TeamMember = { name: string; role: string; area?: string; image?: string; pos?: string; zoom?: number };
 
-/** The temple's management team, one line per role. Photos are added later (member.image); initials show until then. */
-export const TEAM_GROUPS: TeamGroup[] = [
-  { title: "Vice President", members: [{ name: "Yaduraja Dasa" }, { name: "Ambarisha Dasa" }] },
-  { title: "General Manager", members: [{ name: "Vaikunteswara Dasa" }, { name: "Shruti Sagara Dasa" }] },
-  {
-    title: "Associates",
-    note: "Youth Empowerment & Values and Resource Mobilisation",
-    members: [
-      { name: "Shyama Madhava Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/shyama-madhava-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-      { name: "Kesava Kripa Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/kesava-kripa-dasa.webp", pos: "50% 10%", zoom: 1.3 },
-      { name: "Gopeswara Dasa" },
-      { name: "Ranaveera Rama Dasa" },
-      { name: "Natha Hare Dasa" },
-      { name: "Bhaktidayaka Chaitanya Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/bhaktidayaka-chaitanya-dasa.webp", pos: "50% 10%", zoom: 1.3 },
-      { name: "Gopijana Vallabha Dasa" },
-    ],
-  },
-  {
-    title: "Coordinators",
-    members: [
-      { name: "Adhokshaja Dasa", role: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
-      { name: "Gadadhara Dasa", role: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-      { name: "Navaneeta Krishna Dasa", role: "Facilities" },
-      { name: "Ramaapati Dasa", role: "Digital Media & Communications" },
-      { name: "Sarvajitha Rama Dasa", role: "Spiritual Literature Outreach" },
-      { name: "Mukunda Gauranga Dasa", role: "Digital Marketing & Engagement", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/mukunda-gauranga-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-    ],
-  },
-  {
-    title: "Associates",
-    note: "Resource Mobilisation",
-    members: [{ name: "Ishana Krishna Dasa" }, { name: "Meghanadha Vishu Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/meghanadha-vishu-dasa.webp", pos: "50% 0%", zoom: 1.0 }, { name: "Dayasagara Krishna Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/dayasagara-krishna-dasa.webp", pos: "50% 22%", zoom: 1.3 }],
-  },
-  { title: "In-charge", note: "Community Kitchen", members: [{ name: "Shadgoswami Dasa" }] },
+/** The temple's management team, in the order the temple lists them. Photos are added later (member.image); initials show until then. */
+export const TEAM: TeamMember[] = [
+  { name: "Yaduraja Dasa", role: "Vice President" },
+  { name: "Vaikunteswara Dasa", role: "General Manager" },
+  { name: "Ambarisha Dasa", role: "Vice President" },
+  { name: "Shruti Sagara Dasa", role: "General Manager" },
+  { name: "Shyama Madhava Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/shyama-madhava-dasa.webp", pos: "50% 22%", zoom: 1.3 },
+  { name: "Kesava Kripa Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/kesava-kripa-dasa.webp", pos: "50% 10%", zoom: 1.3 },
+  { name: "Gopeswara Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
+  { name: "Ranaveera Rama Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
+  { name: "Adhokshaja Dasa", role: "Coordinator", area: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
+  { name: "Gadadhara Dasa", role: "Coordinator", area: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
+  { name: "Ishana Krishna Dasa", role: "Associate", area: "Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/meghanadha-vishu-dasa.webp", pos: "50% 0%", zoom: 1.0 },
+  { name: "Navaneeta Krishna Dasa", role: "Coordinator", area: "Facilities" },
+  { name: "Shadgoswami Dasa", role: "In-charge", area: "Community Kitchen" },
+  { name: "Natha Hare Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
+  { name: "Ramaapati Dasa", role: "Coordinator", area: "Digital Media & Communications" },
+  { name: "Sarvajitha Rama Dasa", role: "Coordinator", area: "Spiritual Literature Outreach" },
+  { name: "Bhaktidayaka Chaitanya Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/bhaktidayaka-chaitanya-dasa.webp", pos: "50% 10%", zoom: 1.3 },
+  { name: "Gopijana Vallabha Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
+  { name: "Mukunda Gauranga Dasa", role: "Coordinator", area: "Digital Marketing & Engagement", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/mukunda-gauranga-dasa.webp", pos: "50% 22%", zoom: 1.3 },
+  { name: "Meghanadha Vishu Dasa", role: "Associate", area: "Resource Mobilisation" },
+  { name: "Dayasagara Krishna Dasa", role: "Associate", area: "Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/dayasagara-krishna-dasa.webp", pos: "50% 22%", zoom: 1.3 },
 ];
 
 export const LEADERSHIP_INTRO =

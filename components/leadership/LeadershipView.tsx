@@ -8,7 +8,7 @@ import { ArrowRight, Award, BadgeCheck, Briefcase, CalendarDays, GraduationCap, 
 import PageLayout from "@/components/PageLayout";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { councilMember } from "@/lib/governance";
-import { LEADERSHIP_INTRO, TEAM_GROUPS, TRUSTEES, type Leader, type TeamMember } from "@/lib/leadership";
+import { LEADERSHIP_INTRO, TEAM, TRUSTEES, type Leader, type TeamMember } from "@/lib/leadership";
 
 /*
  * Leadership: night-indigo hero, then an editorial ivory spread (one trustee per row, portrait and words alternating
@@ -131,7 +131,8 @@ function Hero() {
             {TRUSTEES.map((l) => (
               <li key={l.slug}>
                 <a href={`#${l.slug}`} className="group block">
-                  <div className="relative aspect-[4/5] overflow-hidden border-b-2 border-[#E9C46A] bg-[radial-gradient(70%_60%_at_50%_30%,rgba(233,196,106,.38),rgba(233,196,106,.06)_70%,transparent)]">
+                  <div className="relative aspect-[4/5] overflow-hidden" style={{ WebkitMaskImage: "linear-gradient(to bottom,#000 70%,transparent 99%),linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%)", WebkitMaskComposite: "source-in", maskImage: "linear-gradient(to bottom,#000 70%,transparent 99%),linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%)", maskComposite: "intersect" }}>
+                    <span aria-hidden className="absolute left-1/2 top-[6%] h-[60%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(233,196,106,.34),transparent)]" />
                     <Face src={STAGE[l.slug]?.src ?? l.image} alt={`${l.name}, ${t(l.role)}`} pos="50% 0%" sizes="50vw" />
                   </div>
                   <div className="px-1 pt-3 text-center">
@@ -255,7 +256,7 @@ function TrusteeRow({ l, i }: { l: Leader; i: number }) {
   );
 }
 
-function TeamCard({ m, role }: { m: TeamMember; role?: string }) {
+function TeamCard({ m }: { m: TeamMember }) {
   const t = useT();
   return (
     <li className="group relative flex w-full transform-gpu items-center gap-4 overflow-hidden rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition duration-300 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.7rem)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:ring-[#E9C46A]/55">
@@ -269,7 +270,8 @@ function TeamCard({ m, role }: { m: TeamMember; role?: string }) {
       </div>
       <div className="min-w-0">
         <h4 className="font-heading text-[15.5px] font-bold leading-snug text-white">{m.name}</h4>
-        {role && <p className="mt-1 text-[12px] leading-snug text-[#E9C46A]/90">{t(role)}</p>}
+        <p className="mt-1 text-[12px] font-semibold leading-snug text-[#E9C46A]">{t(m.role)}</p>
+        {m.area && <p className="mt-0.5 text-[12px] leading-snug text-white/65">{t(m.area)}</p>}
       </div>
     </li>
   );
@@ -308,23 +310,11 @@ export default function LeadershipView() {
               <h2 className="mt-4 font-heading text-3xl font-bold tracking-tight md:text-[2.6rem]">{t("Temple Management")} <span className="font-serif-display font-normal italic text-[#E9C46A]">{t("Devotees")}</span></h2>
               <p className="mt-4 text-[15px] leading-8 text-white/70">{t("The devotees who manage the temple every day, in worship, service and outreach, as an offering to Lord Krishna.")}</p>
             </div>
-            <div className="mt-12 space-y-12 md:mt-16 md:space-y-14">
-              {TEAM_GROUPS.map((g) => (
-                <div key={g.title + (g.note ?? "")}>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <h3 className="font-heading text-[13px] font-bold uppercase tracking-[0.24em] text-[#E9C46A]">{t(g.title)}</h3>
-                    {g.note && <span className="text-[13px] text-white/70">{t(g.note)}</span>}
-                    <span aria-hidden className="hidden h-px min-w-[3rem] flex-1 bg-gradient-to-r from-[#E9C46A]/50 to-transparent sm:block" />
-                    <span className="text-[11px] font-semibold tracking-wider text-white/40">{String(g.members.length).padStart(2, "0")}</span>
-                  </div>
-                  <ul className="mt-5 flex flex-wrap gap-4">
-                    {g.members.map((m) => (
-                      <TeamCard key={m.name} m={m} role={m.role} />
-                    ))}
-                  </ul>
-                </div>
+            <ul className="mt-12 flex flex-wrap gap-4 md:mt-16">
+              {TEAM.map((m) => (
+                <TeamCard key={m.name} m={m} />
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
