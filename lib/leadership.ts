@@ -125,7 +125,7 @@ export const TEAM: TeamMember[] = [
   { name: "Ranaveera Rama Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
   { name: "Adhokshaja Dasa", role: "Coordinator", area: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
   { name: "Gadadhara Dasa", role: "Coordinator", area: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-  { name: "Ishana Krishna Dasa", role: "Associate", area: "Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/meghanadha-vishu-dasa.webp", pos: "50% 0%", zoom: 1.0 },
+  { name: "Ishana Krishna Dasa", role: "Associate", area: "Resource Mobilisation" },
   { name: "Navaneeta Krishna Dasa", role: "Coordinator", area: "Facilities" },
   { name: "Shadgoswami Dasa", role: "In-charge", area: "Community Kitchen" },
   { name: "Natha Hare Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
@@ -134,7 +134,7 @@ export const TEAM: TeamMember[] = [
   { name: "Bhaktidayaka Chaitanya Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/bhaktidayaka-chaitanya-dasa.webp", pos: "50% 10%", zoom: 1.3 },
   { name: "Gopijana Vallabha Dasa", role: "Associate", area: "Youth Empowerment & Values and Resource Mobilisation" },
   { name: "Mukunda Gauranga Dasa", role: "Coordinator", area: "Digital Marketing & Engagement", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/mukunda-gauranga-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-  { name: "Meghanadha Vishu Dasa", role: "Associate", area: "Resource Mobilisation" },
+  { name: "Meghanadha Vishu Dasa", role: "Associate", area: "Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/meghanadha-vishu-dasa.webp", pos: "50% 0%", zoom: 1.0 },
   { name: "Dayasagara Krishna Dasa", role: "Associate", area: "Resource Mobilisation", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/dayasagara-krishna-dasa.webp", pos: "50% 22%", zoom: 1.3 },
 ];
 
