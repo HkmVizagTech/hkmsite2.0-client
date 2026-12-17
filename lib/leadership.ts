@@ -121,7 +121,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
   {
     title: "Coordinators",
     members: [
-      { name: "Adhokshaja Dasa", role: "Institutional Affairs & Operations" },
+      { name: "Adhokshaja Dasa", role: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
       { name: "Gadadhara Dasa", role: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
       { name: "Navaneeta Krishna Dasa", role: "Facilities" },
       { name: "Ramaapati Dasa", role: "Digital Media & Communications" },
