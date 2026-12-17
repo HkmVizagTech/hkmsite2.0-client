@@ -428,6 +428,7 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
                     <th className="py-2 pr-3">Page</th>
                     <th className="py-2 pr-3">Source / Medium</th>
                     <th className="py-2 pr-3">Campaign</th>
+                    <th className="py-2 pr-3">Created by</th>
                     <th className="py-2 pr-3">Short link</th>
                     <th className="py-2 pr-3 text-right">Opened</th>
                     <th className="py-2 pr-3 text-right" title="Donations started with this link, paid or not">Started</th>
@@ -453,6 +454,15 @@ export default function UtmBuilderTab({ scope = "site" }: { scope?: "site" | "do
                         {l.campaign}
                         {(l.content || l.term) && (
                           <div className="text-xs text-muted-foreground">{[l.content, l.term].filter(Boolean).join(" · ")}</div>
+                        )}
+                      </td>
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {l.createdByName ? (
+                          l.createdByName
+                        ) : l.origin === "seen" ? (
+                          <span className="text-xs text-muted-foreground" title="Found on donations; made outside this builder (Meta Ads, WhatsApp tools, other teams)">Outside the builder (ads / other)</span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
                         )}
                       </td>
                       <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{l.shortCode ? `/go/${l.shortCode}` : "—"}</td>
