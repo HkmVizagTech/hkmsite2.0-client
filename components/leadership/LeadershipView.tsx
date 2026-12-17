@@ -95,7 +95,7 @@ function Hero() {
 
         {/* the four trustees on one stage; each name sits under its own head */}
         <div className="relative mx-auto mt-6 max-w-6xl md:mt-10">
-          <div className="relative aspect-[2.4/1] overflow-hidden" style={{ WebkitMaskImage: "linear-gradient(to bottom,#000 62%,transparent 98%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)", WebkitMaskComposite: "source-in", maskImage: "linear-gradient(to bottom,#000 62%,transparent 98%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)", maskComposite: "intersect" }}>
+          <div className="relative hidden aspect-[2.4/1] overflow-hidden md:block" style={{ WebkitMaskImage: "linear-gradient(to bottom,#000 62%,transparent 98%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)", WebkitMaskComposite: "source-in", maskImage: "linear-gradient(to bottom,#000 62%,transparent 98%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)", maskComposite: "intersect" }}>
             <span aria-hidden className="absolute left-[42%] top-[8%] h-[85%] w-[44%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(233,196,106,.30),transparent)]" />
             {HEADER_ORDER.map((l, i) => {
               const f = STAGE[l.slug];
@@ -126,12 +126,18 @@ function Hero() {
               </li>
             ))}
           </ul>
-          <ul className="relative z-40 -mt-4 grid grid-cols-2 gap-x-4 gap-y-5 md:hidden">
-            {HEADER_ORDER.map((l) => (
-              <li key={l.slug} className="text-center">
-                <a href={`#${l.slug}`} className="block">
-                  <p className="font-heading text-[13px] font-bold leading-tight text-white">{l.name}</p>
-                  <p className="mt-1 text-[11px] leading-snug text-white/65">{t(l.role)}</p>
+          {/* phones: a 2 x 2 grid, each trustee with their own portrait, name and role */}
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-7 md:hidden">
+            {TRUSTEES.map((l) => (
+              <li key={l.slug}>
+                <a href={`#${l.slug}`} className="group block">
+                  <div className="relative aspect-[4/5] overflow-hidden border-b-2 border-[#E9C46A] bg-[radial-gradient(70%_60%_at_50%_30%,rgba(233,196,106,.38),rgba(233,196,106,.06)_70%,transparent)]">
+                    <Face src={STAGE[l.slug]?.src ?? l.image} alt={`${l.name}, ${t(l.role)}`} pos="50% 0%" sizes="50vw" />
+                  </div>
+                  <div className="px-1 pt-3 text-center">
+                    <p className="font-heading text-[14px] font-bold leading-tight text-white">{l.name}</p>
+                    <p className="mt-1.5 text-[11.5px] leading-snug text-white/70">{t(l.role)}</p>
+                  </div>
                 </a>
               </li>
             ))}
@@ -249,18 +255,11 @@ function TrusteeRow({ l, i }: { l: Leader; i: number }) {
   );
 }
 
-function TeamCard({ m, role, i }: { m: TeamMember; role?: string; i: number }) {
+function TeamCard({ m, role }: { m: TeamMember; role?: string }) {
   const t = useT();
-  const reduce = useReducedMotion();
   return (
-    <motion.li
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
-      transition={{ duration: 0.55, ease, delay: (i % 4) * 0.06 }}
-      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-[#E9C46A]/55 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.7rem)]"
-    >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#E9C46A] to-[#C9962B] opacity-60 transition group-hover:opacity-100" />
+    <li className="group relative flex w-full transform-gpu items-center gap-4 overflow-hidden rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition duration-300 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.7rem)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:ring-[#E9C46A]/55">
+      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#E9C46A] to-[#C9962B] opacity-60 transition [@media(hover:hover)]:group-hover:opacity-100" />
       <div className={`relative h-[5.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-full ring-2 ring-[#E9C46A]/80 ring-offset-2 ring-offset-[#0A1640] ${m.image ? "bg-[radial-gradient(80%_80%_at_50%_25%,#FBF1D4,#D9B25E)]" : "bg-[radial-gradient(80%_80%_at_50%_20%,#2A4BA8,#0A1640)]"}`}>
         {m.image ? (
           <Face src={m.image} alt={m.name} pos={m.pos ?? "50% 20%"} zoom={m.zoom ?? 1} sizes="170px" />
@@ -272,7 +271,7 @@ function TeamCard({ m, role, i }: { m: TeamMember; role?: string; i: number }) {
         <h4 className="font-heading text-[15.5px] font-bold leading-snug text-white">{m.name}</h4>
         {role && <p className="mt-1 text-[12px] leading-snug text-[#E9C46A]/90">{t(role)}</p>}
       </div>
-    </motion.li>
+    </li>
   );
 }
 
@@ -310,7 +309,7 @@ export default function LeadershipView() {
               <p className="mt-4 text-[15px] leading-8 text-white/70">{t("The devotees who manage the temple every day, in worship, service and outreach, as an offering to Lord Krishna.")}</p>
             </div>
             <div className="mt-12 space-y-12 md:mt-16 md:space-y-14">
-              {TEAM_GROUPS.map((g, gi) => (
+              {TEAM_GROUPS.map((g) => (
                 <div key={g.title + (g.note ?? "")}>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <h3 className="font-heading text-[13px] font-bold uppercase tracking-[0.24em] text-[#E9C46A]">{t(g.title)}</h3>
@@ -319,8 +318,8 @@ export default function LeadershipView() {
                     <span className="text-[11px] font-semibold tracking-wider text-white/40">{String(g.members.length).padStart(2, "0")}</span>
                   </div>
                   <ul className="mt-5 flex flex-wrap gap-4">
-                    {g.members.map((m, i) => (
-                      <TeamCard key={m.name} m={m} role={m.role} i={i + gi} />
+                    {g.members.map((m) => (
+                      <TeamCard key={m.name} m={m} role={m.role} />
                     ))}
                   </ul>
                 </div>

@@ -119,18 +119,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
   { title: "Vice President", members: [{ name: "Yaduraja Dasa" }, { name: "Ambarisha Dasa" }] },
   { title: "General Manager", members: [{ name: "Vaikunteswara Dasa" }, { name: "Shruti Sagara Dasa" }] },
   {
-    title: "Coordinators",
-    members: [
-      { name: "Adhokshaja Dasa", role: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
-      { name: "Gadadhara Dasa", role: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-      { name: "Navaneeta Krishna Dasa", role: "Facilities" },
-      { name: "Ramaapati Dasa", role: "Digital Media & Communications" },
-      { name: "Sarvajitha Rama Dasa", role: "Spiritual Literature Outreach" },
-      { name: "Mukunda Gauranga Dasa", role: "Digital Marketing & Engagement", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/mukunda-gauranga-dasa.webp", pos: "50% 22%", zoom: 1.3 },
-    ],
-  },
-  { title: "In-charge", note: "Community Kitchen", members: [{ name: "Shadgoswami Dasa" }] },
-  {
     title: "Associates",
     note: "Youth Empowerment & Values and Resource Mobilisation",
     members: [
@@ -144,10 +132,22 @@ export const TEAM_GROUPS: TeamGroup[] = [
     ],
   },
   {
+    title: "Coordinators",
+    members: [
+      { name: "Adhokshaja Dasa", role: "Institutional Affairs & Operations", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/adhokshaja-dasa.webp", pos: "50% 4%", zoom: 1.15 },
+      { name: "Gadadhara Dasa", role: "Deity Worship & Services", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/gadadhara-dasa.webp", pos: "50% 22%", zoom: 1.3 },
+      { name: "Navaneeta Krishna Dasa", role: "Facilities" },
+      { name: "Ramaapati Dasa", role: "Digital Media & Communications" },
+      { name: "Sarvajitha Rama Dasa", role: "Spiritual Literature Outreach" },
+      { name: "Mukunda Gauranga Dasa", role: "Digital Marketing & Engagement", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/mukunda-gauranga-dasa.webp", pos: "50% 22%", zoom: 1.3 },
+    ],
+  },
+  {
     title: "Associates",
     note: "Resource Mobilisation",
     members: [{ name: "Ishana Krishna Dasa" }, { name: "Meghanadha Vishu Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/meghanadha-vishu-dasa.webp", pos: "50% 0%", zoom: 1.0 }, { name: "Dayasagara Krishna Dasa", image: "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/leadership/dayasagara-krishna-dasa.webp", pos: "50% 22%", zoom: 1.3 }],
   },
+  { title: "In-charge", note: "Community Kitchen", members: [{ name: "Shadgoswami Dasa" }] },
 ];
 
 export const LEADERSHIP_INTRO =
