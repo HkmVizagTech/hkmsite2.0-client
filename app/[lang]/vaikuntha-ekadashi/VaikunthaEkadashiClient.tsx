@@ -44,22 +44,60 @@ export default function VaikunthaEkadashiClient() {
   const scrolledRef = useRef(false);
 
   // A ?seva= deep link (the pending-payment reminder) goes to that seva's card; everyone else lands on the seva cards.
+  // Phones need more care than a single scrollIntoView: the banner and fonts finish loading after the first scroll and
+  // push the cards down, and some mobile browsers drop a smooth scroll that starts mid-layout. So: wait for the page to
+  // load, scroll smoothly, then check where the target ended up and jump straight to it if it is still off.
   useEffect(() => {
     if (scrolledRef.current) return;
     scrolledRef.current = true;
     const slug = new URLSearchParams(window.location.search).get("seva");
     const matched = slug && SEVAS.some((s) => s.slug === slug) ? slug : null;
-    if (!matched) {
-      // Open right at the seva cards (just under the section heading), unless the link already points somewhere (#hash) or the visitor has scrolled.
-      if (window.location.hash || window.scrollY > 40) return;
-      const go = window.setTimeout(() => {
-        if (window.scrollY <= 40) document.getElementById("seva-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 700);
-      return () => window.clearTimeout(go);
-    }
-    setHighlightedSlug(matched);
-    const timer = window.setTimeout(() => document.getElementById(`seva-card-${matched}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 450);
-    return () => window.clearTimeout(timer);
+    if (!matched && (window.location.hash || window.scrollY > 40)) return;
+    if (matched) setHighlightedSlug(matched);
+
+    const id = matched ? `seva-card-${matched}` : "seva-cards";
+    const center = !!matched;
+    const timers: number[] = [];
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+      timers.forEach((t) => window.clearTimeout(t));
+      ["touchstart", "wheel", "keydown", "mousedown"].forEach((ev) => window.removeEventListener(ev, stop));
+    };
+    // a visitor who starts scrolling themselves is never fought
+    ["touchstart", "wheel", "keydown", "mousedown"].forEach((ev) => window.addEventListener(ev, stop, { passive: true, once: true }));
+
+    const targetTop = () => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop || "0") || 0;
+      const top = center ? r.top + window.scrollY - (window.innerHeight - r.height) / 2 : r.top + window.scrollY - margin;
+      return Math.max(0, top);
+    };
+    const place = (smooth: boolean) => {
+      if (stopped) return;
+      const top = targetTop();
+      if (top === null) return;
+      window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+    };
+    const verify = () => {
+      if (stopped) return;
+      const top = targetTop();
+      if (top !== null && Math.abs(top - window.scrollY) > 24) place(false);
+    };
+    const start = () => {
+      timers.push(window.setTimeout(() => place(true), 350));
+      timers.push(window.setTimeout(verify, 1600)); // after the smooth scroll should be done
+      timers.push(window.setTimeout(verify, 3200)); // and once more after late images / fonts
+      timers.push(window.setTimeout(stop, 3600));
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      stop();
+      window.removeEventListener("load", start);
+    };
   }, []);
 
   // The floating "Offer Seva" bar appears after the hero and hides while the seva cards are on screen.
