@@ -12,7 +12,7 @@
 
 import { cleanPan, isValidPan, PAN_INPUT_PROPS, PAN_MESSAGE } from "@/lib/pan";
 import { cleanMobile } from "@/lib/phone";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -22,14 +22,12 @@ import {
   FileCheck2, Clock3, User, Phone, Mail, PenLine,
 } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
-import SectionHeading from "@/components/site/SectionHeading";
 import { sevas, getSevaHref, type Seva } from "@/lib/sevaConfig";
 import { useAttribution } from "@/lib/useAttribution";
 import DonorExtrasFields from "@/components/DonorExtrasFields";
 import WhatsAppFloatButton from "@/components/WhatsAppFloatButton";
 import { useDonorPrefill } from "@/lib/donorPrefill";
 import { useRazorpayPreload } from "@/lib/useRazorpayPreload";
-import { useScrollToDonate } from "@/lib/useScrollToDonate";
 import { newEventId, getMetaBrowserData, trackInitiateCheckout, trackPurchase } from "@/lib/metaPixel";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
 import { prefillEmail } from "@/lib/razorpayPrefill";
@@ -49,7 +47,6 @@ const OCCASIONS = [
 ];
 
 const HERO_DESKTOP = "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1784005845291-1784005844212-ChatGPTImageJul142026104033AM.png";
-const HERO_MOBILE = "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1784005846012-1784005844988-ChatGPTImageJul142026104020AM.png";
 
 const FAQS = [
   {
@@ -99,7 +96,9 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
 // clutter, that reads as festive without fighting the photograph beneath it.
 function HeroSparkles() {
   const reduce = useReducedMotion();
-  if (reduce) return null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (reduce || !mounted) return null;
   const sparkles = [
     { left: "8%", top: "18%", size: 5, delay: 0 },
     { left: "14%", top: "62%", size: 3, delay: 0.8 },
@@ -122,6 +121,27 @@ function HeroSparkles() {
   );
 }
 
+
+// Section heading in this page's ivory / maroon / gold palette.
+function SectionHeading({ eyebrow, title, subtitle }: { eyebrow?: string; title: React.ReactNode; subtitle?: React.ReactNode; align?: string }) {
+  return (
+    <div className="mx-auto mb-9 max-w-3xl text-center md:mb-11">
+      {eyebrow && (
+        <span className="mb-3 inline-block rounded-full border border-[hsl(var(--gold))]/50 bg-white/70 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--gold-deep))]">
+          {eyebrow}
+        </span>
+      )}
+      <h2 className="text-[1.7rem] font-semibold leading-tight tracking-tight text-[#2a0f0b] md:text-[2.4rem]">{title}</h2>
+      <div aria-hidden className="mx-auto mt-4 flex items-center justify-center gap-2 text-[hsl(var(--gold))]">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[hsl(var(--gold))]" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-[hsl(var(--gold))]" />
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[hsl(var(--gold))]" />
+      </div>
+      {subtitle && <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-[#6b4a3a] md:text-base">{subtitle}</p>}
+    </div>
+  );
+}
+
 const BENEFITS = [
   { icon: UtensilsCrossed, title: "Anna Daan", text: "Feed devotees and the underprivileged with sanctified prasadam" },
   { icon: Heart, title: "Gau Seva", text: "Care for the temple's cows through fodder, shelter, and medicine" },
@@ -140,7 +160,6 @@ export default function SpecialOccasionClient() {
   const attribution = useAttribution("/special-occasion");
   const razorpayReady = useRazorpayPreload();
   const { offerUpi, upiFallbackDialog } = useUpiFallback();
-  useScrollToDonate("occasion-form");
 
   const [occasion, setOccasion] = useState<string>("Birthday");
   const [selectedSeva, setSelectedSeva] = useState<Seva>(sevas[2]); // Anna Daan Seva default
@@ -164,6 +183,24 @@ export default function SpecialOccasionClient() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  // Shareable greeting link, e.g. /special-occasion?occasion=birthday&name=Ravi
+  // Read on the client (not useSearchParams) so the page stays statically rendered.
+  const [guest, setGuest] = useState("");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const n = (q.get("name") || "").replace(/[<>]/g, "").trim().slice(0, 40);
+    if (n) {
+      setGuest(n);
+      setForm((f) => (f.name ? f : { ...f, name: n }));
+    }
+    const key = (q.get("occasion") || "").toLowerCase();
+    const map: Record<string, string> = {
+      birthday: "Birthday", anniversary: "Anniversary", wedding: "Wedding",
+      job: "New Job / Promotion", housewarming: "Housewarming", other: "Other Celebration",
+    };
+    if (map[key]) setOccasion(map[key]);
+  }, []);
 
   const finalAmount = useCustom ? Number(customAmount) || 0 : amount;
 
@@ -286,70 +323,117 @@ export default function SpecialOccasionClient() {
     }
   };
 
-  return (
+  const greeting =
+    occasion === "Birthday" ? "Happy Birthday"
+    : occasion === "Anniversary" ? "Happy Anniversary"
+    : occasion === "Wedding" ? "Happy Wedding Day"
+    : "Your Special Day";
+
+    return (
     <PageLayout>
       {upiFallbackDialog}
       <WhatsAppFloatButton />
-      <main className="bg-white pt-[var(--header-h)] dark:bg-background">
-        {/* ---------- Hero — fully-designed banners in an inset rounded card ---------- */}
-        <section className="bg-gradient-to-b from-vk-50 to-white">
-          <div>
-            <button
-              onClick={scrollToForm}
-              className="relative block w-full overflow-hidden bg-vk-900 text-left"
-              aria-label="Sponsor a seva for your special occasion"
-            >
-              <div className="relative hidden w-full md:block" style={{ aspectRatio: "2006 / 784" }}>
-                <Image src={HERO_DESKTOP} alt="Special Occasion — sponsor a seva for your celebration" fill priority sizes="(min-width: 1280px) 1248px, 100vw" className="object-cover" />
-                <HeroSparkles />
-              </div>
-              <div className="relative w-full md:hidden" style={{ aspectRatio: "941 / 1672" }}>
-                <Image src={HERO_MOBILE} alt="Special Occasion — sponsor a seva for your celebration" fill priority sizes="100vw" className="object-cover" />
-                <HeroSparkles />
-              </div>
-            </button>
-
-            {/* ---------- Trust strip ---------- */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:mt-5 md:gap-3">
-              {TRUST_BADGES.map((b) => (
-                <span
-                  key={b.label}
-                  className="inline-flex items-center gap-2 rounded-full border border-vk-100 bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 shadow-sm md:text-[13px]"
-                >
-                  <b.icon className="h-3.5 w-3.5 text-vk-500" />
-                  {b.label}
+      <main className="bg-[#fbf6ec] pt-[var(--header-h)] dark:bg-background">
+        {/* ---------- Hero ---------- */}
+        <section className="relative isolate overflow-hidden bg-[#150907] text-white">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_30%,rgba(214,158,46,0.20),transparent_55%),radial-gradient(ellipse_at_85%_70%,rgba(160,50,30,0.35),transparent_55%)]" />
+          <HeroSparkles />
+          <div className="mx-auto grid max-w-[1240px] items-center gap-2 px-5 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-8 md:px-8 md:pt-0">
+            <div className="relative z-[2] text-center md:py-16 md:text-left">
+              <Reveal>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--gold))]/40 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--gold))]">
+                  <Sparkles className="h-3.5 w-3.5" /> Special Occasion Seva
                 </span>
-              ))}
+              </Reveal>
+              <Reveal delay={0.08}>
+                <h1 className="mt-5 text-[2.35rem] font-semibold leading-[1.08] tracking-tight text-white md:text-[3.4rem]">
+                  {greeting}
+                  {guest && (
+                    <span className="mt-1 block bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e0832a] bg-clip-text text-transparent">
+                      {guest}
+                    </span>
+                  )}
+                  {!guest && (
+                    <span className="mt-1 block bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e0832a] bg-clip-text text-transparent">
+                      with Sri Sri Radha Madan Mohan
+                    </span>
+                  )}
+                </h1>
+              </Reveal>
+              <Reveal delay={0.16}>
+                <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-white/75 md:mx-0 md:text-[17px]">
+                  Contribute for different sevas and receive blessings from Sri Sri Radha Madan Mohan on your Special Occasion.
+                </p>
+              </Reveal>
+              <Reveal delay={0.24}>
+                <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row md:justify-start">
+                  <button
+                    onClick={scrollToForm}
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e8962a] px-8 text-[15px] font-bold text-[#2a0f0b] shadow-[0_10px_30px_-8px_rgba(241,183,47,0.6)] transition-transform hover:-translate-y-0.5"
+                  >
+                    <Heart className="h-4 w-4 fill-current" /> Sponsor Now
+                  </button>
+                </div>
+              </Reveal>
+              <Reveal delay={0.32}>
+                <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-start">
+                  {TRUST_BADGES.map((b) => (
+                    <li key={b.label} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/70">
+                      <b.icon className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
+                      {b.label}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </div>
+
+            <div className="relative mx-auto mt-6 flex w-full max-w-[420px] items-end justify-center pb-10 md:mt-0 md:max-w-[500px] md:py-14">
+              {/* glow + concentric rings behind the arch */}
+              <div aria-hidden className="absolute left-1/2 top-1/2 h-[120%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(241,183,47,0.32),transparent_62%)]" />
+              <div aria-hidden className="absolute left-1/2 top-[46%] h-[108%] w-[108%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[hsl(var(--gold))]/25" />
+              <div aria-hidden className="absolute left-1/2 top-[46%] h-[92%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[hsl(var(--gold))]/30" />
+              {/* arch frame */}
+              <div className="relative w-[82%] rounded-t-[999px] rounded-b-[28px] bg-gradient-to-b from-[#f7d774] via-[#c98a1c] to-[#f1b72f] p-[3px] shadow-[0_30px_80px_-20px_rgba(241,183,47,0.45)]">
+                <div className="relative aspect-[941/1032] w-full overflow-hidden rounded-t-[999px] rounded-b-[25px] bg-[#150907]">
+                  <Image src="/special-occasion/deity.webp" alt="Sri Sri Radha Madan Mohan" fill priority quality={90} sizes="(min-width: 768px) 420px, 80vw" className="object-cover" />
+                  <div aria-hidden className="absolute inset-0 shadow-[inset_0_0_60px_rgba(21,9,7,0.55)]" />
+                </div>
+                <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[hsl(var(--gold))]/60 bg-[#150907] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--gold))]">
+                  Sri Sri Radha Madan Mohan
+                </span>
+              </div>
             </div>
           </div>
+          <div aria-hidden className="h-px w-full bg-gradient-to-r from-transparent via-[hsl(var(--gold))]/60 to-transparent" />
         </section>
 
-        {/* ---------- Shloka band — the offering verse ---------- */}
-        <section className="vk-section !pb-4 md:!pb-6">
-          <div className="vk-container">
-            <Reveal className="relative overflow-hidden rounded-3xl bg-gradient-navy px-5 py-10 text-center md:px-10 md:py-12">
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5" />
-              <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-vk-500/15 blur-2xl" />
-              <div className="relative mx-auto max-w-3xl">
-                <p className="mb-4 font-serif-display text-lg italic leading-relaxed text-white md:text-2xl">
-                  patraṁ puṣpaṁ phalaṁ toyaṁ<br />yo me bhaktyā prayacchati
-                </p>
-                <p className="mx-auto mb-4 max-w-xl text-[13px] leading-relaxed text-white/75 md:text-sm">
-                  &ldquo;If one offers Me with love and devotion a leaf, a flower, fruit or water, I will accept it.&rdquo;
-                </p>
-                <span className="vk-pill-light">Bhagavad Gita 9.26</span>
-              </div>
-            </Reveal>
-          </div>
+        {/* ---------- Verse ---------- */}
+        <section className="px-5 py-12 md:py-16">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <div aria-hidden className="mx-auto mb-6 flex items-center justify-center gap-3 text-[hsl(var(--gold-deep))]">
+              <span className="h-px w-14 bg-gradient-to-r from-transparent to-[hsl(var(--gold))]" />
+              <Sparkles className="h-4 w-4" />
+              <span className="h-px w-14 bg-gradient-to-l from-transparent to-[hsl(var(--gold))]" />
+            </div>
+            <p className="font-serif-display text-xl italic leading-relaxed text-[#3a1a12] md:text-[28px] md:leading-[1.5]">
+              patraṁ puṣpaṁ phalaṁ toyaṁ<br />yo me bhaktyā prayacchati
+            </p>
+            <p className="mx-auto mt-4 max-w-xl text-[14px] leading-relaxed text-[#6b4a3a] md:text-[15px]">
+              &ldquo;If one offers Me with love and devotion a leaf, a flower, fruit or water, I will accept it.&rdquo;
+            </p>
+            <span className="mt-4 inline-block rounded-full border border-[hsl(var(--gold))]/50 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--gold-deep))]">
+              Bhagavad Gita 9.26
+            </span>
+          </Reveal>
         </section>
 
         {/* ---------- Occasion picker ---------- */}
-        <section className="vk-section">
-          <div className="vk-container">
+        <section className="px-5 pb-12 md:pb-16">
+          <div className="mx-auto max-w-6xl">
             <Reveal>
               <SectionHeading align="center" eyebrow="Step One" title="What Are You Celebrating?" />
             </Reveal>
-            <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="flex flex-wrap justify-center gap-2.5 md:gap-3">
               {OCCASIONS.map((o, i) => {
                 const active = occasion === o.label;
                 return (
@@ -357,16 +441,14 @@ export default function SpecialOccasionClient() {
                     <button
                       onClick={() => setOccasion(o.label)}
                       aria-pressed={active}
-                      className={`flex h-full min-h-[104px] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border px-3 py-4 text-center transition-all ${
+                      className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-full border px-5 text-[14px] font-semibold transition-all ${
                         active
-                          ? "border-vk-500 bg-vk-50 ring-2 ring-vk-500/20"
-                          : "border-vk-200 bg-white hover:-translate-y-0.5 hover:border-vk-400"
+                          ? "border-[#2a0f0b] bg-[#2a0f0b] text-[hsl(var(--gold))] shadow-[0_10px_24px_-12px_rgba(42,15,11,0.7)]"
+                          : "border-[#e4d3a8] bg-white text-[#4a2a1c] hover:-translate-y-0.5 hover:border-[hsl(var(--gold))]"
                       }`}
                     >
-                      <span className={`vk-icon-chip transition-colors ${active ? "!bg-vk-700 !text-white" : ""}`}>
-                        <o.icon className="h-5 w-5" />
-                      </span>
-                      <span className={`text-[13px] font-semibold leading-tight ${active ? "text-vk-700" : "text-ink"}`}>{o.label}</span>
+                      <o.icon className="h-[18px] w-[18px]" />
+                      {o.label}
                     </button>
                   </Reveal>
                 );
@@ -376,11 +458,10 @@ export default function SpecialOccasionClient() {
         </section>
 
         {/* ---------- Why celebrate with seva ---------- */}
-        <section className="vk-section vk-band">
-          <div className="vk-container">
+        <section className="bg-white/70 px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-5xl">
             <Reveal>
               <SectionHeading
-                as="h1"
                 align="center"
                 eyebrow="A Different Kind of Celebration"
                 title="Mark Your Special Day with an Offering to the Lord"
@@ -388,22 +469,22 @@ export default function SpecialOccasionClient() {
               />
             </Reveal>
 
-            <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-3 md:gap-5">
+            <div className="grid gap-4 sm:grid-cols-3 md:gap-6">
               {BENEFITS.map((b, i) => (
                 <Reveal key={b.title} delay={i * 0.1}>
-                  <div className="vk-card vk-card-hover h-full p-5 text-center md:p-6">
-                    <span className="vk-icon-chip mx-auto mb-4">
+                  <div className="h-full rounded-3xl border border-[#ecdfbd] bg-[#fffdf8] p-6 text-center shadow-[0_18px_40px_-30px_rgba(120,70,20,0.45)] md:p-7">
+                    <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#2a0f0b] text-[hsl(var(--gold))]">
                       <b.icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mb-1.5 text-base font-bold text-ink">{b.title}</h3>
-                    <p className="text-[13px] leading-relaxed text-muted-foreground">{b.text}</p>
+                    <h3 className="mb-1.5 text-base font-bold text-[#2a0f0b]">{b.title}</h3>
+                    <p className="text-[13px] leading-relaxed text-[#6b4a3a]">{b.text}</p>
                   </div>
                 </Reveal>
               ))}
             </div>
 
             <Reveal delay={0.2}>
-              <p className="mx-auto mt-8 max-w-2xl text-center text-[15px] leading-relaxed text-muted-foreground md:text-base">
+              <p className="mx-auto mt-9 max-w-2xl text-center text-[15px] leading-relaxed text-[#6b4a3a] md:text-base">
                 Every Special Occasion seva comes with mahaprasadam, an 80G tax-exemption receipt, and the
                 quiet satisfaction that your celebration became someone else&apos;s blessing too.
               </p>
@@ -412,33 +493,38 @@ export default function SpecialOccasionClient() {
         </section>
 
         {/* ---------- Seva cards ---------- */}
-        <section className="vk-section">
-          <div className="vk-container">
+        <section className="px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-6xl">
             <Reveal>
               <SectionHeading align="center" eyebrow="Step Two" title="Choose a Seva for Your Occasion" />
             </Reveal>
-            <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
               {sevas.map((seva, i) => {
                 const active = selectedSeva.slug === seva.slug;
                 return (
                   <Reveal key={seva.slug} delay={Math.min(i * 0.07, 0.35)}>
                     <div
-                      className={`vk-card vk-card-hover group flex h-full flex-col overflow-hidden ${
-                        active ? "!border-vk-500 ring-2 ring-vk-500/20" : ""
+                      className={`group flex h-full flex-col overflow-hidden rounded-3xl border bg-[#fffdf8] shadow-[0_18px_40px_-30px_rgba(120,70,20,0.5)] transition-all [@media(hover:hover)]:hover:-translate-y-1 ${
+                        active ? "border-[hsl(var(--gold))] ring-2 ring-[hsl(var(--gold))]/30" : "border-[#ecdfbd]"
                       }`}
                     >
-                      <div className="vk-tile relative aspect-[16/10] !rounded-none !shadow-none">
-                        <Image src={seva.image} alt={seva.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                      <div className="relative aspect-[16/10] overflow-hidden">
+                        <Image src={seva.image} alt={seva.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
                         {active && (
-                          <span className="absolute right-3 top-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full bg-vk-700 text-sm font-bold text-white shadow ring-2 ring-white">✓</span>
+                          <span className="absolute right-3 top-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full bg-[#2a0f0b] text-sm font-bold text-[hsl(var(--gold))] shadow ring-2 ring-white">✓</span>
                         )}
                       </div>
                       <div className="flex flex-1 flex-col p-5">
-                        <h3 className="mb-1 text-lg font-bold text-ink">{seva.title}</h3>
-                        <p className="mb-4 flex-1 text-[13px] leading-relaxed text-muted-foreground">{seva.tagline}</p>
+                        <h3 className="mb-1 text-lg font-bold text-[#2a0f0b]">{seva.title}</h3>
+                        <p className="mb-4 flex-1 text-[13px] leading-relaxed text-[#6b4a3a]">{seva.tagline}</p>
                         <button
                           onClick={() => pickSeva(seva)}
-                          className={`${active ? "vk-btn-primary" : "vk-btn-outline"} h-11 w-full`}
+                          className={`h-11 w-full rounded-full text-[14px] font-bold transition-colors ${
+                            active
+                              ? "bg-[#2a0f0b] text-[hsl(var(--gold))]"
+                              : "border border-[#d9c18a] text-[#4a1d12] hover:bg-[#f6ecd4]"
+                          }`}
                         >
                           {active ? "Selected — Continue ↓" : `Sponsor for ${occasion}`}
                         </button>
@@ -452,8 +538,8 @@ export default function SpecialOccasionClient() {
         </section>
 
         {/* ---------- Donation form ---------- */}
-        <section id="occasion-form" className="vk-section vk-band scroll-mt-[var(--header-h)]">
-          <div className="vk-container">
+        <section id="occasion-form" className="scroll-mt-[var(--header-h)] bg-white/70 px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-2xl">
             <Reveal>
               <SectionHeading
                 align="center"
@@ -463,31 +549,32 @@ export default function SpecialOccasionClient() {
               />
             </Reveal>
 
-            <Reveal delay={0.1} className="mx-auto max-w-2xl">
-              <div className="vk-card overflow-hidden !rounded-3xl">
-                <div className="flex items-center justify-between gap-3 bg-gradient-to-br from-vk-700 via-vk-600 to-vk-500 px-5 py-4 text-white sm:px-7">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Special Occasion Seva</p>
+            <Reveal delay={0.1}>
+              <div className="overflow-hidden rounded-[28px] border border-[#e4d3a8] bg-[#fffdf8] shadow-[0_30px_70px_-40px_rgba(60,25,10,0.55)]">
+                <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-gradient-to-br from-[#1f0d09] via-[#34150e] to-[#4a1d12] px-5 py-5 text-white sm:px-7">
+                  <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[hsl(var(--gold))]/15 blur-2xl" />
+                  <div className="relative min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--gold))]">Special Occasion Seva</p>
                     <p className="text-lg font-bold text-white">{selectedSeva.icon} {selectedSeva.title}</p>
-                    <p className="mt-0.5 text-xs text-white/75">{selectedSeva.tagline}</p>
+                    <p className="mt-0.5 text-xs text-white/70">{selectedSeva.tagline}</p>
                   </div>
-                  <p className="shrink-0 font-heading text-2xl font-extrabold text-[hsl(var(--gold))] sm:text-3xl">
+                  <p className="relative shrink-0 font-heading text-2xl font-extrabold text-[hsl(var(--gold))] sm:text-3xl">
                     ₹{finalAmount > 0 ? finalAmount.toLocaleString("en-IN") : "—"}
                   </p>
                 </div>
                 <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
                   <div>
-                    <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-vk-700">Choose a seva</p>
+                    <p className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[hsl(var(--gold-deep))]">Choose a seva</p>
                     <div className="flex flex-wrap gap-2">
                       {sevas.map((seva) => (
                         <button
                           type="button"
                           key={seva.slug}
                           onClick={() => pickSeva(seva)}
-                          className={`min-h-[44px] rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all ${
+                          className={`min-h-[44px] rounded-full border px-4 py-2 text-[13px] font-semibold transition-all ${
                             selectedSeva.slug === seva.slug
-                              ? "border-vk-500 bg-vk-50 text-vk-700 ring-2 ring-vk-500/20"
-                              : "border-vk-200 bg-white text-ink/80 hover:border-vk-400"
+                              ? "border-[#2a0f0b] bg-[#2a0f0b] text-[hsl(var(--gold))]"
+                              : "border-[#e4d3a8] bg-white text-[#4a2a1c] hover:border-[hsl(var(--gold))]"
                           }`}
                         >
                           {seva.icon} {seva.shortTitle}
@@ -497,33 +584,33 @@ export default function SpecialOccasionClient() {
                   </div>
 
                   <div>
-                    <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-vk-700">Choose an amount</p>
+                    <p className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[hsl(var(--gold-deep))]">Choose an amount</p>
                     <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {selectedSeva.tiers.map((tier) => (
                         <button
                           type="button"
                           key={tier.label}
                           onClick={() => { setUseCustom(false); setAmount(tier.amount); }}
-                          className={`min-h-[52px] rounded-xl border px-3 py-2.5 text-left transition-all ${
+                          className={`min-h-[56px] rounded-2xl border px-3 py-2.5 text-left transition-all ${
                             !useCustom && amount === tier.amount
-                              ? "border-vk-500 bg-vk-50 ring-2 ring-vk-500/20"
-                              : "border-vk-200 bg-white hover:border-vk-400"
+                              ? "border-[hsl(var(--gold))] bg-[#fff6dc] ring-2 ring-[hsl(var(--gold))]/30"
+                              : "border-[#e4d3a8] bg-white hover:border-[hsl(var(--gold))]"
                           }`}
                         >
-                          <span className="block text-base font-extrabold text-vk-700">₹{tier.amount.toLocaleString("en-IN")}</span>
-                          <span className="mt-0.5 block text-[11px] text-muted-foreground">{tier.label.split("/")[1]?.trim() || tier.label}</span>
+                          <span className="block text-base font-extrabold text-[#2a0f0b]">₹{tier.amount.toLocaleString("en-IN")}</span>
+                          <span className="mt-0.5 block text-[11px] text-[#6b4a3a]">{tier.label.split("/")[1]?.trim() || tier.label}</span>
                         </button>
                       ))}
                     </div>
 
                     <div
-                      className={`flex h-11 items-center gap-2 rounded-xl border px-3.5 transition-colors ${
+                      className={`flex h-12 items-center gap-2 rounded-2xl border px-4 transition-colors ${
                         useCustom
-                          ? "border-vk-500 bg-vk-50 ring-2 ring-vk-500/20"
-                          : "border-dashed border-vk-200 bg-white focus-within:border-vk-500"
+                          ? "border-[hsl(var(--gold))] bg-[#fff6dc] ring-2 ring-[hsl(var(--gold))]/30"
+                          : "border-dashed border-[#d9c18a] bg-white focus-within:border-[hsl(var(--gold))]"
                       }`}
                     >
-                      <label htmlFor="custom-amt" className="whitespace-nowrap text-sm font-semibold text-vk-700">Other amount ₹:</label>
+                      <label htmlFor="custom-amt" className="whitespace-nowrap text-sm font-semibold text-[#4a1d12]">Other amount ₹:</label>
                       <input
                         id="custom-amt"
                         type="number"
@@ -538,33 +625,33 @@ export default function SpecialOccasionClient() {
                   </div>
 
                   <div>
-                    <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-vk-700">Your Details</p>
+                    <p className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[hsl(var(--gold-deep))]">Your Details</p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="so-name" className="mb-1.5 block text-[13px] font-semibold text-ink/80">Full name <span className="text-red-600">*</span></label>
+                        <label htmlFor="so-name" className="mb-1.5 block text-[13px] font-semibold text-[#4a2a1c]">Full name <span className="text-red-600">*</span></label>
                         <div className="relative">
-                          <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vk-400" />
+                          <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--gold-deep))]" />
                           <input id="so-name" type="text" required placeholder="Full name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="vk-input pl-10" />
                         </div>
                       </div>
                       <div>
-                        <label htmlFor="so-mobile" className="mb-1.5 block text-[13px] font-semibold text-ink/80">Mobile number <span className="text-red-600">*</span></label>
+                        <label htmlFor="so-mobile" className="mb-1.5 block text-[13px] font-semibold text-[#4a2a1c]">Mobile number <span className="text-red-600">*</span></label>
                         <div className="relative">
-                          <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vk-400" />
+                          <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--gold-deep))]" />
                           <input id="so-mobile" type="tel" required inputMode="numeric" placeholder="Mobile number *" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: cleanMobile(e.target.value) })} className="vk-input pl-10" />
                         </div>
                       </div>
                       <div className="sm:col-span-2">
-                        <label htmlFor="so-email" className="mb-1.5 block text-[13px] font-semibold text-ink/80">Email address <span className="font-normal text-muted-foreground">(optional)</span></label>
+                        <label htmlFor="so-email" className="mb-1.5 block text-[13px] font-semibold text-[#4a2a1c]">Email address <span className="font-normal text-[#8a6a58]">(optional)</span></label>
                         <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vk-400" />
+                          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--gold-deep))]" />
                           <input id="so-email" type="email" placeholder="Email address (optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="vk-input pl-10" />
                         </div>
                       </div>
                       <div className="sm:col-span-2">
-                        <label htmlFor="so-dedication" className="mb-1.5 block text-[13px] font-semibold text-ink/80">Dedicate to / occasion note <span className="font-normal text-muted-foreground">(optional)</span></label>
+                        <label htmlFor="so-dedication" className="mb-1.5 block text-[13px] font-semibold text-[#4a2a1c]">Dedicate to / occasion note <span className="font-normal text-[#8a6a58]">(optional)</span></label>
                         <div className="relative">
-                          <PenLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vk-400" />
+                          <PenLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--gold-deep))]" />
                           <input id="so-dedication" type="text" placeholder="Dedicate to / occasion note (optional)" value={dedication} onChange={(e) => setDedication(e.target.value)} className="vk-input pl-10" />
                         </div>
                       </div>
@@ -573,7 +660,7 @@ export default function SpecialOccasionClient() {
 
                   {lookupHint}
 
-                  <div className="rounded-xl border border-vk-100 bg-vk-50/60 px-3.5 py-3">
+                  <div className="rounded-2xl border border-[#ecdfbd] bg-[#fbf3de]/60 px-3.5 py-3">
                     <DonorExtrasFields
                       sevakName={sevakName}
                       dob={dob}
@@ -583,18 +670,18 @@ export default function SpecialOccasionClient() {
                     />
                   </div>
 
-                  <div className="space-y-3 rounded-xl border border-vk-100 bg-vk-50/60 px-3.5 py-3">
-                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] font-medium text-ink">
+                  <div className="space-y-3 rounded-2xl border border-[#ecdfbd] bg-[#fbf3de]/60 px-3.5 py-3">
+                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] font-medium text-[#3a1a12]">
                       <input type="checkbox" checked={want80G} onChange={(e) => {
                         const next = e.target.checked;
                         setWant80G(next);
                         if (next && !panNumber.trim() && prefill?.panNumber) setPanNumber(prefill.panNumber.trim());
-                      }} className="mt-0.5 h-4 w-4 shrink-0 accent-vk-700" />
+                      }} className="mt-0.5 h-4 w-4 shrink-0 accent-[#2a0f0b]" />
                       I need an 80G tax exemption receipt
                     </label>
                     {want80G && (
                       <div>
-                        <label htmlFor="so-pan" className="mb-1.5 block text-[13px] font-semibold text-ink/80">PAN number <span className="text-red-600">*</span></label>
+                        <label htmlFor="so-pan" className="mb-1.5 block text-[13px] font-semibold text-[#4a2a1c]">PAN number <span className="text-red-600">*</span></label>
                         <input id="so-pan" type="text" placeholder="PAN number *" value={panNumber} {...PAN_INPUT_PROPS} onChange={(e) => setPanNumber(cleanPan(e.target.value))} className="vk-input uppercase" />
                       </div>
                     )}
@@ -610,14 +697,14 @@ export default function SpecialOccasionClient() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="vk-btn-gold h-auto min-h-12 w-full whitespace-normal py-3 text-center text-[15px] font-bold leading-snug"
+                      className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e8962a] px-6 py-3 text-center text-[15px] font-bold leading-snug text-[#2a0f0b] shadow-[0_12px_30px_-10px_rgba(241,183,47,0.7)] transition-transform hover:-translate-y-0.5 disabled:opacity-70"
                     >
                       {submitting ? (<><Loader2 className="h-5 w-5 animate-spin" /> Processing…</>) : (<><Heart className="h-4 w-4 shrink-0 fill-current" /> Offer ₹{finalAmount > 0 ? finalAmount.toLocaleString("en-IN") : "—"} for your {occasion}</>)}
                     </button>
-                    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                      <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-vk-500" /> Secure payment via Razorpay</span>
+                    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#8a6a58]">
+                      <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-[hsl(var(--gold-deep))]" /> Secure payment via Razorpay</span>
                       <span aria-hidden>·</span>
-                      <span className="inline-flex items-center gap-1"><FileCheck2 className="h-3.5 w-3.5 text-vk-500" /> 80G receipt available</span>
+                      <span className="inline-flex items-center gap-1"><FileCheck2 className="h-3.5 w-3.5 text-[hsl(var(--gold-deep))]" /> 80G receipt available</span>
                     </p>
                   </div>
                 </form>
@@ -627,19 +714,19 @@ export default function SpecialOccasionClient() {
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section className="vk-section">
-          <div className="vk-container">
+        <section className="px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-3xl">
             <Reveal>
               <SectionHeading align="center" eyebrow="FAQ" title="Frequently Asked Questions" />
             </Reveal>
-            <div className="mx-auto max-w-3xl space-y-3">
+            <div className="space-y-3">
               {FAQS.map((f, i) => {
                 const isOpen = openFaq === i;
                 return (
                   <Reveal key={f.q} delay={Math.min(i * 0.05, 0.3)}>
                     <div
-                      className={`overflow-hidden rounded-2xl border bg-white transition-shadow ${
-                        isOpen ? "border-vk-200 shadow-card" : "border-vk-100"
+                      className={`overflow-hidden rounded-2xl border bg-[#fffdf8] transition-shadow ${
+                        isOpen ? "border-[hsl(var(--gold))]/60 shadow-[0_18px_40px_-30px_rgba(120,70,20,0.5)]" : "border-[#ecdfbd]"
                       }`}
                     >
                       <h3>
@@ -648,12 +735,12 @@ export default function SpecialOccasionClient() {
                           onClick={() => setOpenFaq(openFaq === i ? null : i)}
                           aria-expanded={isOpen}
                           aria-controls={`so-faq-${i}`}
-                          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-ink"
+                          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[#2a0f0b]"
                         >
                           <span>{f.q}</span>
                           <span
                             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all ${
-                              isOpen ? "rotate-180 bg-vk-700 text-white" : "bg-vk-100 text-vk-700"
+                              isOpen ? "rotate-180 bg-[#2a0f0b] text-[hsl(var(--gold))]" : "bg-[#f3e6c4] text-[#4a1d12]"
                             }`}
                           >
                             <ChevronDown className="h-4 w-4" />
@@ -666,7 +753,7 @@ export default function SpecialOccasionClient() {
                         className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                       >
                         <div className="overflow-hidden">
-                          <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                          <p className="px-5 pb-5 text-sm leading-relaxed text-[#6b4a3a]">{f.a}</p>
                         </div>
                       </div>
                     </div>
@@ -678,22 +765,25 @@ export default function SpecialOccasionClient() {
         </section>
 
         {/* ---------- Cross-promo: Square Foot Seva ---------- */}
-        <section className="vk-section !pt-0">
-          <div className="vk-container">
-            <Reveal className="relative overflow-hidden rounded-3xl bg-gradient-navy px-5 py-12 text-center md:px-10 md:py-16">
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5" />
-              <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-vk-500/15 blur-2xl" />
+        <section className="px-5 pb-16">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1f0d09] via-[#34150e] to-[#4a1d12] px-5 py-12 text-center md:px-10 md:py-16">
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[hsl(var(--gold))]/10" />
+              <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[hsl(var(--gold))]/10 blur-2xl" />
               <div className="relative mx-auto max-w-2xl">
-                <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-[hsl(var(--gold))]">
+                <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-[hsl(var(--gold))]">
                   <Gift className="h-6 w-6" />
                 </span>
-                <h2 className="vk-h2 mb-4 !text-white">
+                <h2 className="mb-4 text-2xl font-semibold leading-tight text-white md:text-4xl">
                   Make your celebration part of something permanent
                 </h2>
-                <p className="mb-6 text-[15px] text-white/80 md:text-base">
+                <p className="mb-6 text-[15px] text-white/75 md:text-base">
                   Sponsor a Square Foot of the Hare Krishna Vaikuntham Temple&apos;s foundation in honour of your special day.
                 </p>
-                <Link href={getSevaHref(sevas[0])} className="vk-btn-gold h-12 px-8 text-[15px] font-bold">
+                <Link
+                  href={getSevaHref(sevas[0])}
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e8962a] px-8 text-[15px] font-bold text-[#2a0f0b]"
+                >
                   Explore Square Foot Seva
                 </Link>
               </div>
