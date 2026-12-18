@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, LANGUAGES, languageOf, type Locale } from "./config";
 import { localeOf } from "./server";
 import { localizedPath, pageLanguages } from "./routing";
 import { makeT } from "./translate";
+import { BLOG_CANONICAL_ORIGIN } from "../seo";
 
 type Params = { params: Promise<{ lang: string }> };
 type Title = Metadata["title"];
@@ -48,6 +49,13 @@ export function localizeMetadata(meta: Metadata, lang: Locale): Metadata {
       // Not translated yet: other-language copies defer to the English page.
       out.alternates = { ...meta.alternates, canonical: en };
     }
+  }
+  // Blog pages: canonical (and hreflang / og:url) point at the main site's copy of the same page.
+  if (canonicalPath && /^(\/te)?\/blogs(\/|$)/.test(canonicalPath) && out.alternates) {
+    const abs = (v: unknown) => { const pth = pathOf(v); return pth ? `${BLOG_CANONICAL_ORIGIN}${pth}` : v; };
+    const langsOut = out.alternates.languages ? Object.fromEntries(Object.entries(out.alternates.languages).map(([k, v]) => [k, abs(v) as string])) : undefined;
+    out.alternates = { ...out.alternates, canonical: abs(out.alternates.canonical) as string, ...(langsOut ? { languages: langsOut } : {}) };
+    if (out.openGraph?.url) out.openGraph = { ...out.openGraph, url: abs(out.openGraph.url) as string };
   }
   if (lang !== DEFAULT_LOCALE) {
     const t = makeT(lang);

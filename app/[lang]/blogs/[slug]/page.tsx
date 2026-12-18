@@ -4,7 +4,7 @@ import Image from "next/image";
 import PageLayout from "@/components/PageLayout";
 import { CREAM, Eyebrow, LINE, PostCard, SERIF, ShelfHeading } from "@/components/blogs/parts";
 import { Calendar, Clock, ArrowRight, Tag, ChevronRight, Home, ListTree } from "lucide-react";
-import { stripBrand, clampDescription, htmlToText, withBrand, absUrl, BRAND, DEFAULT_OG_IMAGE, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { stripBrand, clampDescription, htmlToText, withBrand, absUrl, BRAND, DEFAULT_OG_IMAGE, SITE_URL, BLOG_CANONICAL_ORIGIN, breadcrumbJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
 import { localizedFn } from "@/lib/i18n/seo";
@@ -174,7 +174,7 @@ export default async function BlogPostPage({
   const isGitaPost = /gita|geeta/i.test(`${blog.title} ${blog.slug} ${(blog.tags || []).join(" ")}`);
 
   // Build share URLs
-  const fullUrl = `${SITE_URL}/blogs/${blog.slug}`;
+  const fullUrl = `${BLOG_CANONICAL_ORIGIN}/blogs/${blog.slug}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Click here & start reading now! ${fullUrl}`)}`;
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}`;
   const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(
@@ -203,7 +203,7 @@ export default async function BlogPostPage({
       name: BRAND,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/iskcon-gambheeram-logo.jpeg` },
     },
-    isPartOf: { "@type": "Blog", "@id": `${SITE_URL}/blogs`, name: `${BRAND} Blog`, url: `${SITE_URL}/blogs` },
+    isPartOf: { "@type": "Blog", "@id": `${BLOG_CANONICAL_ORIGIN}/blogs`, name: `${BRAND} Blog`, url: `${BLOG_CANONICAL_ORIGIN}/blogs` },
     mainEntityOfPage: { "@type": "WebPage", "@id": fullUrl },
   };
 

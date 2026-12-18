@@ -7,6 +7,10 @@ import type { Metadata } from "next";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.harekrishnavizag.org";
 
+// iskconvizag.in is the main site for blogs: both sites serve the same posts, so blog pages here declare the
+// iskconvizag.in copy as canonical (and stay out of this site's sitemap) to avoid duplicate-content splitting.
+export const BLOG_CANONICAL_ORIGIN = "https://iskconvizag.in";
+
 export const ORG_NAME = "ISKCON Gambheeram Visakhapatnam";
 export const SHOP_NAME = "Matchless Gifts";
 

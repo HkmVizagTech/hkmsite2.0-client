@@ -26,7 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...TEMPLES.filter((t) => t.slug !== OWN_TEMPLE_SLUG).map((t) => ({ url: `${SITE_URL}/temples/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${SITE_URL}/gallery`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/events`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE_URL}/blogs`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/bhajans`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/daily-schedule`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/subhojanam`, changeFrequency: "monthly", priority: 0.7 },
@@ -68,25 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/volunteer`, changeFrequency: "monthly", priority: 0.6 },
   ];
 
-  // Dynamic: published blog posts. The API caps a page at 50, so walk the
-  // pages until a short one comes back.
-  let blogPages: MetadataRoute.Sitemap = [];
-  try {
-    for (let page = 1; page <= 20; page++) {
-      const res = await fetch(`${API_URL}/blogs?limit=50&page=${page}`, { next: { revalidate: 3600 } });
-      if (!res.ok) break;
-      const list: any[] = (await res.json()).blogs || [];
-      blogPages.push(
-        ...list.map((b: any) => ({
-          url: `${SITE_URL}/blogs/${b.slug}`,
-          lastModified: b.updatedAt ? new Date(b.updatedAt) : undefined,
-          changeFrequency: "monthly" as const,
-          priority: 0.6,
-        }))
-      );
-      if (list.length < 50) break;
-    }
-  } catch {}
+  // Blog posts / categories are deliberately not listed: their canonical is the iskconvizag.in copy (see BLOG_CANONICAL_ORIGIN).
 
   // Dynamic: published bhajans. The API caps a page at 60.
   let bhajanPages: MetadataRoute.Sitemap = [];
@@ -123,19 +104,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
     } catch {}
   }
-
-  // Dynamic: blog category pages that have posts
-  let blogCategoryPages: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${API_URL}/blogs/categories`, { next: { revalidate: 3600 } });
-    if (res.ok) {
-      const data = await res.json();
-      const cats: any[] = data.categories || (Array.isArray(data) ? data : []);
-      blogCategoryPages = cats
-        .filter((c) => c?.slug && (c.count ?? 1) > 0)
-        .map((c) => ({ url: `${SITE_URL}/blogs/categories/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.5 }));
-    }
-  } catch {}
 
   // Dynamic: event detail pages
   let eventPages: MetadataRoute.Sitemap = [];
@@ -218,5 +186,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...withLanguages, ...centerPages, ...storyPages, ...blogPages, ...bhajanPages, ...blogCategoryPages, ...eventPages, ...productPages, ...festivalPages];
+  return [...withLanguages, ...centerPages, ...storyPages, ...bhajanPages, ...eventPages, ...productPages, ...festivalPages];
 }
