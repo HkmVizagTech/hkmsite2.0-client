@@ -355,7 +355,7 @@ export default function SpecialOccasionClient() {
                   )}
                   {!guest && (
                     <span className="mt-1 block bg-gradient-to-r from-[#f7d774] via-[#f1b72f] to-[#e0832a] bg-clip-text text-transparent">
-                      with Sri Sri Radha Madan Mohan
+                      Hare Krishna!
                     </span>
                   )}
                 </h1>
