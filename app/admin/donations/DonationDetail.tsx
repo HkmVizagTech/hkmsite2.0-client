@@ -142,6 +142,7 @@ export default function DonationDetail({ donation, onClose, onChange }: { donati
 
           <Group title="Donor">
             <Row label="Name">{d.donorName || "—"}</Row>
+            {d.donorNameEnglish && <Row label="Name (English)">{d.donorNameEnglish}</Row>}
             <Row label="Phone">{d.donorMobile ? <CopyValue text={d.donorMobile} /> : "—"}</Row>
             <Row label="Email">{d.donorEmail ? <CopyValue text={d.donorEmail} /> : "—"}</Row>
             <Row label="Prasadam delivery" show={!!(d.wantPrasadam && addr)}><span className="whitespace-pre-line">{addr}</span></Row>

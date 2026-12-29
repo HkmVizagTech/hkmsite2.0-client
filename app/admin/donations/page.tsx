@@ -618,6 +618,7 @@ export default function AdminDonations() {
                       <td className="px-4 py-3"><CopyId text={paymentRef(d) || d.razorpayOrderId || d._id} /></td>
                       <td className="px-4 py-3">
                         <div className="font-medium">{d.donorName || "Anonymous"}</div>
+                        {d.donorNameEnglish && <div className="text-xs text-muted-foreground">{d.donorNameEnglish}</div>}
                         <div className="text-xs text-muted-foreground">{d.donorMobile || d.donorEmail || "—"}</div>
                       </td>
                       <td className="px-4 py-3">

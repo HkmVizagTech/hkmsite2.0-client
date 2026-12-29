@@ -21,6 +21,7 @@ interface Transaction {
   id: string;
   serialNo?: number;
   donorName?: string;
+  donorNameEnglish?: string;
   donorEmail?: string;
   donorMobile?: string;
   amount: number;
@@ -224,6 +225,7 @@ export default function TransactionsTab() {
                       </Badge>
                     )}
                   </div>
+                  {txn.donorNameEnglish && <p className="text-xs text-muted-foreground">{txn.donorNameEnglish}</p>}
                   <p className="truncate text-xs text-muted-foreground">
                     {txn.sevaName && <span className="font-medium text-foreground/80">{txn.sevaName}</span>}
                     {txn.sevaName && " · "}
@@ -257,6 +259,7 @@ export default function TransactionsTab() {
             <div className="space-y-3 text-sm">
               <Row label="S.No" value={selected.serialNo != null ? String(selected.serialNo) : undefined} />
               <Row label="Donor" value={selected.donorName || "Anonymous"} />
+              <Row label="Donor (English)" value={selected.donorNameEnglish} />
               <Row label="Email" value={selected.donorEmail} />
               <Row label="Mobile" value={selected.donorMobile} />
               <Row label="Seva" value={selected.sevaName} />
