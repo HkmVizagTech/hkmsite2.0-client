@@ -70,6 +70,17 @@ export function getEkadashiSchedule(today: string = istToday()): EkadashiSchedul
   };
 }
 
+/** The Ekadashis people look up by name, with the name they usually type. */
+const FAMOUS: { title: string; asked: string; note: string }[] = [
+  { title: "Pandava Nirjala Ekadashi", asked: "Nirjala Ekadashi", note: " It is kept as a complete fast, even from water." },
+  { title: "Sayana Ekadashi", asked: "Shayani (Toli) Ekadashi", note: "" },
+  { title: "Utthana Ekadashi", asked: "Utthana (Dev Uthani) Ekadashi", note: "" },
+  { title: "Mokshada Ekadashi", asked: "Mokshada Ekadashi", note: "" },
+];
+
+/** Link target of one Ekadashi on the page, e.g. "putrada-ekadashi-2027-01-19". */
+export const ekadashiAnchor = (d: EkadashiDate) => `${d.name.toLowerCase().replace(/[^a-z]+/g, "-")}-${d.date}`;
+
 /** Questions people search for, answered from the calendar. Shown on the page and in its FAQ schema. */
 export function ekadashiDateFaqs(s: EkadashiSchedule): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = [];
@@ -83,6 +94,14 @@ export function ekadashiDateFaqs(s: EkadashiSchedule): { q: string; a: string }[
     out.push({
       q: `How many Ekadashis are there in ${s.year}?`,
       a: `There are ${s.thisYear.length} Ekadashis in ${s.year} by the ISKCON Vaishnava calendar for Visakhapatnam, usually two in each month. The full list with parana times is on this page.`,
+    });
+  }
+  for (const f of FAMOUS) {
+    const d = ALL.find((x) => x.name === f.title && x.date >= s.today);
+    if (!d || d.date === s.next?.date) continue;
+    out.push({
+      q: `When is ${f.asked} in ${d.date.slice(0, 4)}?`,
+      a: `${d.name} is on ${formatEkadashiDate(d.date)}. The fast is broken (parana) on ${d.parana}, Visakhapatnam time.${f.note}`,
     });
   }
   out.push(

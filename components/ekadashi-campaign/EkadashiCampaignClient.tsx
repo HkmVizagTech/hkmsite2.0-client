@@ -26,7 +26,7 @@ import { Mandala } from "@/components/festival/FestivalDecor";
 import FounderSection from "@/components/sqft-campaign/FounderSection";
 import { unitImpact } from "@/lib/sevaConfig";
 import type { EkadashiCampaign, EkadashiSeva } from "@/lib/ekadashiCampaign";
-import { formatEkadashiDate, type EkadashiDate, type EkadashiSchedule } from "@/lib/ekadashiDates";
+import { ekadashiAnchor, formatEkadashiDate, type EkadashiDate, type EkadashiSchedule } from "@/lib/ekadashiDates";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
 import { prefillEmail } from "@/lib/razorpayPrefill";
 import { usePreacherLink } from "@/lib/usePreacherLink";
@@ -113,7 +113,8 @@ function DateCards({ rows, today, nextDate, onDonate }: { rows: EkadashiDate[]; 
         return (
           <li
             key={d.date}
-            className={`flex flex-col overflow-hidden rounded-3xl bg-white transition-shadow ${
+            id={ekadashiAnchor(d)}
+            className={`flex scroll-mt-28 flex-col overflow-hidden rounded-3xl bg-white transition-shadow ${
               isNext ? "shadow-lift ring-2 ring-[hsl(var(--gold))]" : "shadow-card ring-1 ring-vk-100 hover:shadow-lift hover:ring-vk-300"
             }`}
           >

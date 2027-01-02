@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/srila-prabhupada`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/vaikuntha-ekadashi`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/vijayadashami`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/ekadashi`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/ekadashi`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/radhashtami`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/chaturmas`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/special-occasion`, changeFrequency: "monthly", priority: 0.7 },
