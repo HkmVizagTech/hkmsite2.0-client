@@ -67,14 +67,15 @@ const addOnLabelClass = "flex cursor-pointer items-start gap-2.5 text-[13px] fon
 const MIN_TIER = 1000;
 
 /**
- * Drops offering cards below the minimum. A seva priced per unit (meals, plates, Gitas) then starts at
- * exactly the minimum, so the first card is always MIN_TIER.
+ * Drops offering cards below the minimum. When a per-unit seva (meals, plates) loses a small card this way, it
+ * starts at exactly the minimum instead. Brick (1,500) and Square Foot (2,100) start at the price of one unit.
  */
 const raiseTiers = (list: EkadashiSeva[]): EkadashiSeva[] =>
   list.map((seva) => {
     if (seva.tiers.length === 0) return seva;
     let tiers = seva.tiers.filter((t) => t.amount >= MIN_TIER);
-    if (seva.unit && (tiers.length === 0 || tiers[0].amount > MIN_TIER)) tiers = [{ amount: MIN_TIER }, ...tiers];
+    const removedSmall = tiers.length < seva.tiers.length;
+    if (seva.unit && removedSmall && (tiers.length === 0 || tiers[0].amount > MIN_TIER)) tiers = [{ amount: MIN_TIER }, ...tiers];
     // The pre-selected card may have been removed; keep exactly one default.
     if (!tiers.some((t) => t.default)) tiers = tiers.map((t, i) => (i === 0 ? { ...t, default: true } : { ...t, default: false }));
     return { ...seva, tiers };
@@ -431,7 +432,7 @@ export default function EkadashiCampaignClient({ campaign, schedule, faqs }: Eka
                 Offer seva on {next?.name ?? "Ekadashi"}
               </h1>
               <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 max-lg:text-center md:text-lg">
-                On this holy day so dear to Lord Vishnu, even a small offering made with love reaches His lotus feet. <strong className="font-bold text-[#FFE08A]">Feed His devotees</strong>, <strong className="font-bold text-[#FFE08A]">serve His beloved cows</strong> or <strong className="font-bold text-[#FFE08A]">help build Hare Krishna Vaikuntham</strong>, and may Sri Sri Radha Madan Mohan bless you and your family.
+                On this holy day so dear to Lord Vishnu, even a small offering made with love reaches His lotus feet. <strong className="font-bold text-[#FFE08A]">Feed His devotees</strong>, <strong className="font-bold text-[#FFE08A]">serve His beloved cows</strong> and <strong className="font-bold text-[#FFE08A]">offer seva for the Sri Sri Srinivasa Govinda Temple</strong>, and may Sri Sri Radha Madan Mohan bless you and your family.
               </p>
 
               {next && (
