@@ -134,7 +134,7 @@ export default function TempleView({ temple: tm, photos, nearby }: { temple: Tem
   const copy = async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ } };
 
   return (
-    <PageLayout background="#ffffff">
+    <PageLayout background="#ffffff" hideWhatsApp>
       <div className="relative overflow-x-clip bg-white pt-[var(--header-h)]">
         {/* ══ CINEMATIC HERO: the temple photo full width, title over it ══ */}
         <section className="relative isolate">

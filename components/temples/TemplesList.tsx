@@ -140,7 +140,7 @@ export default function TemplesList({ temples }: { temples: TempleCardData[] }) 
   const reset = () => { setState("all"); setDistrict("all"); setForm("all"); setQ(""); };
 
   return (
-    <PageLayout background="#ffffff">
+    <PageLayout background="#ffffff" hideWhatsApp>
       <div className="relative overflow-x-clip bg-white pt-[var(--header-h)]">
         {/* ══ CINEMATIC HERO ══ */}
         <section className="relative isolate flex min-h-[560px] items-center md:min-h-[640px]">
