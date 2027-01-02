@@ -182,20 +182,22 @@ export const DONATION_SEO = {
     path: "/ekadashi",
     title: "Ekadashi Seva & Annadanam",
     description:
-      "Offer seva on every Ekadashi at ISKCON Gambheeram Visakhapatnam — sponsor Annadanam, Gau Seva, deity vastra and temple offerings. 80G benefit.",
-    keywords: ["ekadashi seva", "ekadashi donation", "ekadashi annadanam", "ekadashi Visakhapatnam", "ekadashi 2026", ...LOCAL],
+      "Offer seva on every Ekadashi at ISKCON Gambheeram Visakhapatnam — sponsor Annadaan, Gau, Brick, Square Foot or Sadhu Bhojan Seva. 80G benefit.",
+    keywords: ["ekadashi seva", "ekadashi donation", "ekadashi annadanam", "ekadashi Visakhapatnam", ...LOCAL],
     ogImage: EKADASHI_DEFAULT.ogImage,
     breadcrumb: "Ekadashi Seva",
     h1: "Ekadashi Seva at Hare Krishna Vaikuntham",
     intro: [
       "Ekadashi, the eleventh day of the moon, is especially dear to Lord Krishna. Devotees fast, chant and offer seva for spiritual purification.",
-      "Sponsor Annadanam, Gau Seva, deity vastra or temple offerings on Ekadashi at Hare Krishna Vaikuntham Temple, Visakhapatnam.",
+      "Sponsor Annadaan, Gau, Brick, Square Foot or Sadhu Bhojan Seva on Ekadashi at Hare Krishna Vaikuntham, Visakhapatnam.",
       BENEFIT,
     ],
     sevas: [
-      { name: "Annadanam", amounts: [501, 1251, 2501, 3751] },
+      { name: "Annadanam", amounts: [1000, 1251, 2501, 3751] },
       { name: "Gau Seva", amounts: [1500, 2500, 3500, 9000] },
-      { name: "Vastra Seva", amounts: [501, 2100, 5100, 11000] },
+      { name: "Brick Seva", amounts: [1500, 3000, 4500, 6000, 7500, 15000] },
+      { name: "Square Foot Seva", amounts: [2100, 4200, 6300, 10500, 14700, 21000] },
+      { name: "Sadhu Bhojan Seva", amounts: [1000, 2000, 2500, 5000, 10000] },
     ],
   },
   "alankara-vastra-seva": {

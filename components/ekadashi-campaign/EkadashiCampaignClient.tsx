@@ -10,25 +10,23 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Loader2, ShieldCheck, User, Phone, Mail, Check, Copy,
-  UtensilsCrossed, Heart, BookOpen, Star, Flower2,
-  ChevronDown, ChevronRight, type LucideIcon,
+  UtensilsCrossed, Heart, BookOpen, Flower2,
+  ChevronDown, ArrowRight, CalendarDays, Moon, Sunrise,
 } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import SectionHeading from "@/components/site/SectionHeading";
-import { Eyebrow, SERIF } from "@/components/blogs/parts";
-import Reveal from "@/components/site/Reveal";
 import AddressForm from "@/components/AddressForm";
 import DonorExtrasFields from "@/components/DonorExtrasFields";
 import WhatsAppFloatButton from "@/components/WhatsAppFloatButton";
 import { useRazorpayPreload } from "@/lib/useRazorpayPreload";
-import { useScrollToDonate } from "@/lib/useScrollToDonate";
 import { newEventId, getMetaBrowserData, trackPurchase } from "@/lib/metaPixel";
 import type { PrasadamAddress } from "@/components/AddressForm";
 import { useDonorPrefill } from "@/lib/donorPrefill";
-import FaqSection from "@/components/sqft-campaign/FaqSection";
+import { Mandala } from "@/components/festival/FestivalDecor";
 import FounderSection from "@/components/sqft-campaign/FounderSection";
 import { unitImpact } from "@/lib/sevaConfig";
 import type { EkadashiCampaign, EkadashiSeva } from "@/lib/ekadashiCampaign";
+import { formatEkadashiDate, type EkadashiDate, type EkadashiSchedule } from "@/lib/ekadashiDates";
 import { useUpiFallback } from "@/components/UpiFallbackDialog";
 import { prefillEmail } from "@/lib/razorpayPrefill";
 import { usePreacherLink } from "@/lib/usePreacherLink";
@@ -41,13 +39,18 @@ const apiBase = () =>
 
 const SOURCE_PAGE = "/ekadashi";
 
-/** Icon keys accepted in admin-edited seva cards, mapped to lucide icons. */
-const CARD_ICONS: Record<string, LucideIcon> = {
-  utensils: UtensilsCrossed,
-  heart: Heart,
-  star: Star,
-  book: BookOpen,
-  flower: Flower2,
+const R2 = "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library";
+const DEITY_PHOTO = "/ekadashi/radha-madan-mohan.webp";
+/** Posters with lettering on the left: zoom to the temple on the right so no words are cut. */
+const POSTER_SEVAS = new Set(["brick", "sqft"]);
+
+/** Photo shown on each seva choice (by seva key); any other seva falls back to the Deity photo. */
+const SEVA_PHOTOS: Record<string, string> = {
+  annadan: `${R2}/1783677363792-1783677363601-462395264797134589073566144398536696847591n.jpg`,
+  gau: `${R2}/1783676646237-1783676645536-ChatGPTImageJul102026031357PM.png`,
+  brick: `${R2}/1790226869681-1790226868033-cardbrick.webp`,
+  sqft: `${R2}/1790226868531-1790226867774-cardsft.webp`,
+  "sadhu-bhojan": `${R2}/1790144104776-1790144104666-sadhuBhojan.webp`,
 };
 
 const inputWrapClass = "relative";
@@ -84,15 +87,74 @@ const defaultTierIndex = (seva: EkadashiSeva) => {
   return i === -1 ? 0 : i;
 };
 
-/** Centred section heading: a small blue label with a rule, then a serif title. */
-function EkHeading({ eyebrow, title }: { eyebrow: string; title: React.ReactNode }) {
+const daysLabel = (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
+
+/** The moon as it looks on Ekadashi: nearly full in the bright (Shukla) fortnight, a thin crescent in the dark (Krishna) one. */
+function EkadashiMoon({ paksha, className = "" }: { paksha: string; className?: string }) {
   return (
-    <div className="mb-9 text-center md:mb-12">
-      <div className="flex justify-center">
-        <Eyebrow>{eyebrow}</Eyebrow>
-      </div>
-      <h2 className={`${SERIF} mx-auto mt-3 max-w-3xl text-[1.75rem] font-semibold leading-tight text-foreground md:text-[2.4rem]`}>{title}</h2>
-    </div>
+    <svg aria-hidden viewBox="0 0 24 24" className={className}>
+      <circle cx="12" cy="12" r="10.5" fill="#1f3a8a" />
+      <path d={paksha === "Shukla" ? "M12 2A10 10 0 0 1 12 22A6 10 0 0 1 12 2Z" : "M12 2A10 10 0 0 0 12 22A6 10 0 0 1 12 2Z"} fill="#FBD46B" />
+    </svg>
+  );
+}
+
+/** Every Ekadashi of the year as an equal card. Plain text and <time> tags, so search engines read every date. */
+function DateCards({ rows, today, nextDate, onDonate }: { rows: EkadashiDate[]; today: string; nextDate?: string; onDonate: () => void }) {
+  // The closing card fills whatever is left of the last row, so the grid never ends with a hole.
+  const fillLg = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][rows.length % 3];
+  const fillSm = rows.length % 2 === 0 ? "sm:col-span-2" : "sm:col-span-1";
+  return (
+    <ul className="grid gap-3.5 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
+      {rows.map((d) => {
+        const isNext = d.date === nextDate;
+        const past = d.date < today;
+        const [paranaDay, paranaTime] = d.parana.split(", ");
+        return (
+          <li
+            key={d.date}
+            className={`flex flex-col overflow-hidden rounded-3xl bg-white transition-shadow ${
+              isNext ? "shadow-lift ring-2 ring-[hsl(var(--gold))]" : "shadow-card ring-1 ring-vk-100 hover:shadow-lift hover:ring-vk-300"
+            }`}
+          >
+            <div className="relative flex flex-1 items-center gap-4 p-4 md:p-5">
+              <time
+                dateTime={d.date}
+                className={`flex h-[84px] w-[76px] shrink-0 flex-col items-center justify-center rounded-2xl ${
+                  isNext ? "bg-gradient-gold text-ink" : past ? "bg-vk-100 text-vk-800/70" : "bg-gradient-to-br from-[#2a4db0] to-[#4470dc] text-white"
+                }`}
+              >
+                <span className="font-heading text-[2.1rem] font-extrabold leading-none tracking-[-0.03em]">{Number(d.date.slice(8))}</span>
+                <span className={`mt-1.5 text-sm font-bold leading-none ${isNext || past ? "" : "text-[#FBD46B]"}`}>{formatEkadashiDate(d.date, { month: "short" })}</span>
+              </time>
+              <div className="min-w-0 flex-1">
+                <h3 className={`font-heading text-[17px] font-bold leading-snug ${past ? "text-ink/65" : "text-vk-800"}`}>{d.name}</h3>
+                {d.alias && <p className="text-[13px] leading-snug text-ink/65">{d.alias}</p>}
+                <p className="mt-1.5 flex items-center gap-1.5 text-[13px] leading-snug text-ink/75">
+                  <EkadashiMoon paksha={d.paksha} className="h-[18px] w-[18px] shrink-0" />
+                  {formatEkadashiDate(d.date, { weekday: "long" })}, {d.paksha} paksha
+                </p>
+                {d.nirjala && <p className="mt-1 text-[13px] font-semibold leading-snug text-[hsl(var(--gold-deep))]">{d.fast}</p>}
+              </div>
+              {isNext && <span className="absolute right-0 top-0 rounded-bl-2xl bg-vk-700 px-3.5 py-1.5 text-xs font-bold leading-none text-white">{d.date === today ? "Today" : "Next"}</span>}
+            </div>
+            <div className={`flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] md:px-5 ${isNext ? "bg-[hsl(var(--gold)/0.18)]" : "bg-vk-50"}`}>
+              <span className="flex items-center gap-1.5 whitespace-nowrap text-ink/75">
+                <Sunrise aria-hidden className="h-4 w-4 shrink-0 text-[hsl(var(--gold-deep))]" /> Parana {paranaDay}
+              </span>
+              <span className={`whitespace-nowrap font-bold ${past ? "text-ink/65" : "text-vk-800"}`}>{paranaTime?.replace(/ (AM|PM) – (.*) \1$/, " – $2 $1")}</span>
+            </div>
+          </li>
+        );
+      })}
+      <li className={`relative isolate flex flex-col items-start justify-center gap-3 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a4db0] to-[#3a62cf] p-5 text-white sm:flex-row sm:items-center sm:justify-between md:px-7 ${fillSm} ${fillLg}`}>
+        <Mandala className="absolute -right-16 top-1/2 -z-10 h-72 w-72 -translate-y-1/2 opacity-70" />
+        <p className="max-w-sm font-heading text-lg font-bold leading-snug">Offer a seva on any Ekadashi, wherever you are.</p>
+        <button type="button" onClick={onDonate} className="vk-btn-gold h-12 shrink-0 px-6 text-[15px] font-bold">
+          Offer seva
+        </button>
+      </li>
+    </ul>
   );
 }
 
@@ -105,24 +167,40 @@ const OBSERVE_STEPS = [
 
 interface EkadashiCampaignClientProps {
   campaign: EkadashiCampaign;
+  /** Next Ekadashi and the year's dates, worked out on the server. */
+  schedule: EkadashiSchedule;
+  faqs: { q: string; a: string }[];
 }
 
-export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignClientProps) {
+export default function EkadashiCampaignClient({ campaign, schedule, faqs }: EkadashiCampaignClientProps) {
   const router = useRouter();
   const attribution = useAttribution(SOURCE_PAGE);
   const razorpayReady = useRazorpayPreload();
   const { offerUpi, upiFallbackDialog } = useUpiFallback();
-  useScrollToDonate();
 
-  // This is the permanent, festival-agnostic Ekadashi page. It always
-  // renders the fixed server default (admin editing was removed), so the
-  // campaign name and browser tab are the generic "Ekadashi" — never a
-  // specific observance like Shayani Ekadashi.
-  const name = campaign.campaignName || "Ekadashi";
-
+  // Every visit lands on the seva cards, on desktop and phones. Images and fonts can move the page after the first
+  // scroll, so the position is checked again and corrected. A visitor who starts scrolling is never fought, and a
+  // link to a section (#ekadashi-dates) is left alone.
   useEffect(() => {
-    document.title = `${name} Seva & Annadanam | ISKCON Gambheeram Visakhapatnam`;
-  }, [name]);
+    if (window.location.hash && window.location.hash !== "#donate") return;
+    const timers: number[] = [];
+    const events = ["touchstart", "wheel", "keydown", "mousedown"];
+    const stop = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      events.forEach((ev) => window.removeEventListener(ev, stop));
+    };
+    events.forEach((ev) => window.addEventListener(ev, stop, { passive: true }));
+    const go = (behavior: ScrollBehavior) => {
+      const el = document.getElementById("donate");
+      if (!el) return;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - margin) > 24) el.scrollIntoView({ behavior, block: "start" });
+    };
+    timers.push(window.setTimeout(() => go("smooth"), 400), window.setTimeout(() => go("auto"), 1700), window.setTimeout(() => go("auto"), 3200), window.setTimeout(stop, 3400));
+    return stop;
+  }, []);
+
+  const { next, daysAway, today, year, thisYear } = schedule;
 
   const sevas = campaign.sevas.length > 0
     ? raiseTiers(campaign.sevas)
@@ -289,7 +367,7 @@ export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignCli
         amount: Math.round(finalAmount * 100),
         currency: "INR",
         name: "Hare Krishna Movement Vizag",
-        description: `${selectedSeva.sevaName} — Hare Krishna Vaikuntham Temple`,
+        description: `${selectedSeva.sevaName} — Hare Krishna Vaikuntham`,
         order_id: order.orderId,
         prefill: { name: form.name, email: prefillEmail(form.email), contact: form.mobile },
         notes: { sourcePage: SOURCE_PAGE, sevaName: selectedSeva.sevaName, sevaType: selectedSeva.category },
@@ -343,48 +421,64 @@ export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignCli
       {upiFallbackDialog}
       <WhatsAppFloatButton />
       <main className="bg-white pt-[var(--header-h)] dark:bg-background">
-        {/* ── Hero Banner ── */}
-        <section className="bg-gradient-to-b from-vk-50 to-white">
-          <div>
-            <div className="overflow-hidden bg-vk-900">
-              <button
-                type="button"
-                onClick={scrollToDonate}
-                aria-label="Donate — go to the donation form"
-                className="block w-full cursor-pointer"
-              >
-                <picture>
-                  <source
-                    media="(max-width: 767px)"
-                    srcSet={campaign.heroImageMobile}
-                  />
-                  <source srcSet={campaign.heroImage} />
-                  <img
-                    src={campaign.heroImage}
-                    alt={`${campaign.campaignName} Seva — Hare Krishna Vaikuntham Temple`}
-                    fetchPriority="high"
-                    className="block h-auto w-full"
-                  />
-                </picture>
-              </button>
+        {/* ── Hero: what the page is, and when the next Ekadashi falls ── */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#2a4db0] via-[#3a62cf] to-[#2f56c4] text-white">
+          <Mandala className="absolute -top-20 left-1/2 -z-10 -ml-[14rem] h-[28rem] w-[28rem] opacity-70 lg:-right-20 lg:-top-24 lg:left-auto lg:ml-0 lg:h-[48rem] lg:w-[48rem]" />
+          <div className="vk-container grid items-center gap-7 pb-24 pt-7 md:pb-32 md:pt-14 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+            <div className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-xl">
+              <h1 className="max-lg:text-center font-heading text-[2.1rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.5rem]">
+                Offer seva on {next?.name ?? "Ekadashi"}
+              </h1>
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 max-lg:text-center md:text-lg">
+                On this holy day so dear to Lord Vishnu, even a small offering made with love reaches His lotus feet. <strong className="font-bold text-[#FFE08A]">Feed His devotees</strong>, <strong className="font-bold text-[#FFE08A]">serve His beloved cows</strong> or <strong className="font-bold text-[#FFE08A]">help build Hare Krishna Vaikuntham</strong>, and may Sri Sri Radha Madan Mohan bless you and your family.
+              </p>
+
+              {next && (
+                <div className="mt-6 max-w-xl rounded-3xl bg-white p-5 text-ink shadow-lift max-lg:mx-auto md:p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="flex min-w-0 items-center gap-3">
+                      <CalendarDays aria-hidden className="h-7 w-7 shrink-0 text-[hsl(var(--gold-deep))]" />
+                      <time dateTime={next.date} className="font-heading text-lg font-extrabold leading-tight tracking-[-0.01em] text-vk-800 md:text-2xl">{formatEkadashiDate(next.date)}</time>
+                    </p>
+                    <span className="shrink-0 rounded-full bg-gradient-gold px-3.5 py-1.5 text-[13px] font-bold text-ink">{daysLabel(daysAway)}</span>
+                  </div>
+                  <p className="mt-3.5 flex items-start gap-3 border-t border-vk-100 pt-3.5 text-sm leading-snug text-ink/75">
+                    <Sunrise aria-hidden className="mx-1 h-5 w-5 shrink-0 text-[hsl(var(--gold-deep))]" />
+                    <span>Break fast (parana) <span className="font-semibold text-ink">{next.parana}</span></span>
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap max-lg:sm:justify-center">
+                <button type="button" onClick={scrollToDonate} className="vk-btn-gold h-[3.25rem] px-7 text-base font-bold">
+                  Choose your seva
+                </button>
+                <a href="#ekadashi-dates" className="vk-btn-ghost-light h-[3.25rem] px-6 text-[15px]">
+                  Ekadashi dates {year}
+                </a>
+              </div>
+              <p className="mt-4 flex items-center gap-2 text-sm text-white/90 max-lg:justify-center">
+                <ShieldCheck aria-hidden className="h-[18px] w-[18px] shrink-0 text-[hsl(var(--gold))]" /> Secure payment by Razorpay, with 80G receipt available
+              </p>
+            </div>
+
+            <div className="order-first mx-auto w-full max-w-[250px] sm:max-w-[300px] lg:order-none lg:max-w-[380px]">
+              <div className="overflow-hidden rounded-b-[28px] rounded-t-[999px] border-[5px] border-[hsl(var(--gold))] bg-white shadow-2xl lg:border-[6px]">
+                <div className="relative aspect-[4/5]">
+                  <Image src={DEITY_PHOTO} alt="Sri Sri Radha Madan Mohan, Hare Krishna Vaikuntham, Visakhapatnam" fill priority sizes="(max-width: 1024px) 300px, 380px" className="object-cover object-top" />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── Donation Form (right after banner) ── */}
-        <section id="donate" className="vk-section scroll-mt-24 !pt-6 md:!pt-10">
+        {/* ── Donation form, overlapping the hero ── */}
+        <section id="donate" className="relative z-10 -mt-16 scroll-mt-[calc(var(--header-h)+14px)] pb-12 md:-mt-20 md:pb-20">
           <div className="vk-container max-w-5xl">
-            <SectionHeading
-              as="h1"
-              align="center"
-              eyebrow="Ekadashi Seva"
-              title={campaign.formHeading}
-              subtitle={campaign.formSubheading}
-            />
-
-            <Reveal className="vk-card overflow-hidden !rounded-3xl">
+            <h2 className="sr-only">{campaign.formHeading}</h2>
+            <div className="overflow-hidden rounded-3xl border border-vk-100 bg-white shadow-lift">
               {/* Amount summary strip */}
-              <div className="flex items-center justify-between gap-3 bg-gradient-to-br from-vk-700 via-vk-600 to-vk-500 px-5 py-4 text-white sm:px-7">
+              <div className="flex items-center justify-between gap-3 bg-gradient-to-br from-[#1f3a8a] to-[#2f56c4] px-5 py-4 text-white sm:px-7">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
                     You&apos;re offering
@@ -399,28 +493,31 @@ export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignCli
               </div>
 
               <form onSubmit={handleSubmit} className="grid gap-6 p-4 sm:p-6 lg:grid-cols-2 lg:gap-8">
-                {/* Left: seva + amount selection */}
-                <div className="min-w-0 space-y-5">
                   {/* Step 1 — Choose Seva */}
-                  <div>
+                  <div className="lg:col-span-2">
                     <p className={stepLabelClass}>
                       Choose Seva
                     </p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-6 gap-2.5 md:grid-cols-5 md:gap-3">
                       {sevas.map((seva, i) => (
                         <button
                           key={seva.key}
                           type="button"
                           onClick={() => selectSeva(i)}
                           aria-pressed={sevaIndex === i}
-                          className={`flex min-h-[52px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 py-3 text-center transition-all ${
+                          className={`group col-span-2 flex flex-col overflow-hidden rounded-2xl md:col-span-1 ${i > 2 ? "max-md:col-span-3" : ""} border text-center transition-all ${
                             sevaIndex === i
-                              ? "border-vk-500 bg-vk-50 ring-2 ring-vk-500/20"
+                              ? "border-vk-600 bg-vk-50 ring-2 ring-vk-600/30"
                               : "border-vk-200 bg-white hover:border-vk-400"
                           }`}
                         >
-                          <span className="text-2xl leading-none">{seva.icon}</span>
-                          <span className="text-[11px] font-bold leading-tight text-vk-800">
+                          <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-vk-100">
+                            <Image src={SEVA_PHOTOS[seva.key] ?? DEITY_PHOTO} alt="" fill sizes="(max-width: 768px) 60vw, 400px" className={`object-cover transition-transform duration-500 ${POSTER_SEVAS.has(seva.key) ? "origin-[100%_60%] scale-[1.75] object-right" : "object-[50%_25%] group-hover:scale-105"}`} />
+                            {sevaIndex === i && (
+                              <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-gold text-ink"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+                            )}
+                          </span>
+                          <span className="flex min-h-[40px] w-full flex-1 items-center justify-center px-1.5 py-2 text-xs font-bold leading-tight text-vk-800 md:text-sm">
                             {seva.label}
                           </span>
                         </button>
@@ -428,6 +525,8 @@ export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignCli
                     </div>
                   </div>
 
+                {/* Left: amount selection */}
+                <div className="min-w-0 space-y-5">
                   {/* Step 2 — Choose Amount */}
                   <div>
                     <p className={stepLabelClass}>
@@ -688,176 +787,110 @@ export default function EkadashiCampaignClient({ campaign }: EkadashiCampaignCli
                   </p>
                 </div>
               </form>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ── How to observe Ekadashi ── */}
-        <section className="vk-section">
-          <div className="vk-container max-w-6xl">
-            <EkHeading eyebrow="Observe the day" title="How to observe Ekadashi" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-              {OBSERVE_STEPS.map((step, i) => (
-                <Reveal key={step.title} delay={i * 0.08} className="vk-card relative overflow-hidden p-6">
-                  <span aria-hidden className={`${SERIF} absolute right-4 top-1 text-6xl font-semibold text-vk-100`}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="relative mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-vk-50 text-vk-700">
-                    <step.icon className="h-5 w-5" />
-                  </span>
-                  <h3 className={`${SERIF} relative text-[1.1rem] font-semibold leading-snug text-foreground`}>{step.title}</h3>
-                  <p className="relative mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Spiritual Significance ── */}
-        <section className="vk-section vk-band">
-          <div className="vk-container max-w-4xl">
-            <EkHeading eyebrow="The divine occasion" title={<>Spiritual Significance of {campaign.campaignName}</>} />
-
-            {/* Shloka */}
-            <Reveal className="relative isolate mb-8 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-vk-700 via-vk-800 to-vk-900 px-6 py-10 text-center md:px-12 md:py-14">
-              <div aria-hidden className="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full bg-white/10" />
-              <div aria-hidden className="absolute -bottom-16 -left-10 -z-10 h-44 w-44 rounded-full bg-vk-500/25" />
-              <p className="mb-5 font-serif-display text-2xl leading-relaxed text-white md:text-[2rem]">
-                {campaign.shloka.sanskrit}
-              </p>
-              <p className="mx-auto mb-3 max-w-2xl font-serif-display text-[15px] italic leading-relaxed text-white/85 md:text-lg">
-                &ldquo;{campaign.shloka.translation}&rdquo;
-              </p>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-vk-200">— {campaign.shloka.reference}</p>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <p className="vk-lead mx-auto max-w-2xl text-center">
-                Contributing to {campaign.campaignName} is one of the most meaningful ways to serve the Lord
-                on this most sacred of days. Your donation supports special puja arrangements, sacred bhog,
-                and temple seva performed at the Hare Krishna Vaikuntham Temple on Ekadashi.
-              </p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ── Ekadashi Daan ── */}
-        <section className="vk-section">
-          <div className="vk-container max-w-6xl">
-            <EkHeading eyebrow="Sacred offerings" title={<>{campaign.campaignName} Daan</>} />
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {campaign.sevaCards.map((seva, i) => {
-                const Icon = CARD_ICONS[seva.icon || "flower"] || Flower2;
-                return (
-                  <Reveal
-                    key={seva.title + i}
-                    delay={i * 0.08}
-                    className="vk-card vk-card-hover group flex flex-col overflow-hidden !rounded-[1.5rem]"
-                  >
-                    <div className="relative aspect-[4/3] overflow-hidden bg-vk-900">
-                      <Image
-                        src={seva.image}
-                        alt={seva.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-vk-900/60 to-transparent" />
-                      <span className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 text-vk-700 shadow">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className={`${SERIF} mb-2 text-[1.15rem] font-semibold text-ink md:text-xl`}>
-                        {seva.title}
-                      </h3>
-                      <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
-                        {seva.description}
-                      </p>
-                      <Link
-                        href={seva.href}
-                        className="vk-btn-gold mt-auto self-start px-4 py-2"
-                      >
-                        Donate
-                        <ChevronRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Significance Points ── */}
-        <section className="vk-section vk-band">
-          <div className="vk-container max-w-4xl">
-            <EkHeading eyebrow="Why this day matters" title={<>Significance of {campaign.campaignName}</>} />
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {campaign.significancePoints.map((point, i) => (
-                <Reveal
-                  key={point.title + i}
-                  delay={i * 0.08}
-                  className="vk-card relative overflow-hidden p-5 md:p-6"
-                >
-                  <span aria-hidden className="absolute right-4 top-1 font-serif-display text-6xl font-semibold text-vk-100">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="relative flex items-start gap-4">
-                    <span className="vk-icon-chip !h-9 !w-9 !rounded-full font-heading text-sm font-bold">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="mb-1.5 font-serif-display text-[1.1rem] font-semibold text-ink md:text-xl">
-                        {point.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground md:text-[15px]">
-                        {point.text}
-                      </p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
             </div>
           </div>
         </section>
 
         {/* ── Why Donate on Ekadashi ── */}
         <section className="vk-section">
-          <div className="vk-container max-w-4xl">
-            <EkHeading eyebrow="The divine merit" title={<>Why Donate on {campaign.campaignName}?</>} />
-
-            <div className="space-y-4">
-              {campaign.whyDonateSections.map((section, i) => (
-                <Reveal
-                  key={section.title + i}
-                  delay={i * 0.08}
-                  className="vk-card relative overflow-hidden !rounded-[1.5rem] border-l-4 !border-l-vk-500 p-6 md:p-8"
-                >
-                  <h3 className="vk-h3 mb-3 font-serif-display">
-                    {section.title}
-                  </h3>
-                  <p className="vk-lead">
-                    {section.text}
-                  </p>
-                </Reveal>
+          <div className="vk-container max-w-6xl">
+            <SectionHeading align="center" title={`Why donate on ${campaign.campaignName}?`} />
+            <div className="grid gap-x-14 gap-y-9 md:grid-cols-2">
+              {campaign.whyDonateSections.map((section) => (
+                <div key={section.title} className="border-l-[3px] border-[hsl(var(--gold))] pl-5 md:pl-6">
+                  <h3 className="font-heading text-xl font-bold leading-snug text-vk-800">{section.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{section.text}</p>
+                </div>
               ))}
             </div>
-
-            <div className="mt-8 text-center">
-              <Link
-                href="/sqft-seva-campaign"
-                className="vk-btn-gold h-auto min-h-12 whitespace-normal px-6 py-3 text-center"
-              >
+            <div className="mt-11 flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={scrollToDonate} className="vk-btn-gold h-[3.25rem] px-7 text-base font-bold">Offer Ekadashi seva</button>
+              <Link href="/sqft-seva-campaign" className="vk-btn-outline h-auto min-h-[3.25rem] whitespace-normal px-6 py-3 text-center">
                 Donate for Construction of Radha Krishna Temple
-                <ChevronRight className="h-4 w-4 shrink-0" />
               </Link>
             </div>
           </div>
         </section>
 
-        {/* ── FAQs ── */}
-        <FaqSection faqs={campaign.faqs} />
+        {/* ── Dates ── */}
+        {thisYear.length > 0 && (
+          <section id="ekadashi-dates" className="vk-section vk-band scroll-mt-20">
+            <div className="vk-container max-w-6xl">
+              <SectionHeading
+                align="center"
+                title={`Vaishnava Ekadashi ${year} dates and parana times`}
+                subtitle="By the ISKCON Vaishnava calendar, worked out from sunrise at Visakhapatnam. Other cities and traditions can differ by a day."
+              />
+              <DateCards rows={thisYear} today={today} nextDate={next?.date} onDonate={scrollToDonate} />
+
+              <p className="mt-8 text-center">
+                <Link href="/vaishnav-calendar" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-vk-700 underline-offset-4 hover:underline">
+                  Festivals and appearance days in the full Vaishnava calendar <ArrowRight className="h-4 w-4 shrink-0" />
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* ── How to observe ── */}
+        <section className="vk-section">
+          <div className="vk-container max-w-6xl">
+            <SectionHeading align="center" title="How to observe Ekadashi" />
+            <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+              {OBSERVE_STEPS.map((step) => (
+                <div key={step.title} className="border-t-2 border-[hsl(var(--gold)/0.7)] pt-6">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#2a4db0] to-[#3a62cf] text-[hsl(var(--gold))]">
+                    <step.icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 font-heading text-lg font-bold leading-snug text-vk-800">{step.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{step.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Verse + significance ── */}
+        <section className="vk-section vk-band">
+          <div className="vk-container grid max-w-6xl gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+            <figure className="relative isolate flex flex-col justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a4db0] to-[#3a62cf] px-6 py-10 text-center text-white md:px-10">
+              <Mandala className="absolute left-1/2 top-1/2 -z-10 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 opacity-60" />
+              <Moon aria-hidden className="mx-auto h-8 w-8 text-[hsl(var(--gold))]" />
+              <p lang="sa" className="mt-5 text-xl font-semibold leading-relaxed text-[#fff3c4] md:text-2xl md:leading-relaxed">{campaign.shloka.sanskrit}</p>
+              <blockquote className="mt-5 text-[15px] leading-relaxed text-white md:text-base">&ldquo;{campaign.shloka.translation}&rdquo;</blockquote>
+              <figcaption className="mt-4 text-sm font-semibold text-[hsl(var(--gold))]">{campaign.shloka.reference}</figcaption>
+            </figure>
+            <div>
+              <h2 className="vk-h2">Significance of {campaign.campaignName}</h2>
+              <dl className="mt-6 divide-y divide-vk-200">
+                {campaign.significancePoints.map((point) => (
+                  <div key={point.title} className="py-5 first:pt-0 last:pb-0">
+                    <dt className="font-heading text-lg font-bold text-vk-800">{point.title}</dt>
+                    <dd className="mt-1.5 text-[15px] leading-relaxed text-ink/75">{point.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FAQs: every answer stays in the HTML (the schema is added by the page) ── */}
+        <section className="vk-section vk-band">
+          <div className="vk-container max-w-4xl">
+            <SectionHeading align="center" title="Ekadashi questions" />
+            <div className="space-y-3">
+              {faqs.map((f, i) => (
+                <details key={f.q} open={i === 0} className="group rounded-2xl border border-vk-100 bg-white shadow-card">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+                    <h3 className="text-[15px] font-bold text-vk-800 md:text-base">{f.q}</h3>
+                    <ChevronDown className="h-5 w-5 shrink-0 text-vk-700 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="px-5 pb-5 text-[15px] leading-relaxed text-ink/75">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* ── Founder's words ── */}
         <FounderSection />

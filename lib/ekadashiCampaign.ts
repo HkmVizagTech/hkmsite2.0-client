@@ -1,10 +1,5 @@
 /**
- * Ekadashi campaign page configuration.
- *
- * The /ekadashi page is driven by a single DB document (server singleton
- * keyed "ekadashi"). When the admin has not edited it yet, the controller
- * merges with DEFAULT_CAMPAIGN. This client-side copy exists as a last-resort
- * fallback if the API is unreachable at SSR time.
+ * Ekadashi page content. The /ekadashi page reads it from here; edit the text, sevas and amounts in this file.
  */
 
 /* ------------------------------------------------------------------ */
@@ -96,19 +91,19 @@ export interface EkadashiCampaign {
 }
 
 /* ------------------------------------------------------------------ */
-/* Default campaign (matches the server defaults)                      */
+/* Page content                                                        */
 /* ------------------------------------------------------------------ */
 
 export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
   campaignName: "Ekadashi",
   pageTitle: "Ekadashi Seva",
   metaTitle:
-    "Ekadashi Seva | Hare Krishna Vaikuntham Temple, Visakhapatnam",
+    "Ekadashi Seva | Hare Krishna Vaikuntham, Visakhapatnam",
   metaDesc:
-    "Ekadashi is the most sacred day of the Vedic calendar — a day of fasting and devotion dear to Lord Vishnu. Sponsor Ekadashi seva at the Hare Krishna Vaikuntham Temple and earn deep spiritual merit.",
-  ogTitle: "Ekadashi Seva — Hare Krishna Vaikuntham Temple",
+    "Ekadashi is the most sacred day of the Vedic calendar — a day of fasting and devotion dear to Lord Vishnu. Sponsor Ekadashi seva at Hare Krishna Vaikuntham and earn deep spiritual merit.",
+  ogTitle: "Ekadashi Seva — Hare Krishna Vaikuntham",
   ogDesc:
-    "Offer seva on Ekadashi at the Hare Krishna Vaikuntham Temple, Visakhapatnam. Your donation sustains daily worship, sacred bhog, and festive arrangements on this holiest of days.",
+    "Offer seva on Ekadashi at Hare Krishna Vaikuntham, Visakhapatnam. Your donation sustains daily worship, sacred bhog, and festive arrangements on this holiest of days.",
   ogImage:
     "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1790154963930-1790154963675-ekadashidesk.webp",
   heroImage:
@@ -119,19 +114,21 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
   heroHeading1: "Ekadashi",
   heroHeading2: "Seva",
   heroDesc:
-    "Ekadashi — the eleventh day of the lunar fortnight — is one of the most sacred days of the year, a day of fasting and devotion beloved by Lord Vishnu. Offer seva at the Hare Krishna Vaikuntham Temple and earn deep spiritual merit on this holiest of days.",
+    "Ekadashi — the eleventh day of the lunar fortnight — is one of the most sacred days of the year, a day of fasting and devotion beloved by Lord Vishnu. Offer seva at Hare Krishna Vaikuntham and earn deep spiritual merit on this holiest of days.",
   formHeading: "Donate for Ekadashi Seva",
   formSubheading:
-    "Your donation on this sacred day supports special puja arrangements, sacred bhog, and temple seva performed at the Hare Krishna Vaikuntham Temple.",
+    "Your donation on this sacred day supports special puja arrangements, sacred bhog, and temple seva performed at Hare Krishna Vaikuntham.",
   phone: "+91 89777 61187",
   phoneHref: "tel:+918977761187",
   email: "social@hkmvizag.org",
   orderType: "EKADASHI",
 
+  // The five sevas on the page. `sevaName` and `category` decide the DCC seva on the server (dcc.service.js):
+  // Annadaan and Sadhu Bhojan 1/1/ANGE, Gau 20/76/GOSE, Brick 24/128/BSOL, Square Foot 24/117/MNSO-S.
   sevas: [
     {
       key: "annadan",
-      label: "Annadan Seva",
+      label: "Annadaan Seva",
       icon: "🍛",
       sevaName: "Anna Daan Seva",
       category: "ANNADAAN",
@@ -157,17 +154,22 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
       ],
     },
     {
-      key: "deity",
-      label: "Deity Seva",
-      icon: "🌸",
-      sevaName: "Vastra & Alankara Seva",
-      category: "GDGD",
-      tiers: [
-        { label: "Daily vastra", amount: 501 },
-        { label: "Festival vastra", amount: 2100 },
-        { label: "Alankara set", amount: 5100 },
-        { label: "Full month", amount: 11000 },
-      ],
+      key: "brick",
+      label: "Brick Seva",
+      icon: "🧱",
+      sevaName: "Brick Seva",
+      category: "BRICK",
+      tiers: [{ amount: 1500, default: true }, { amount: 3000 }, { amount: 4500 }, { amount: 6000 }, { amount: 7500 }, { amount: 15000 }],
+      unit: { price: 1500, singular: "brick", plural: "bricks" },
+    },
+    {
+      key: "sqft",
+      label: "Square Foot Seva",
+      icon: "🛕",
+      sevaName: "Square Foot Seva",
+      category: "SQFT",
+      tiers: [{ amount: 2100, default: true }, { amount: 4200 }, { amount: 6300 }, { amount: 10500 }, { amount: 14700 }, { amount: 21000 }],
+      unit: { price: 2100, singular: "sq ft", plural: "sq ft" },
     },
     {
       key: "sadhu-bhojan",
@@ -184,28 +186,6 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
         { amount: 10000 },
       ],
       unit: { price: 100, singular: "plate", plural: "plates" },
-    },
-    {
-      key: "vidya",
-      label: "Vidya Daan",
-      icon: "📚",
-      sevaName: "Gita Daan Seva",
-      category: "BD",
-      tiers: [
-        { amount: 250 },
-        { amount: 1250 },
-        { amount: 2500 },
-        { amount: 12500 },
-      ],
-      unit: { price: 250, singular: "Gita", plural: "Gitas" },
-    },
-    {
-      key: "general",
-      label: "General Seva",
-      icon: "🛕",
-      sevaName: "General Seva",
-      category: "GENERAL",
-      tiers: [],
     },
   ],
 
@@ -240,7 +220,7 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
     {
       title: "Temple Construction",
       description:
-        "Contribute to the ongoing construction of the Hare Krishna Vaikuntham Temple — an eternal offering.",
+        "Contribute to the ongoing construction of Hare Krishna Vaikuntham — an eternal offering.",
       image:
         "https://pub-32ade8e1209149f980ffe2aa4ddc6c99.r2.dev/media-library/1783677157979-1783677157883-Screenshot2026-07-10152227.png",
       href: "/sqft-seva-campaign",
@@ -270,7 +250,7 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
   whyDonateSections: [
     {
       title: "A Sacred Opportunity to Serve",
-      text: "On Ekadashi, devotees fast, chant, and gather at the feet of the Lord. Your contribution on this holy day helps sustain the daily worship, festive arrangements, and upkeep of the Hare Krishna Vaikuntham Temple, allowing you to take part in the Lord's service even from a distance.",
+      text: "On Ekadashi, devotees fast, chant, and gather at the feet of the Lord. Your contribution on this holy day helps sustain the daily worship, festive arrangements, and upkeep of Hare Krishna Vaikuntham, allowing you to take part in the Lord's service even from a distance.",
     },
     {
       title: "Seva That Reaches the Lord Directly",
@@ -282,7 +262,7 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
     },
     {
       title: "Be Part of the Temple's Ongoing Worship",
-      text: "The Hare Krishna Vaikuntham Temple continues its daily seva through the support of devotees like you. Your Ekadashi donation ensures that the worship, bhog, and celebrations at the temple continue uninterrupted, connecting you to the temple's spiritual mission even if you cannot visit in person.",
+      text: "Hare Krishna Vaikuntham continues its daily seva through the support of devotees like you. Your Ekadashi donation ensures that the worship, bhog, and celebrations at the temple continue uninterrupted, connecting you to the temple's spiritual mission even if you cannot visit in person.",
     },
   ],
 
@@ -328,25 +308,3 @@ export const DEFAULT_CAMPAIGN: EkadashiCampaign = {
     ifsc: "IDFB0080412",
   },
 };
-
-/* ------------------------------------------------------------------ */
-/* API helpers                                                         */
-/* ------------------------------------------------------------------ */
-
-export const ekadashiApiBase = () =>
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(
-    /\/+$/,
-    ""
-  );
-
-/** Fetch the merged campaign config from the server (used in SSR). */
-export async function fetchEkadashiCampaign(): Promise<EkadashiCampaign> {
-  try {
-    const res = await fetch(`${ekadashiApiBase()}/ekadashi-campaign`);
-    if (!res.ok) return DEFAULT_CAMPAIGN;
-    const data = (await res.json()) as Partial<EkadashiCampaign>;
-    return { ...DEFAULT_CAMPAIGN, ...data } as EkadashiCampaign;
-  } catch {
-    return DEFAULT_CAMPAIGN;
-  }
-}
